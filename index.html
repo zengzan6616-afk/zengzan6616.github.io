@@ -40,15 +40,25 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 .big{position:absolute;left:50%;top:44%;white-space:nowrap;font-family:var(--serif);font-weight:300;font-size:min(19vw,300px);line-height:.9;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.16);transform:translate(-50%,-50%);pointer-events:none;text-align:center}
 .stage{position:absolute;inset:0;perspective:1400px;perspective-origin:50% 42%}
 .scene{position:absolute;inset:0;transform-style:preserve-3d}
+.hero-items{display:contents}.hero-motion{position:relative;width:100%;height:100%}.hero-add-slot{display:none}
 .sh{pointer-events:none}
 .hero-image-action{display:none}
 .edit .stage{perspective:none}
-.edit .scene{display:flex;align-items:center;justify-content:center;gap:16px;padding:28px 36px;overflow-x:auto;overflow-y:hidden;transform:none!important;transform-style:flat}
-.edit .scene.editor-overflow{justify-content:flex-start}
-.edit .scene .w{position:relative;left:auto;top:auto;flex:0 0 var(--editor-card-size,200px);width:var(--editor-card-size,200px)!important;height:var(--editor-card-size,200px)!important;margin:0!important;transform:none!important;opacity:1!important;z-index:auto!important}
+.edit .scene{display:grid;grid-template-columns:var(--editor-card-size,200px) minmax(0,1fr) var(--editor-card-size,200px);align-items:center;gap:16px;padding:28px 36px;transform:none!important;transform-style:flat}
+.edit .hero-items{display:flex;align-items:center;justify-content:center;gap:16px;min-width:0;height:100%;padding:24px 0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#d79d5555 transparent;scroll-snap-type:x proximity;scroll-padding-inline:8px}
+.edit .scene.editor-overflow .hero-items{justify-content:flex-start}
+.edit .hero-add-slot{display:block;min-width:0;aspect-ratio:1}.hero-add-card{width:100%;height:100%;border-radius:24px}
+.edit .herotools{top:auto;bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.edit .hero-items .card{touch-action:pan-y;-webkit-touch-callout:none;user-select:none}.edit .hero-items .ed{user-select:text;-webkit-touch-callout:default}
+.edit .cap .caption-tag{display:block;max-width:100%;min-width:24px;margin-top:6px;cursor:text;text-decoration:none;overflow-wrap:anywhere}
+.hero-items .w:focus-visible{outline:2px solid var(--or);outline-offset:7px;border-radius:24px}
+.hero-items .w.is-dragging .hero-motion{opacity:.2}.hero-sorting,.hero-sorting *{cursor:grabbing!important}.hero-sorting .hero-items{scroll-snap-type:none}
+.hero-drag-ghost{position:fixed!important;z-index:88;pointer-events:none;opacity:.96;filter:drop-shadow(0 24px 35px #0008);transform:rotate(3deg) scale(1.04)}
+.hero-drag-ghost .card{width:100%;height:100%;border-radius:24px;transform:none!important;filter:none!important;animation:none!important;outline:1px solid #ffc78199}.hero-drag-ghost .sh{display:none}.hero-drag-ghost .ed{animation:none!important}
+.edit .scene .w{position:relative;left:auto!important;top:auto!important;flex:0 0 var(--editor-card-size,200px);width:var(--editor-card-size,200px)!important;height:var(--editor-card-size,200px)!important;margin:0!important;transform:none!important;opacity:1!important;z-index:auto!important}
 .edit .scene .card{transform:none!important;filter:none!important;animation:none}
 .edit .hero-image-action{position:absolute;top:10px;left:10px;z-index:4;display:block;min-height:36px;padding:6px 10px;border:1px solid #ffe1bb66;border-radius:20px;font-size:12px;background:#191511d9;backdrop-filter:blur(10px);touch-action:manipulation}
-@media(max-width:900px){.edit .scene{justify-content:flex-start;overflow-x:auto;overflow-y:hidden;padding-inline:24px;scroll-padding-inline:24px;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:#b67d4255 transparent}.edit .scene .w{scroll-snap-align:center}.edit .scene::after{content:"";flex:0 0 8px}}
+@media(max-width:900px){.edit .scene{grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;padding-inline:12px}.edit .hero-items{justify-content:flex-start;gap:12px}.edit .scene .w{scroll-snap-align:center}.edit .herotools{top:calc(var(--mobile-header-space) + 8px);bottom:auto;right:14px}.edit .hero-add-slot{height:var(--editor-card-size,180px);aspect-ratio:auto}.hero-add-card{border-radius:18px}.hero-add-card .add{inset:5px;border-radius:13px}.hero-add-card .add span{display:none}.hero-add-card .add i{font-size:30px}}
 .w{position:absolute;left:50%;top:46%}
 .w .card{width:100%;aspect-ratio:1;border-radius:24px}
 .sh{position:absolute;left:50%;bottom:-46px;width:84%;height:30px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.85),transparent);filter:blur(6px);transform:translateX(-50%)}
@@ -262,6 +272,7 @@ body:not(.edit) .tile.empty,body:not(.edit) .brand:has(.blogo.empty){display:non
 #contact{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 18% 42%,#29395838,transparent 56%),radial-gradient(ellipse at 82% 65%,#79513324,transparent 52%),#090b11}
 .contact-stars{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .save-status{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:none;max-width:calc(100vw - 32px);padding:9px 14px;border:1px solid #efd8bd30;border-radius:20px;background:#14151cde;color:#cfc3b4;font-size:12px;line-height:1.5;pointer-events:none}.edit .save-status{display:block}.save-status[data-state="error"]{color:#ffc7a6;border-color:#c9784e88}
+.gbox .cloud-help{font:12px/1.7 var(--sans);color:#d5b18b;letter-spacing:0;text-align:center;text-decoration:underline;text-underline-offset:4px}.gbox p{max-width:300px;text-align:center;line-height:1.7}.sync-choice{display:grid;gap:10px;width:100%}.sync-choice[hidden]{display:none}.sync-choice button{padding:12px;border:1px solid #e9c8a14d;border-radius:16px;font-size:13px;line-height:1.6}.gbox input{font-size:14px;letter-spacing:.03em;width:290px;max-width:100%}.gbox button:disabled{opacity:.5;pointer-events:none}
 #contact>small{position:relative;z-index:1}.contact-stage{z-index:1}
 .contact-stage .bc{box-shadow:inset 0 1px 0 #fff2}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bc{background:linear-gradient(135deg,#242831e8,#15191de8)}}
@@ -375,19 +386,22 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
     <button type="button" class="contact-close" id="contactClose" data-en="Collapse card" aria-controls="contactReveal" hidden>收起名片</button>
   </div>
 </section>
-<div class="gate" id="gate"><div class="gbox" id="gbox"><small data-en="CREATOR MODE">创作者模式</small><p data-en="Enter the key to start editing">输入密钥以开始编辑</p><input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="· · · · · · · ·"><div class="gbtns"><button class="addbtn" id="pwNo"><span data-en="Cancel">取消</span></button><button class="addbtn" id="pwGo"><span data-en="Enter">进入</span></button></div></div></div>
+<div class="gate" id="gate"><div class="gbox" id="gbox"><small data-en="CREATOR MODE">创作者模式</small><p data-en="Authorize this repository to edit and sync across devices.">授权此仓库，即可编辑并同步到其他设备。</p><input id="pw" type="password" autocomplete="off" spellcheck="false" placeholder="GitHub fine-grained token" aria-label="GitHub repository token"><a class="cloud-help" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" data-en="Get authorization · Only this repository · Contents: Read and write">获取授权 · 仅此仓库 · Contents 读写权限</a><div class="sync-choice" id="syncChoice" hidden><p data-en="This device has unpublished edits and the cloud has changed. Choose which version to keep.">本机有未同步修改，云端也有新版本，请选择保留哪一份。</p><button type="button" id="useCloud" data-en="Use cloud version (back up this device’s draft)">使用云端版本（备份本机草稿）</button><button type="button" id="useLocal" data-en="Publish this device’s version (replace cloud)">发布本机版本（替换云端）</button></div><div class="gbtns"><button class="addbtn" id="pwNo"><span data-en="Cancel">取消</span></button><button class="addbtn" id="pwGo"><span data-en="Connect">连接</span></button></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="save-status" id="saveStatus" role="status" aria-live="polite">Auto-save is on</div>
 <input type="file" id="file" accept="image/*" hidden>
 <div class="cur" id="cur"></div><div class="ring" id="ring"></div>
 
+<script src="github-sync.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 let lang='en',edit=false,tt;
 let draftReady=Promise.resolve(),draftLoaded=false;
+const cloud=window.PortfolioCloud;
+let cloudBaseId=null,cloudPending=false,latestCloudDraft=null,cloudTimer,cloudBusy=false,cloudConflict=false,cloudChoiceDraft=null,remoteChecking=false,editorConnectAttempt=0;
 const ADD=()=>`<div class="add"><i>+</i><span data-zh="点击添加图片" data-en="Click to add image">${lang==='en'?'Click to add image':'点击添加图片'}</span></div>`;
 const art=(a,b,r,h)=>`<div class="art" style="--a:${a};--b:${b};--r:${r};--h:${h||1}"></div>`;
-const cap=(zh,en,tag)=>`<div class="cap"><span class="ed" data-zh="${zh}" data-en="${en}">${lang==='en'?en:zh}</span><small>${tag}</small></div>`;
+const cap=(zh,en,tag)=>`<div class="cap"><span class="ed" data-zh="${zh}" data-en="${en}">${lang==='en'?en:zh}</span><small class="ed caption-tag">${tag}</small></div>`;
 function randomSample(){
  const palettes=[['#3a2415','#ffb46b'],['#14202e','#70b7ff'],['#2b1230','#e78bde'],['#10281f','#7ce4b6'],['#201a33','#b5a0ff']];
  const colors=palettes[Math.floor(Math.random()*palettes.length)],shapes=['50%','22%','38% 38% 18% 18%'];
@@ -401,19 +415,112 @@ function fillSampleCard(card){
 
 /* ---- hero cards ---- */
 const H=[],scene=$('#scene');
+const heroItems=document.createElement('div');heroItems.className='hero-items';heroItems.setAttribute('role','list');scene.append(heroItems);
+for(const side of ['left','right']){
+ const slot=document.createElement('div');slot.className='hero-add-slot';
+ slot.innerHTML=`<div class="card hero-add-card empty" data-hero-add="${side}" role="button" tabindex="0" aria-label="Add image">${ADD()}</div>`;
+ if(side==='left')scene.prepend(slot);else scene.append(slot);
+ slot.addEventListener('keydown',event=>{if(edit&&(event.key==='Enter'||event.key===' ')){event.preventDefault();chooseImage(slot.firstElementChild)}});
+}
 const HD=[{t:['添加你的作品','Your work','NEW']},{a:'#3a2415',b:'#ff9a3c',rr:'50%',t:['护肤主图','Skincare Hero','MAIN']},{a:'#14202e',b:'#4aa3ff',rr:'38% 38% 18% 18%',h:1.25,t:['耳机 A+ 页面','Headphones A+','A+']},{a:'#2b1230',b:'#ff5cc8',rr:'22%',t:['品牌店铺','Brand Store','STORE']},{t:['添加你的作品','Your work','NEW']}];
 function mkHero(o){
- const w=document.createElement('div');w.className='w';
- w.innerHTML=`<div class="sh"></div><div class="card ${o.a?'':'empty'}" data-ar="1">${o.a?art(o.a,o.b,o.rr,o.h):ADD()}${cap(o.t[0],o.t[1],o.t[2])}<button type="button" class="hero-image-action"></button><button class="del">✕</button></div>`;
- scene.appendChild(w);
+ const w=document.createElement('div');w.className='w';w.tabIndex=0;w.setAttribute('role','listitem');
+ w.innerHTML=`<div class="hero-motion"><div class="sh"></div><div class="card ${o.a?'':'empty'}" data-ar="1">${o.a?art(o.a,o.b,o.rr,o.h):ADD()}${cap(o.t[0],o.t[1],o.t[2])}<button type="button" class="hero-image-action"></button><button class="del">✕</button></div></div>`;
+ heroItems.appendChild(w);
  const c={w,card:w.querySelector('.card'),sh:w.querySelector('.sh'),hz:0};H.push(c);
  w.addEventListener('pointerenter',()=>{hov=H.indexOf(c);$('#cnt').textContent=String(H.filter(h=>!h.w.hidden).indexOf(c)+1).padStart(2,'0')});
  w.addEventListener('pointerleave',()=>hov=-1);return c}
 function lay(){const visible=H.filter(c=>{c.w.hidden=!edit&&c.card.classList.contains('empty');return !c.w.hidden});const n=visible.length;visible.forEach((c,i)=>{const k=i-(n-1)/2;c.x=k*.8;c.z=120-Math.abs(k)*220;c.y=Math.abs(k)<.3?.05:(i%2?-.3:.35);c.r=-k*13;c.sp=.8+(i%3)*.2;c.ph=i*1.7});$('#tot').textContent=String(n).padStart(2,'0');$('#cnt').textContent=String(n?Math.ceil(n/2):0).padStart(2,'0');$('.count').hidden=!n}
-function initHero(){HD.forEach(mkHero);lay();size();ced()}
-$('#addHero').onclick=()=>{if(!edit)return;if(H.length>=7)return toast(lang==='en'?'Max 7 cards':'最多 7 张');const item=mkHero(randomSample());lay();size();ced();item.w.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});scheduleSave()};
+function initHero(){HD.filter(item=>item.a).forEach(mkHero);lay();size();ced()}
+function animateHeroEntry(item){
+ item.w.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ item.w.querySelector('.hero-motion').animate([{opacity:0,transform:'translateY(32px) scale(.72,.84)'},{opacity:1,transform:'translateY(-12px) scale(1.06,.93)',offset:.48},{transform:'translateY(3px) scale(.98,1.04)',offset:.74},{transform:'translateY(0) scale(1)'}],{duration:720,easing:'cubic-bezier(.2,.8,.25,1)'});
+}
+$('#addHero').onclick=()=>{if(!edit)return;if(H.length>=7)return toast(lang==='en'?'Max 7 cards':'最多 7 张');const item=mkHero(randomSample());lay();size();ced();animateHeroEntry(item);scheduleSave()};
 let hov=-1,cs=300,mx=0,my=0,sx=0,sy=0,p=0;
-function size(){const W=innerWidth;cs=cl(W*(W<900?.34:.2),130,320);const n=Math.max(1,H.filter(c=>!c.w.hidden).length),editorSize=W<=900?cl(W*.53,150,260):cl((W-72-(n-1)*16)/n,160,280);scene.style.setProperty('--editor-card-size',editorSize+'px');scene.classList.toggle('editor-overflow',n*editorSize+(n-1)*16+72>W);H.forEach(c=>{c.w.style.width=cs+'px';c.w.style.height=cs+'px';c.w.style.marginLeft=-cs/2+'px';c.w.style.marginTop=-cs/2+'px'})}
+function size(){const W=innerWidth;cs=cl(W*(W<900?.34:.2),130,320);const n=Math.max(1,H.filter(c=>!c.w.hidden).length),editorSize=W<=900?cl(W*.53,150,260):cl((W-72-(n+1)*16)/(n+2),160,280),available=W<=900?W-128:W-72-2*editorSize-32;scene.style.setProperty('--editor-card-size',editorSize+'px');scene.classList.toggle('editor-overflow',n*editorSize+(n-1)*(W<=900?12:16)>available);H.forEach(c=>{c.w.style.width=cs+'px';c.w.style.height=cs+'px';c.w.style.marginLeft=-cs/2+'px';c.w.style.marginTop=-cs/2+'px'})}
+/* Long press starts sorting; a quick horizontal swipe still scrolls on phones. */
+let heroDrag=null,heroDragFrame=0,suppressHeroClickUntil=0;
+function moveHeroItem(item,index){
+ const from=H.indexOf(item),to=cl(index,0,H.length-1);if(from<0||from===to)return false;
+ const before=new Map(H.map(entry=>[entry,entry.w.getBoundingClientRect()]));
+ H.splice(from,1);H.splice(to,0,item);H.forEach(entry=>heroItems.append(entry.w));
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)for(const entry of H){
+  if(entry===heroDrag?.item)continue;
+  const old=before.get(entry),next=entry.w.getBoundingClientRect(),dx=old.left-next.left,dy=old.top-next.top;
+  if(Math.abs(dx)+Math.abs(dy)<1)continue;
+  entry.sortAnimation?.cancel();entry.sortAnimation=entry.w.querySelector('.hero-motion').animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'translate(0,0)'}],{duration:320,easing:'cubic-bezier(.2,.85,.25,1)'});
+ }
+ hov=-1;return true;
+}
+function beginHeroDrag(candidate){
+ if(heroDrag!==candidate||!edit)return;
+ candidate.started=true;candidate.original=[...H];candidate.item.w.classList.add('is-dragging');
+ const rect=candidate.item.w.getBoundingClientRect(),ghost=candidate.item.w.querySelector('.hero-motion').cloneNode(true);
+ ghost.className='hero-drag-ghost';ghost.inert=true;ghost.setAttribute('aria-hidden','true');
+ ghost.style.width=rect.width+'px';ghost.style.height=rect.height+'px';ghost.style.left=rect.left+'px';ghost.style.top=rect.top+'px';
+ candidate.offsetX=candidate.x-rect.left;candidate.offsetY=candidate.y-rect.top;candidate.ghost=ghost;document.body.append(ghost);
+ document.body.classList.add('hero-sorting');heroItems.setPointerCapture(candidate.id);
+ suppressHeroClickUntil=performance.now()+800;heroDragFrame=requestAnimationFrame(tickHeroDrag);
+}
+function tickHeroDrag(){
+ const candidate=heroDrag;if(!candidate?.started)return;
+ const rect=heroItems.getBoundingClientRect();
+ let speed=0;if(candidate.x<rect.left+38)speed=-cl((rect.left+38-candidate.x)*.3,0,14);else if(candidate.x>rect.right-38)speed=cl((candidate.x-rect.right+38)*.3,0,14);
+ if(speed)heroItems.scrollLeft+=speed;
+ candidate.ghost.style.left=(candidate.x-candidate.offsetX)+'px';candidate.ghost.style.top=(candidate.y-candidate.offsetY)+'px';
+ const others=H.filter(item=>item!==candidate.item);
+ const destination=others.filter(item=>{const box=item.w.getBoundingClientRect();return candidate.x>box.left+box.width/2}).length;
+ moveHeroItem(candidate.item,destination);
+ heroDragFrame=requestAnimationFrame(tickHeroDrag);
+}
+function cancelHeroDrag(cancelled=false){
+ const candidate=heroDrag;if(!candidate)return;
+ clearTimeout(candidate.timer);cancelAnimationFrame(heroDragFrame);heroDragFrame=0;
+ if(candidate.started&&cancelled){H.splice(0,H.length,...candidate.original);H.forEach(item=>heroItems.append(item.w))}
+ heroDrag=null;document.body.classList.remove('hero-sorting');
+ if(heroItems.hasPointerCapture(candidate.id))heroItems.releasePointerCapture(candidate.id);
+ if(candidate.started||candidate.swiping)suppressHeroClickUntil=performance.now()+500;
+ if(!candidate.started)return;
+ const cleanup=()=>{candidate.ghost.remove();candidate.item.w.classList.remove('is-dragging')};
+ if(!cancelled&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const destination=candidate.item.w.getBoundingClientRect();
+  const animation=candidate.ghost.animate([{left:candidate.ghost.style.left,top:candidate.ghost.style.top,transform:'rotate(3deg) scale(1.04)'},{left:destination.left+'px',top:destination.top+'px',transform:'rotate(0deg) scale(1)'}],{duration:280,easing:'cubic-bezier(.2,.85,.25,1)',fill:'forwards'});
+  animation.finished.then(cleanup,cleanup);
+ }else cleanup();
+ lay();ced();if(!cancelled)scheduleSave();
+}
+heroItems.addEventListener('pointerdown',event=>{
+ if(!edit||!event.isPrimary||event.button!==0||event.target.closest('button,.ed,input,textarea'))return;
+ const wrapper=event.target.closest('.w'),item=H.find(entry=>entry.w===wrapper);if(!item)return;
+ cancelHeroDrag(true);
+ const candidate={item,id:event.pointerId,type:event.pointerType,startX:event.clientX,startY:event.clientY,x:event.clientX,y:event.clientY,scroll:heroItems.scrollLeft,started:false,swiping:false};
+ heroDrag=candidate;candidate.timer=setTimeout(()=>beginHeroDrag(candidate),event.pointerType==='touch'?420:320);
+});
+addEventListener('pointermove',event=>{
+ const candidate=heroDrag;if(!candidate||candidate.id!==event.pointerId)return;
+ candidate.x=event.clientX;candidate.y=event.clientY;
+ if(candidate.started){event.preventDefault();return}
+ const dx=event.clientX-candidate.startX,dy=event.clientY-candidate.startY;
+ if(!candidate.swiping&&Math.hypot(dx,dy)<9)return;
+ clearTimeout(candidate.timer);
+ if(!candidate.swiping){if(candidate.type==='touch'&&Math.abs(dx)>Math.abs(dy)){candidate.swiping=true;heroItems.setPointerCapture(candidate.id)}else{cancelHeroDrag(true);return}}
+ heroItems.scrollLeft=candidate.scroll-dx;event.preventDefault();
+},{passive:false});
+addEventListener('pointerup',event=>{if(heroDrag?.id===event.pointerId)cancelHeroDrag(false)});
+addEventListener('pointercancel',event=>{if(heroDrag?.id===event.pointerId)cancelHeroDrag(true)});
+heroItems.addEventListener('lostpointercapture',event=>{if(heroDrag?.id===event.pointerId)cancelHeroDrag(true)});
+scene.addEventListener('click',event=>{if(performance.now()<suppressHeroClickUntil){event.preventDefault();event.stopImmediatePropagation()}},true);
+heroItems.addEventListener('contextmenu',event=>{if(edit&&!event.target.closest('.ed'))event.preventDefault()});
+heroItems.addEventListener('dragstart',event=>event.preventDefault());
+heroItems.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&heroDrag){event.preventDefault();cancelHeroDrag(true);return}
+ if(!edit||!event.altKey||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+ const item=H.find(entry=>entry.w===event.target);if(!item)return;
+ event.preventDefault();if(moveHeroItem(item,H.indexOf(item)+(event.key==='ArrowLeft'?-1:1))){lay();ced();scheduleSave();item.w.focus({preventScroll:true})}
+});
+addEventListener('blur',()=>cancelHeroDrag(true));
 addEventListener('resize',()=>{size();moveSl();moveMk()});size();initHero();
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;cx=e.clientX;cy=e.clientY});
 addEventListener('deviceorientation',e=>{if(e.gamma!=null){mx=cl(e.gamma/30,-1,1);my=cl((e.beta-45)/30,-1,1)}});
@@ -502,7 +609,7 @@ async function chooseImage(card){
  finally{pickerBusy=false}
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('in');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('in'),2200)}
-function ced(){$$('.ed').forEach((el,i)=>{el.setAttribute('contenteditable',edit?'true':'false');el.spellcheck=false;el.style.animationDelay=(i%7)*.12+'s'});H.forEach(({card})=>{const action=card.querySelector('.hero-image-action');if(action)action.textContent=card.classList.contains('empty')?(lang==='en'?'Add image':'添加图片'):(lang==='en'?'Replace image':'更换图片')})}
+function ced(){$$('.ed').forEach((el,i)=>{el.setAttribute('contenteditable',edit?'true':'false');el.spellcheck=false;el.style.animationDelay=(i%7)*.12+'s'});H.forEach(({card,w})=>{const action=card.querySelector('.hero-image-action');if(action)action.textContent=card.classList.contains('empty')?(lang==='en'?'Add image':'添加图片'):(lang==='en'?'Replace image':'更换图片');w.title=edit?(lang==='en'?'Hold to reorder · Alt + Left / Right':'长按拖动排序 · Alt + 左 / 右'):'';w.setAttribute('aria-label',(card.querySelector('.cap .ed')?.textContent||'')+(edit?' — '+w.title:''))});$$('[data-hero-add]').forEach(card=>card.setAttribute('aria-label',lang==='en'?'Add image':'添加图片'))}
 async function setImg(card,f){
  if(!edit||!f||!f.type.startsWith('image/'))return;
  const token={};card.uploadToken=token;
@@ -510,12 +617,21 @@ async function setImg(card,f){
  try{src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(f)})}
  catch{toast(lang==='en'?'Image could not be read':'图片读取失败，请重新选择');return}
  if(!card.isConnected||card.uploadToken!==token)return;
+ let newItem;
+ if(card.dataset.heroAdd){
+  if(H.length>=7){toast(lang==='en'?'Max 7 cards':'最多 7 张');return}
+  const side=card.dataset.heroAdd;
+  newItem=mkHero({t:['新作品','New work','NEW']});
+  if(side==='left'){H.splice(H.indexOf(newItem),1);H.unshift(newItem);heroItems.prepend(newItem.w)}
+  card=newItem.card;
+  const title=card.querySelector('.cap .ed'),name=f.name.replace(/\.[^.]+$/,'');title.dataset.zh=title.dataset.en=name;title.textContent=name;
+ }
  card.querySelectorAll('.add,.art,.pic').forEach(x=>x.remove());
  const im=new Image();im.className='pic';
  if(card.classList.contains('tile'))im.onload=()=>{const r=im.naturalWidth+'/'+im.naturalHeight;card.style.aspectRatio=r;card.dataset.ar=r;scheduleSave()};
  im.src=src;
  card.prepend(im);card.classList.add('has');card.classList.remove('empty');
- lay();size();ced();scheduleSave();
+ lay();size();ced();if(newItem)animateHeroEntry(newItem);scheduleSave();
 }
 file.onchange=()=>{if(target)setImg(target,file.files[0]);file.value=''};
 function rmCard(c){
@@ -527,7 +643,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('.del')){e.stopPropagation();rmCard(e.target.closest('.card'));return}
  const bx=e.target.closest('.bx');if(bx){bx.closest('.brand').remove();scheduleSave();return}
  const tg=e.target.closest('.tile .cap small');
- if(edit&&tg){const ids=$$('.chip:not(.addc)').map(c=>c.dataset.cat).filter(x=>x!=='all');if(ids.length){const t=tg.closest('.tile'),n=ids[(ids.indexOf(t.dataset.cat)+1)%ids.length];t.dataset.cat=n;tg.textContent=document.querySelector(`.chip[data-cat="${n}"] .ed`).textContent.toUpperCase();scheduleSave()}return}
+ if(edit&&tg&&!tg.classList.contains('ed')){const ids=$$('.chip:not(.addc)').map(c=>c.dataset.cat).filter(x=>x!=='all');if(ids.length){const t=tg.closest('.tile'),n=ids[(ids.indexOf(t.dataset.cat)+1)%ids.length];t.dataset.cat=n;tg.textContent=document.querySelector(`.chip[data-cat="${n}"] .ed`).textContent.toUpperCase();scheduleSave()}return}
  const c=e.target.closest('.card');
  if(c){
   if(edit&&e.target.closest('.cap .ed'))return;
@@ -543,7 +659,7 @@ document.addEventListener('click',e=>{
 function lightbox(c){
  const l=document.createElement('div');l.className='lb';
  l.innerHTML=`<div class="lbc" style="--ar:${c.dataset.ar||1}"></div>`;
- [...c.children].forEach(x=>{if(!x.classList.contains('del'))l.firstChild.appendChild(x.cloneNode(true))});
+ [...c.children].forEach(x=>{if(!x.matches('.del,.hero-image-action'))l.firstChild.appendChild(x.cloneNode(true))});
  document.body.appendChild(l);requestAnimationFrame(()=>l.classList.add('in'));
  l.onclick=()=>{l.classList.remove('in');setTimeout(()=>l.remove(),600)};
 }
@@ -690,15 +806,32 @@ $('#lang').onclick=()=>{
 const gate=$('#gate'),pw=$('#pw'),mk=$('#mk'),mbtn=$$('#modes button');
 function moveMk(){const b=mbtn.find(x=>x.classList.contains('on'));if(!b)return;const inset=parseFloat(getComputedStyle(mk).left)||0;mk.style.width=b.offsetWidth+'px';mk.style.transform=`translateX(${b.offsetLeft-inset}px)`}
 function setMode(v){
+ cancelHeroDrag(true);
  if(!v)flushSave();
  edit=v;if(document.activeElement)document.activeElement.blur();
  document.body.classList.toggle('edit',v);mbtn.forEach(b=>b.classList.toggle('on',(b.dataset.m==='edit')===v));hov=-1;lay();size();moveMk();ced();bc.style.transform='';
  setContactOpen(v);
+ if(!v)publishCloud();
  toast(v?(lang==='en'?'Creator mode — bouncing parts are editable':'创作者模式——跳动的地方都可以编辑'):(lang==='en'?'Preview mode':'预览模式'))}
-function openGate(){if(!draftLoaded){toast(lang==='en'?'Loading saved content…':'正在读取已保存内容…');draftReady.then(openGate);return}gate.classList.add('in');document.documentElement.style.overflow='hidden';pw.value='';setTimeout(()=>pw.focus(),350)}
-function closeGate(){gate.classList.remove('in');document.documentElement.style.overflow=''}
+function openGate(){if(!draftLoaded){toast(lang==='en'?'Loading saved content…':'正在读取已保存内容…');draftReady.then(openGate);return}gate.classList.add('in');document.documentElement.style.overflow='hidden';pw.value='';$('#syncChoice').hidden=true;cloudChoiceDraft=null;$('#pwGo').hidden=false;if(cloud?.connected){tryPw();return}setTimeout(()=>pw.focus(),350)}
+function closeGate(){editorConnectAttempt++;gate.classList.remove('in');document.documentElement.style.overflow='';pw.value=''}
 mbtn.forEach(b=>b.onclick=()=>{if(b.dataset.m==='edit'){if(!edit)openGate()}else if(edit)setMode(false)});
-function tryPw(){if(pw.value==='99999999'){closeGate();setMode(true)}else{const g=$('#gbox');g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');pw.value='';pw.focus()}}
+async function tryPw(){
+ if($('#pwGo').disabled)return;
+ if(!cloud){toast(lang==='en'?'Sync files are missing. Upload github-sync.js too.':'缺少同步文件，请同时上传 github-sync.js');return}
+ const attempt=++editorConnectAttempt;
+ $('#pwGo').disabled=true;$('#pwNo').disabled=true;
+ try{
+  const remote=cloud.connected?await cloud.refresh():await cloud.connect(pw.value);pw.value='';
+  if(attempt!==editorConnectAttempt){cloud.disconnect();return}
+  if(cloudPending&&latestCloudDraft&&remote?._syncId===latestCloudDraft._syncId&&savedRevision===saveRevision)await enterCloudEditor(remote,false);
+  else if(cloudPending&&(remote?._syncId||null)!==cloudBaseId){cloudChoiceDraft=remote;$('#syncChoice').hidden=false;$('#pwGo').hidden=true}
+  else await enterCloudEditor(remote,cloudPending);
+ }catch(error){setCloudError(error);pw.value='';pw.focus()}
+ finally{$('#pwGo').disabled=false;$('#pwNo').disabled=false}
+}
+$('#useCloud').onclick=async()=>{if(!cloud?.connected)return;const button=$('#useCloud');button.disabled=true;try{if(latestCloudDraft)await writeStoredDraft(latestCloudDraft,draftKey+'-backup');await enterCloudEditor(cloudChoiceDraft,false)}catch(error){setCloudError(error)}finally{button.disabled=false}};
+$('#useLocal').onclick=()=>{if(cloud?.connected)enterCloudEditor(cloudChoiceDraft,true).catch(setCloudError)};
 $('#pwGo').onclick=tryPw;$('#pwNo').onclick=closeGate;
 pw.onkeydown=e=>{if(e.key==='Enter')tryPw();if(e.key==='Escape')closeGate()};
 gate.onclick=e=>{if(e.target===gate)closeGate()};
@@ -743,13 +876,13 @@ function applyDraftCard(card,value){
  applyDraftText(card.querySelector('.cap .ed'),value.title);const tag=card.querySelector('.cap small');if(tag)tag.textContent=value.tag||'';
 }
 function captureDraft(){
- return {version:1,updatedAt:Date.now(),fields:Object.fromEntries(staticFields.map(el=>[el.dataset.saveField,readDraftText(el)])),hero:H.map(item=>readDraftCard(item.card)),categories:$$('.chip:not(.addc)').map(el=>({id:el.dataset.cat,title:readDraftText(el.querySelector('.ed'))})),tiles:$$('.tile').filter(el=>el.dataset.removing!=='true').map(readDraftCard),brands:$$('#brands .brand').map(el=>({title:readDraftText(el.querySelector('.ed')),logo:readDraftCard(el.querySelector('.blogo'))})),avatar:readDraftCard($('.av'))};
+ return {version:1,updatedAt:Date.now(),_syncId:crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2),_cloudPending:true,_cloudBaseId:cloudBaseId,fields:Object.fromEntries(staticFields.map(el=>[el.dataset.saveField,readDraftText(el)])),hero:(heroDrag?.started?heroDrag.original:H).map(item=>readDraftCard(item.card)),categories:$$('.chip:not(.addc)').map(el=>({id:el.dataset.cat,title:readDraftText(el.querySelector('.ed'))})),tiles:$$('.tile').filter(el=>el.dataset.removing!=='true').map(readDraftCard),brands:$$('#brands .brand').map(el=>({title:readDraftText(el.querySelector('.ed')),logo:readDraftCard(el.querySelector('.blogo'))})),avatar:readDraftCard($('.av'))};
 }
 function restoreDraft(draft){
  if(draft?.version!==1||!['hero','categories','tiles','brands'].every(key=>Array.isArray(draft[key])))throw Error('Invalid draft');
  staticFields.forEach(el=>applyDraftText(el,draft.fields?.[el.dataset.saveField]));
- H.splice(0).forEach(item=>item.w.remove());
- for(const value of draft.hero){const item=mkHero({t:['','','']});applyDraftCard(item.card,value)}
+ cancelHeroDrag(true);H.splice(0).forEach(item=>item.w.remove());
+ for(const value of draft.hero){if(value.empty&&!value.src&&!value.art)continue;const item=mkHero({t:['','','']});applyDraftCard(item.card,value)}
  $$('.chip:not(.addc)').forEach(el=>el.remove());
  for(const category of draft.categories){if(!/^[a-z0-9-]+$/i.test(category.id))continue;const chip=mkChip(category.id,'','');applyDraftText(chip.querySelector('.ed'),category.title)}
  if(!$('.chip[data-cat="all"]'))mkChip('all','全部','All');
@@ -775,30 +908,67 @@ async function readStoredDraft(){
  try{fallback=JSON.parse(localStorage.getItem(draftKey))}catch{}
  return (fallback?.updatedAt||0)>(draft?.updatedAt||0)?fallback:draft;
 }
-async function writeStoredDraft(draft){
- try{const db=await openDraftDatabase();await new Promise((resolve,reject)=>{const transaction=db.transaction('drafts','readwrite');transaction.objectStore('drafts').put(draft,draftKey);transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error||Error('Save aborted'))})}
- catch{localStorage.setItem(draftKey,JSON.stringify(draft))}
+async function writeStoredDraft(draft,key=draftKey){
+ try{const db=await openDraftDatabase();await new Promise((resolve,reject)=>{const transaction=db.transaction('drafts','readwrite');transaction.objectStore('drafts').put(draft,key);transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error||Error('Save aborted'))})}
+ catch{localStorage.setItem(key,JSON.stringify(draft))}
 }
 function setSaveStatus(state){
  saveStatus.dataset.state=state;
- saveStatus.textContent=state==='saving'?(lang==='en'?'Saving…':'正在自动保存…'):state==='saved'?(lang==='en'?'Saved on this device':'已自动保存到当前设备'):state==='error'?(lang==='en'?'Save failed — browser storage unavailable or full':'保存失败：浏览器存储不可用或已满'):(lang==='en'?'Auto-save is on':'自动保存已开启');
+ saveStatus.textContent=state==='saving'?(lang==='en'?'Saving…':'正在自动保存…'):state==='syncing'?(lang==='en'?'Saved here · syncing to GitHub…':'本机已保存 · 正在同步到 GitHub…'):state==='saved'?(cloudPending?(lang==='en'?'Saved here · waiting for cloud sync':'本机已保存 · 等待云端同步'):(cloudBaseId?(lang==='en'?'Synced across devices':'已同步，可在其他设备查看'):(lang==='en'?'Saved on this device':'已保存到当前设备'))):state==='error'?(lang==='en'?'Save failed — browser storage unavailable or full':'保存失败：浏览器存储不可用或已满'):(lang==='en'?'Auto-save is on':'自动保存已开启');
 }
 function scheduleSave(){
  if(!draftLoaded)return;
- saveRevision++;setSaveStatus('saving');clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,400);
+ saveRevision++;cloudPending=true;setSaveStatus('saving');clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,400);
 }
 async function flushSave(){
  clearTimeout(saveTimer);if(!draftLoaded||saveBusy||savedRevision===saveRevision)return;
  saveBusy=true;const revision=saveRevision;let succeeded=false;
- try{await writeStoredDraft(captureDraft());savedRevision=revision;succeeded=true;saveErrorShown=false;setSaveStatus(savedRevision===saveRevision?'saved':'saving')}
+ try{const draft=captureDraft();await writeStoredDraft(draft);latestCloudDraft=draft;savedRevision=revision;succeeded=true;saveErrorShown=false;setSaveStatus(savedRevision===saveRevision?'saved':'saving');scheduleCloudPublish()}
  catch{setSaveStatus('error');if(!saveErrorShown){toast(lang==='en'?'Changes could not be saved. Keep this page open.':'自动保存失败，请暂时保留当前页面。');saveErrorShown=true}}
  finally{saveBusy=false;if(succeeded&&savedRevision<saveRevision)flushSave()}
 }
 document.addEventListener('focusout',event=>{if(event.target.closest?.('.ed'))flushSave()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()});
 addEventListener('pagehide',flushSave);
+async function enterCloudEditor(remote,keepLocal){
+ cloudBaseId=remote?._syncId||null;cloudConflict=false;
+ if(remote&&!keepLocal){restoreDraft(remote);cloudPending=false;latestCloudDraft=null;await writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId})}
+ closeGate();setMode(true);
+ if(keepLocal||!remote){scheduleSave();await flushSave();publishCloud()}else setSaveStatus('saved');
+}
+function scheduleCloudPublish(){clearTimeout(cloudTimer);if(cloud?.connected&&!cloudConflict)cloudTimer=setTimeout(publishCloud,10000)}
+function setCloudError(error){
+ const messages={auth:['GitHub authorization failed. Check token access and expiration.','GitHub 授权失败，请检查令牌权限和有效期。'],conflict:['Another device changed this portfolio. Reconnect creator mode to choose a version.','其他设备更新了作品集，请重新进入创作者模式选择版本。'],size:['Images are too large to sync. Reduce their size and retry.','图片总大小超出同步限制，请缩小图片后重试。']};
+ const text=(messages[error?.code]||['Cloud sync failed. Your local draft is retained; reconnect to retry.','云端同步失败，本机草稿已保留；重新进入创作者模式可重试。'])[lang==='en'?0:1];
+ saveStatus.dataset.state='error';saveStatus.textContent=text;toast(text);
+}
+async function publishCloud(){
+ clearTimeout(cloudTimer);if(!cloud?.connected||cloudBusy||cloudConflict||!cloudPending||!latestCloudDraft)return;
+ if(savedRevision!==saveRevision||saveBusy){scheduleCloudPublish();return}
+ cloudBusy=true;const draft=latestCloudDraft;setSaveStatus('syncing');
+ try{
+  const {_cloudPending,_cloudBaseId,...publicDraft}=draft;
+  await cloud.save(publicDraft);cloudBaseId=draft._syncId;
+  if(latestCloudDraft===draft&&savedRevision===saveRevision){cloudPending=false;latestCloudDraft=null;await writeStoredDraft({...draft,_cloudPending:false,_cloudBaseId:cloudBaseId});setSaveStatus('saved')}
+  else{if(latestCloudDraft){latestCloudDraft._cloudBaseId=cloudBaseId;if(savedRevision===saveRevision)await writeStoredDraft(latestCloudDraft)}scheduleCloudPublish()}
+ }catch(error){if(error.code==='conflict')cloudConflict=true;setCloudError(error)}
+ finally{cloudBusy=false}
+}
+async function refreshPublicDraft(){
+ if(!draftLoaded||edit||cloudPending||cloudBusy||remoteChecking||document.hidden)return;
+ remoteChecking=true;
+ try{const remote=await cloud?.readPublic();if(remote&&remote._syncId!==cloudBaseId&&!edit&&!cloudPending){restoreDraft(remote);cloudBaseId=remote._syncId;await writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId})}}catch{}finally{remoteChecking=false}
+}
+setInterval(refreshPublicDraft,60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPublicDraft()});
+addEventListener('online',()=>{if(cloudPending)scheduleCloudPublish();else refreshPublicDraft()});
 draftReady=(async()=>{
- try{const draft=await readStoredDraft();if(draft){restoreDraft(draft);setSaveStatus('saved')}}
+ try{
+  const [local,remote]=await Promise.all([readStoredDraft(),cloud?.readPublic().catch(()=>null)]);
+  if(local&&(local._cloudPending||!local._syncId)){restoreDraft(local);cloudPending=true;latestCloudDraft=local;cloudBaseId=local._cloudBaseId||null;setSaveStatus('saved')}
+  else if(remote){restoreDraft(remote);cloudBaseId=remote._syncId||null;await writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId});setSaveStatus('saved')}
+  else if(local){restoreDraft(local);cloudBaseId=local._cloudBaseId||null;setSaveStatus('saved')}
+ }
  catch{setSaveStatus('error');toast(lang==='en'?'Saved content could not be restored':'已保存内容读取失败，请保留当前页面')}
  finally{draftLoaded=true}
 })();
