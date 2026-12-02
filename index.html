@@ -117,17 +117,23 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 .tile.hide{display:none}
 
 /* ---- view more + frosted gallery ---- */
-.more-wrap{display:flex;justify-content:center;margin:38px 0 8px}
+.more-wrap{position:relative;z-index:1;margin:-56px -36px 0}
 .more-wrap[hidden]{display:none}
-.more-btn{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:12px;padding:15px 24px 15px 30px;border-radius:99px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.025));-webkit-backdrop-filter:blur(18px) saturate(1.35);backdrop-filter:blur(18px) saturate(1.35);box-shadow:0 18px 44px -20px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.18);font-size:13px;letter-spacing:.14em;color:var(--mut);overflow:hidden;transition:transform .55s cubic-bezier(.2,.9,.3,1),border-color .45s,color .45s,box-shadow .45s}
-.more-btn:hover{transform:translateY(-3px);border-color:rgba(255,153,0,.55);color:var(--fg);box-shadow:0 26px 54px -22px rgba(0,0,0,.95),0 0 30px rgba(255,153,0,.16),inset 0 1px 0 rgba(255,255,255,.24)}
-.more-btn:active{transform:translateY(-1px) scale(.985)}
-.more-btn:focus-visible{outline:2px solid var(--or);outline-offset:4px}
-.more-btn b{font-family:var(--serif);font-weight:300;font-size:19px;line-height:1;letter-spacing:0;color:var(--or)}
-.more-btn i{font-style:normal;font-size:12px;line-height:1;color:var(--or);transition:transform .5s cubic-bezier(.2,.9,.3,1)}
-.more-btn:hover i{transform:translateY(3px)}
-.more-btn::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.18) 50%,transparent 65%);transform:translateX(-130%);transition:transform 1s cubic-bezier(.2,.9,.3,1)}
-.more-btn:hover::after{transform:translateX(130%)}
+.more-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;width:100%;height:206px;padding:0 24px 40px;border:0;border-radius:0;overflow:hidden;text-align:center;color:var(--mut);background:radial-gradient(62% 42% at 50% 70%,rgba(255,153,0,.17),rgba(255,153,0,0) 72%),linear-gradient(to top,#0B0B0C 0%,rgba(11,11,12,.94) 20%,rgba(11,11,12,.58) 55%,rgba(11,11,12,0) 100%);transition:color .5s}
+.more-btn::before{content:"";position:absolute;left:50%;bottom:0;width:min(560px,60%);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,rgba(255,153,0,.55),transparent);opacity:.55;transition:opacity .5s,width .7s cubic-bezier(.2,.9,.3,1)}
+.more-btn::after{content:"";position:absolute;inset:0;background:radial-gradient(60% 46% at 50% 70%,rgba(255,153,0,.12),transparent 74%);opacity:0;transition:opacity .6s}
+.more-btn:hover,.more-btn:focus-visible{color:var(--fg)}
+.more-btn:hover::before,.more-btn:focus-visible::before{opacity:1;width:min(760px,78%)}
+.more-btn:hover::after,.more-btn:focus-visible::after{opacity:1}
+.more-btn:focus-visible{outline:1px solid rgba(255,153,0,.55);outline-offset:-6px}
+.more-kicker{position:relative;z-index:1;display:inline-flex;align-items:baseline;gap:8px;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:rgba(242,238,232,.42);transition:color .4s}
+.more-btn:hover .more-kicker{color:rgba(242,238,232,.62)}
+.more-kicker b{font-family:var(--serif);font-weight:300;font-size:20px;line-height:1;letter-spacing:0;color:var(--or)}
+.more-kicker em{font-style:normal}
+.more-label{position:relative;z-index:1;font-family:var(--serif);font-weight:300;font-size:clamp(26px,3.2vw,40px);line-height:1;letter-spacing:.02em;color:rgba(242,238,232,.9);transition:color .4s,letter-spacing .7s cubic-bezier(.2,.9,.3,1)}
+.more-btn:hover .more-label,.more-btn:focus-visible .more-label{color:#fff;letter-spacing:.09em}
+.more-arrow{position:relative;z-index:1;font-style:normal;font-size:15px;line-height:1;color:var(--or);animation:moreBob 2.6s ease-in-out infinite}
+@keyframes moreBob{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(7px);opacity:1}}
 
 .gal{position:fixed;inset:0;z-index:79;display:flex;align-items:center;justify-content:center;padding:clamp(14px,3.5vw,46px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .5s ease,visibility .55s}
 .gal.in{opacity:1;visibility:visible;pointer-events:auto}
@@ -171,8 +177,12 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 .gal-empty{display:flex;flex-direction:column;align-items:center;gap:10px;padding:90px 0;color:var(--mut);font-size:13px;letter-spacing:.1em}
 .gal-empty[hidden]{display:none}
 @media(max-width:900px){
-.more-wrap{margin-top:26px}
-.more-btn{padding:13px 20px 13px 24px;font-size:12px}
+.more-wrap{margin:-38px -18px 0}
+.more-btn{height:168px;padding:0 18px 30px;gap:8px}
+.more-kicker{font-size:9px;letter-spacing:.22em}
+.more-kicker b{font-size:17px}
+.more-label{font-size:clamp(22px,7vw,28px)}
+.more-arrow{font-size:13px}
 .gal{padding:0}
 .gal-panel{width:100%;height:100%;border-radius:0;border:0}
 .gal-head{padding:18px 16px 14px;gap:10px}
@@ -188,6 +198,7 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 .gal,.gal-panel,.gal-close,.gcard{transition:none!important;animation:none!important}
 .gal .gal-panel{transform:none;opacity:1}
 .gal.in .gcard{opacity:1;transform:none}
+.more-arrow{animation:none!important}
 }
 
 /* about / contact */
@@ -436,7 +447,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
   <div class="grid" id="grid"></div>
   <div class="more-wrap" id="moreWrap" hidden>
     <button type="button" class="more-btn" id="moreBtn" aria-haspopup="dialog" aria-controls="gal">
-      <span data-en="View more works">查看更多</span><b id="moreCount">0</b><i aria-hidden="true">↓</i>
+      <span class="more-kicker"><b id="moreCount">0</b><em data-en=" works"> 件作品</em></span>
+      <span class="more-label" data-en="View more works">查看更多</span>
+      <i class="more-arrow" aria-hidden="true">↓</i>
     </button>
   </div>
 </div></div>
@@ -739,7 +752,7 @@ function updateMore(){
  moreWrap.hidden=edit||extra<=0;
  if(!moreWrap.hidden){
   const zh=activeCat==='all'?'查看更多':'查看全部',en=activeCat==='all'?'View more works':'View all works';
-  const label=moreBtn.querySelector('span');
+  const label=moreBtn.querySelector('.more-label');
   label.dataset.zh=zh;label.dataset.en=en;label.textContent=lang==='en'?en:zh;
   moreCount.textContent=String(all).padStart(2,'0');
   moreBtn.setAttribute('aria-label',lang==='en'?'View all '+all+' works':'查看全部 '+all+' 件作品');
