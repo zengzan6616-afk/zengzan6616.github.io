@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zengzan · Amazon Visual Design</title>
+<link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg?v=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Noto+Serif+SC:wght@300;500&family=Inter:wght@200;300;400&display=swap">
 <style>
 :root{--bg:#0B0B0C;--fg:#f2eee8;--mut:rgba(242,238,232,.55);--line:rgba(255,255,255,.12);--or:#FF9900;--serif:'Fraunces','Noto Serif SC','Songti SC',serif;--sans:'Inter','PingFang SC','Noto Sans SC',sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -28,9 +29,8 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 .rip{position:absolute;border-radius:50%;background:rgba(255,153,0,.5);transform:scale(0);animation:rip .7s ease-out forwards;pointer-events:none}
 @keyframes rip{to{transform:scale(1);opacity:0}}
 .logo,.lang{position:fixed;top:calc(26px + env(safe-area-inset-top,0px));z-index:51;font-size:13px;letter-spacing:.2em}
-.logo{left:36px;font-family:var(--serif);font-size:18px;letter-spacing:.08em}
-.logo i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--or);margin-left:6px;animation:pulse 2s infinite}
-@keyframes pulse{50%{transform:scale(1.8);opacity:.4}}
+.logo{left:36px;display:inline-flex;align-items:center;gap:10px;font-family:var(--serif);font-size:18px;letter-spacing:.08em}
+.brand-mark{display:block;flex:none;width:38px;height:36px;object-fit:contain;pointer-events:none}
 .lang{right:36px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;backdrop-filter:blur(12px);transition:border-color .3s,transform .3s}
 .lang:hover{border-color:var(--or);transform:translateY(-2px)}
 .lang b{color:var(--or);font-weight:400}
@@ -328,7 +328,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
 <body>
 <div class="blob b1"></div><div class="blob b2"></div>
 <header class="site-header">
-<a class="logo" href="#" data-go="0">Zengzan<i></i></a>
+<a class="logo" href="#" data-go="0"><span>Zengzan</span><img class="brand-mark" src="./assets/zengzan-logo.svg" width="38" height="36" alt="" aria-hidden="true"></a>
 <div class="tools"><div class="modes" id="modes"><i class="mk" id="mk"></i><button class="on" data-m="view" data-en="Preview">预览</button><button data-m="edit" data-en="Creator">创作者</button></div><button class="lang" id="lang">中 / <b>EN</b></button></div>
 <div class="top"><nav class="nav" id="nav">
   <span class="sl" id="sl"></span>
