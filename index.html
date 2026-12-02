@@ -30,7 +30,7 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 @keyframes rip{to{transform:scale(1);opacity:0}}
 .logo,.lang{position:fixed;top:calc(26px + env(safe-area-inset-top,0px));z-index:51;font-size:13px;letter-spacing:.2em}
 .logo{left:36px;display:inline-flex;align-items:center;gap:10px;font-family:var(--serif);font-size:18px;letter-spacing:.08em}
-.brand-mark{display:block;flex:none;width:38px;height:36px;object-fit:contain;pointer-events:none}
+.brand-mark{display:block;flex:none;width:38px;height:36px;object-fit:contain;filter:drop-shadow(0 4px 5px rgba(255,153,0,.16));pointer-events:none}
 .lang{right:36px;padding:8px 14px;border:1px solid var(--line);border-radius:99px;backdrop-filter:blur(12px);transition:border-color .3s,transform .3s}
 .lang:hover{border-color:var(--or);transform:translateY(-2px)}
 .lang b{color:var(--or);font-weight:400}
@@ -328,7 +328,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
 <body>
 <div class="blob b1"></div><div class="blob b2"></div>
 <header class="site-header">
-<a class="logo" href="#" data-go="0"><span>Zengzan</span><img class="brand-mark" src="./assets/zengzan-logo.svg" width="38" height="36" alt="" aria-hidden="true"></a>
+<a class="logo" href="#" data-go="0"><img class="brand-mark" src="./assets/zengzan-logo.svg" width="38" height="36" alt="" aria-hidden="true"><span>Zengzan</span></a>
 <div class="tools"><div class="modes" id="modes"><i class="mk" id="mk"></i><button class="on" data-m="view" data-en="Preview">预览</button><button data-m="edit" data-en="Creator">创作者</button></div><button class="lang" id="lang">中 / <b>EN</b></button></div>
 <div class="top"><nav class="nav" id="nav">
   <span class="sl" id="sl"></span>
