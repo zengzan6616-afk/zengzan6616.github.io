@@ -233,10 +233,13 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 @media(hover:none){.cur,.ring{display:none}}
 @media(hover:hover){html,button,a,.card{cursor:none}}
 @property --lb-blur{syntax:'<length>';inherits:false;initial-value:0px}
-.lb{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:transparent;--lb-blur:0px;backdrop-filter:blur(var(--lb-blur));-webkit-backdrop-filter:blur(var(--lb-blur));transition-property:--lb-blur;transition-duration:.75s;transition-timing-function:cubic-bezier(.2,.8,.2,1);isolation:isolate}
+.lb{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:transparent;--lb-blur:0px;backdrop-filter:blur(var(--lb-blur));-webkit-backdrop-filter:blur(var(--lb-blur));transition-property:--lb-blur;transition-duration:.75s;transition-timing-function:cubic-bezier(.2,.8,.2,1);isolation:isolate;touch-action:none}
 .lb::before{content:"";position:absolute;inset:0;background:rgba(5,5,6,.8);opacity:0;transition:opacity .7s cubic-bezier(.2,.8,.2,1);pointer-events:none;will-change:opacity}
 .lb.in{--lb-blur:20px}
 .lb.in::before{opacity:1}
+.lb.out{transition-duration:.4s}
+.lb.out::before{transition-duration:.34s}
+.lb.out .lbc{transition-duration:.4s}
 .lbc{position:relative;z-index:1;width:min(78vh,88vw);aspect-ratio:var(--ar,1);border-radius:20px;overflow:hidden;transform:scale(.6) translateY(80px);transition:transform .75s cubic-bezier(.2,.8,.2,1);box-shadow:0 60px 120px #000;will-change:transform}
 .lb.in .lbc{transform:none}
 .lbc .cap{opacity:1;transform:none}
@@ -1420,12 +1423,15 @@ function lightbox(c,srcEl){
  const l=document.createElement('div');l.className='lb';
  l.innerHTML=`<div class="lbc" style="--ar:${c.dataset.ar||1}"></div>`;
  [...c.children].forEach(x=>{if(!x.matches('.del,.hero-image-action'))l.firstChild.appendChild(x.cloneNode(true))});
+ const coarse=matchMedia('(hover:none)').matches;
+ const prevOverflow=document.documentElement.style.overflow;
+ if(coarse)document.documentElement.style.overflow='hidden';
  document.body.appendChild(l);
- const box=l.firstChild;let dx=0,dy=0,sx=1,sy=1,frame1=0,frame2=0,closing=false;
+ const box=l.firstChild;let dx=0,dy=0,sx=1,sy=1,dst=null,frame1=0,frame2=0,closing=false;
  const canFlip=!reduce&&src.width>0&&src.height>0;
  if(canFlip){
   box.style.transition='none';box.style.transform='none';box.style.transformOrigin='0 0';
-  const dst=box.getBoundingClientRect();
+  dst=box.getBoundingClientRect();
   sx=dst.width?src.width/dst.width:1;sy=dst.height?src.height/dst.height:1;
   dx=src.left-dst.left;dy=src.top-dst.top;
   box.style.transform=`translate(${dx}px,${dy}px) scale(${sx},${sy})`;
@@ -1440,9 +1446,12 @@ function lightbox(c,srcEl){
  l.onclick=()=>{
   if(closing)return;closing=true;
   cancelAnimationFrame(frame1);cancelAnimationFrame(frame2);
-  l.classList.remove('in');
-  if(canFlip){box.style.transition='';box.style.transform=`translate(${dx}px,${dy}px) scale(${sx},${sy})`;}
-  setTimeout(()=>l.remove(),820);
+  l.classList.add('out');l.classList.remove('in');
+  if(canFlip&&dst&&origin.isConnected){
+   const r=origin.getBoundingClientRect();
+   if(r.width>0&&r.height>0)box.style.transform=`translate(${r.left-dst.left}px,${r.top-dst.top}px) scale(${r.width/dst.width},${r.height/dst.height})`;
+  }
+  setTimeout(()=>{l.remove();if(coarse)document.documentElement.style.overflow=prevOverflow;},450);
  };
 }
 
