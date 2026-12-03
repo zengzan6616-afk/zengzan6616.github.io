@@ -408,27 +408,113 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
  .site-header .tools .lang{min-width:72px;padding-inline:10px}
  .site-header .nav a{font-size:12px;letter-spacing:0}
 }
-#startup{position:fixed;inset:0;z-index:10000;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--bg);color:#efcfac;font:14px/1.6 var(--sans)}
-#startup img{display:block}
-#startup .startup-spinner{width:26px;height:26px;border:2px solid #efcfac44;border-top-color:#efcfac;border-radius:50%;animation:startup-spin .85s linear infinite}
+#startup{position:fixed;inset:0;z-index:10000;isolation:isolate;display:grid;place-items:center;overflow:hidden;background:#100e11;color:#f2e8df;font:14px/1.6 var(--sans)}
+.startup-space,.startup-glass{position:absolute;inset:0;pointer-events:none}
+.startup-space{background:radial-gradient(ellipse at 17% 12%,#352021 0%,transparent 58%),radial-gradient(ellipse at 88% 82%,#222239 0%,transparent 58%),#100e11}
+.startup-orb{position:absolute;left:var(--x);top:var(--y);width:var(--size);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 33% 24%,var(--shine),transparent 43%),radial-gradient(circle at 46% 47%,var(--tone) 19%,var(--edge) 74%);box-shadow:inset -14px -14px 32px #13071544,0 0 48px -8px var(--tone)}
+.startup-orb:nth-child(1){--x:15%;--y:25%;--size:clamp(120px,29vmin,360px);--shine:#ffe0bc;--tone:#bc6549;--edge:#554050}
+.startup-orb:nth-child(2){--x:77%;--y:17%;--size:clamp(80px,16vmin,210px);--shine:#ffd8df;--tone:#aa627e;--edge:#57314f}
+.startup-orb:nth-child(3){--x:87%;--y:76%;--size:clamp(140px,32vmin,400px);--shine:#e4d9ff;--tone:#696898;--edge:#33314e}
+.startup-orb:nth-child(4){--x:25%;--y:82%;--size:clamp(58px,12vmin,150px);--shine:#ffdec0;--tone:#a97253;--edge:#3f2634}
+.startup-orb:nth-child(5){--x:56%;--y:59%;--size:clamp(55px,10vmin,130px);--shine:#e1c7ed;--tone:#7a587c;--edge:#39253f}
+.startup-glass{background:linear-gradient(145deg,#fff1e51a,transparent 38%,#110d16a6),repeating-linear-gradient(0deg,#fff1e507 0 1px,transparent 1px 4px);-webkit-backdrop-filter:blur(16px) saturate(108%);backdrop-filter:blur(16px) saturate(108%);box-shadow:inset 0 0 100px #100c14aa}
+.startup-center{position:relative;display:grid;justify-items:center;gap:20px;padding:30px;text-align:center}
+.startup-emblem{display:grid;place-items:center;width:86px;aspect-ratio:1;border:1px solid #fff1e542;border-radius:27px;background:linear-gradient(145deg,#fff7ef24,#160f211f);box-shadow:inset 0 1px #fff4e62b,0 18px 48px #100a185e}
+.startup-emblem img{display:block}
+.startup-label{letter-spacing:.25em;color:#f0ded2}
+.startup-track{width:72px;height:2px;overflow:hidden;border-radius:2px;background:#f8e6df26}
+.startup-track::after{content:"";display:block;width:44%;height:100%;border-radius:inherit;background:#f5c8a9;animation:startup-scan 1.65s ease-in-out infinite}
 body.starting{overflow:hidden}
 body.starting > :not(#startup){visibility:hidden}
-@keyframes startup-spin{to{transform:rotate(1turn)}}
-@media(prefers-reduced-motion:reduce){#startup .startup-spinner{animation:none}}
+@keyframes startup-scan{from{transform:translateX(-110%)}to{transform:translateX(335%)}}
+@media(prefers-reduced-motion:reduce){.startup-track::after{animation:none;width:100%}}
 </style>
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
 </head>
 <body class="starting">
 <div id="startup" role="status">
-  <img src="./assets/zengzan-logo.svg" width="48" height="48" alt="">
-  <span class="startup-spinner" aria-hidden="true"></span>
-  <span lang="zh-CN">正在加载作品集</span>
+  <div class="startup-space" aria-hidden="true">
+    <i class="startup-orb"></i><i class="startup-orb"></i><i class="startup-orb"></i>
+    <i class="startup-orb"></i><i class="startup-orb"></i>
+  </div>
+  <div class="startup-glass" aria-hidden="true"></div>
+  <div class="startup-center">
+    <div class="startup-emblem"><img src="./assets/zengzan-logo.svg" width="48" height="48" alt=""></div>
+    <span class="startup-label" lang="zh-CN">正在加载作品集</span>
+    <span class="startup-track" aria-hidden="true"></span>
+  </div>
 </div>
 <script>
-window.portfolioStartupTimer=setTimeout(()=>{
+const portfolioStartup=document.getElementById('startup');
+const startupMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const startupEvents=new AbortController();
+let startupFrame, startupFinished=false;
+
+function finishPortfolioStartup(){
+ if(startupFinished)return;
+ startupFinished=true;
+ clearTimeout(window.portfolioStartupTimer);
+ cancelAnimationFrame(startupFrame);
+ startupEvents.abort();
  document.body.classList.remove('starting');
- document.getElementById('startup')?.remove();
-},20000);
+ portfolioStartup.style.pointerEvents='none';
+ if(startupMotion.matches||!portfolioStartup.animate){portfolioStartup.remove();return}
+ const fade=portfolioStartup.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-out',fill:'forwards'});
+ fade.finished.then(()=>portfolioStartup.remove(),()=>portfolioStartup.remove());
+}
+window.portfolioStartupTimer=setTimeout(finishPortfolioStartup,20000);
+
+if(!startupMotion.matches){
+ const orbs=Array.from(portfolioStartup.querySelectorAll('.startup-orb'),(element,index)=>({element,index,x:0,y:0}));
+ const pointer={x:0,y:0,active:false};
+ let width=0,height=0,lastTime=0;
+ function measureStartup(){
+  width=portfolioStartup.clientWidth;
+  height=portfolioStartup.clientHeight;
+  for(const orb of orbs){
+   orb.left=orb.element.offsetLeft;
+   orb.top=orb.element.offsetTop;
+   orb.radius=orb.element.offsetWidth*.5;
+  }
+ }
+ measureStartup();
+ const listener={signal:startupEvents.signal,passive:true};
+ addEventListener('resize',measureStartup,listener);
+ const followPointer=event=>{
+  pointer.x=event.clientX;
+  pointer.y=event.clientY;
+  pointer.active=true;
+ };
+ portfolioStartup.addEventListener('pointermove',followPointer,listener);
+ portfolioStartup.addEventListener('pointerdown',followPointer,listener);
+ for(const event of ['pointerleave','pointerup','pointercancel']){
+  portfolioStartup.addEventListener(event,()=>{pointer.active=false},listener);
+ }
+ function animateStartup(time){
+  const seconds=time/1000;
+  const easing=1-Math.exp(-Math.min(time-(lastTime||time-16),48)/130);
+  const drift=Math.min(width,height)*.075;
+  lastTime=time;
+  for(const orb of orbs){
+   const phase=orb.index*1.37;
+   let x=Math.sin(seconds*(.34+orb.index*.045)+phase)*drift;
+   let y=Math.cos(seconds*(.43+orb.index*.04)+phase)*drift*.8;
+   if(pointer.active){
+    const dx=orb.left+x-pointer.x,dy=orb.top+y-pointer.y;
+    const distance=Math.hypot(dx,dy),range=orb.radius+100;
+    const force=Math.max(0,1-distance/range)**2*Math.min(range*.85,165);
+    const angle=distance<1?phase:Math.atan2(dy,dx);
+    x+=Math.cos(angle)*force;
+    y+=Math.sin(angle)*force;
+   }
+   orb.x+=(x-orb.x)*easing;
+   orb.y+=(y-orb.y)*easing;
+   orb.element.style.transform='translate(-50%,-50%) translate3d('+orb.x+'px,'+orb.y+'px,0)';
+  }
+  startupFrame=requestAnimationFrame(animateStartup);
+ }
+ startupFrame=requestAnimationFrame(animateStartup);
+}
 </script>
 <div class="blob b1"></div><div class="blob b2"></div>
 <header class="site-header">
@@ -1535,9 +1621,7 @@ draftReady=(async()=>{
  catch{setSaveStatus('error');toast(lang==='en'?'Saved content could not be restored':'已保存内容读取失败，请保留当前页面')}
  finally{
   draftLoaded=true;
-  clearTimeout(window.portfolioStartupTimer);
-  document.body.classList.remove('starting');
-  $('#startup')?.remove();
+  finishPortfolioStartup();
  }
 })();
 </script>
