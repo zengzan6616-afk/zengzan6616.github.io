@@ -231,11 +231,13 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 .ring.s{width:56px;height:56px;margin:-28px;border-color:var(--or)}
 @media(hover:none){.cur,.ring{display:none}}
 @media(hover:hover){html,button,a,.card{cursor:none}}
-.lb{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(5,5,6,.8);backdrop-filter:blur(20px);opacity:0;transition:opacity .5s}
-.lb.in{opacity:1}
-.lbc{position:relative;width:min(78vh,88vw);aspect-ratio:var(--ar,1);border-radius:20px;overflow:hidden;transform:scale(.6) translateY(80px);transition:transform .8s cubic-bezier(.2,.9,.3,1);box-shadow:0 60px 120px #000}
+.lb{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:transparent;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);isolation:isolate}
+.lb::before{content:"";position:absolute;inset:0;background:rgba(5,5,6,.8);opacity:0;transition:opacity .5s;pointer-events:none;will-change:opacity}
+.lb.in::before{opacity:1}
+.lbc{position:relative;z-index:1;width:min(78vh,88vw);aspect-ratio:var(--ar,1);border-radius:20px;overflow:hidden;transform:scale(.6) translateY(80px);transition:transform .8s cubic-bezier(.2,.9,.3,1);box-shadow:0 60px 120px #000;will-change:transform}
 .lb.in .lbc{transform:none}
 .lbc .cap{opacity:1;transform:none}
+.lb .pic{animation:none}
 
 
 .stat>span{}
@@ -387,6 +389,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
  :root{--mobile-edge:clamp(14px,4vw,28px);padding:0}
  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
  body{overflow-x:clip}
+ .blob{animation:none}
  .site-header{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:minmax(36px,1fr) auto;align-items:center;gap:7px 8px;padding:calc(6px + env(safe-area-inset-top,0px)) max(var(--mobile-edge),env(safe-area-inset-right,0px)) 7px max(var(--mobile-edge),env(safe-area-inset-left,0px));background:#0b0b0cf5;border-bottom:1px solid var(--line)}
  .site-header .logo{position:static;display:flex;min-width:0;justify-self:start;gap:6px}
  .site-header .logo img{width:32px;height:32px}
@@ -1409,7 +1412,7 @@ function lightbox(c){
  const l=document.createElement('div');l.className='lb';
  l.innerHTML=`<div class="lbc" style="--ar:${c.dataset.ar||1}"></div>`;
  [...c.children].forEach(x=>{if(!x.matches('.del,.hero-image-action'))l.firstChild.appendChild(x.cloneNode(true))});
- document.body.appendChild(l);requestAnimationFrame(()=>l.classList.add('in'));
+ document.body.appendChild(l);requestAnimationFrame(()=>requestAnimationFrame(()=>l.classList.add('in')));
  l.onclick=()=>{l.classList.remove('in');setTimeout(()=>l.remove(),600)};
 }
 
