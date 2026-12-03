@@ -220,7 +220,7 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 .step em{font-family:var(--serif);font-style:normal;color:var(--or);font-size:14px}
 .step h3{font-family:var(--serif);font-weight:300;font-size:22px;margin:30px 0 8px}
 .step p{color:var(--mut);font-size:13px;line-height:1.7}
-#contact{position:relative;z-index:2;background:var(--bg);padding:120px 36px calc(60px + env(safe-area-inset-bottom,0px));text-align:center;border-top:1px solid var(--line)}
+#contact{position:relative;z-index:2;background:var(--bg);padding:80px 36px calc(60px + env(safe-area-inset-bottom,0px));text-align:center;border-top:1px solid var(--line)}
 #contact small{color:var(--mut);letter-spacing:.3em;font-size:12px}
 #contact a{display:inline-block;margin-top:20px;font-family:var(--serif);font-weight:300;font-size:clamp(28px,6vw,92px);letter-spacing:-.02em;background:linear-gradient(90deg,var(--fg) 50%,var(--or) 50%) 100%/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;transition:background-position .7s cubic-bezier(.2,.9,.3,1)}
 #contact a:hover{background-position:0 0}
@@ -239,7 +239,7 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 @media(hover:hover){html,button,a,.card{cursor:none}}
 html.intro-loading,html.intro-loading body{cursor:auto!important}
 html.intro-loading .cur,html.intro-loading .ring{display:none}
-.lb{position:absolute;left:0;top:0;width:100%;z-index:80;display:flex;align-items:center;justify-content:center;background:transparent;isolation:isolate;touch-action:none}
+.lb{position:absolute;left:0;top:0;width:100%;z-index:80;display:flex;align-items:center;justify-content:center;background:transparent;isolation:isolate;touch-action:pinch-zoom}
 .lb::before{content:"";position:absolute;inset:0;background:rgba(5,5,6,.8);opacity:0;transition:opacity .7s cubic-bezier(.2,.8,.2,1);pointer-events:none;will-change:opacity;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .lb.in::before{opacity:1}
 .lb.out::before{transition-duration:.58s}
@@ -250,6 +250,8 @@ html.intro-loading .cur,html.intro-loading .ring{display:none}
 .lbc>.card{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:1!important;transform:none!important;filter:none!important;animation:none!important;transition:none!important;border-radius:inherit;box-shadow:none;cursor:default}
 .lb .pic,.lb .art{animation:none!important;transform:none!important;filter:none!important;transition:none!important}
 .lb-source-hidden{visibility:hidden!important}
+.lb-close{position:absolute;z-index:2;top:calc(12px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff40;border-radius:50%;background:#171719d9;color:#fff;font-size:25px;line-height:1;backdrop-filter:blur(10px);touch-action:manipulation}
+.lb.out .lb-close{opacity:0;pointer-events:none}
 
 
 .stat>span{}
@@ -453,24 +455,10 @@ body.edit .mk{box-shadow:0 0 20px rgba(255,153,0,.7)}
 .energy-flash.go{animation:energy-flashGo .85s ease-out}
 @keyframes energy-flashGo{0%{opacity:0}7%{opacity:1}32%{opacity:.42}100%{opacity:0}}
 
-.energy-replay{
-  position:absolute;right:22px;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:30;
-  display:flex;align-items:center;gap:8px;
-  padding:10px 16px;border:1px solid rgba(255,255,255,.14);border-radius:999px;
-  background:rgba(11,11,12,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  font-family:var(--sans);font-size:12px;letter-spacing:.08em;color:var(--mut);
-  cursor:pointer;transition:color .25s,border-color .25s;
-}
-.energy-replay:hover{color:var(--fg);border-color:var(--or)}
-.energy-replay svg{width:14px;height:14px;transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
-.energy-replay:hover svg{transform:rotate(-180deg)}
-
-
-#contact .energy-replay{z-index:5}
-.edit #contact .energy-world,.edit #contact .energy-replay{display:none}
+.edit #contact .energy-world{display:none}
 .contact-stage.is-open .energy-orb-wrap{visibility:hidden;transition:opacity .3s,transform .5s cubic-bezier(.5,0,.8,.4),filter .4s,visibility 0s .5s}
 #contact{background:radial-gradient(50% 50% at 50% 46%,rgba(255,120,10,.14),transparent 70%),radial-gradient(40% 40% at 82% 78%,rgba(120,60,20,.10),transparent 70%),radial-gradient(35% 35% at 16% 16%,rgba(80,40,10,.10),transparent 70%),#08080a}
-#contact:has(.contact-stage.is-open){padding-bottom:max(70px,30svh)}
+#contact:has(.contact-stage.is-open){padding-bottom:clamp(70px,18svh,160px)}
 .energy-vignette{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,transparent 42%,rgba(0,0,0,.55) 100%)}
 .card-reveal{position:relative;display:grid;grid-template-rows:0fr;opacity:0;filter:blur(16px);transform:scale(.84);pointer-events:none;visibility:hidden;transition:opacity .7s ease,transform 1s cubic-bezier(.16,1,.3,1),filter .7s ease}
 .card-reveal-inner{min-height:0;overflow:hidden}
@@ -524,17 +512,19 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
  :root{--mobile-edge:clamp(14px,4vw,28px);padding:0}
  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}
  body{overflow-x:clip}
+ .cur,.ring{display:none}
+ html,body{cursor:auto}button,a,.card{cursor:pointer}
  .blob{animation:none}
  .site-header{position:sticky;top:0;z-index:50;display:grid;grid-template-columns:minmax(36px,1fr) auto;align-items:center;gap:7px 8px;padding:calc(6px + env(safe-area-inset-top,0px)) max(var(--mobile-edge),env(safe-area-inset-right,0px)) 7px max(var(--mobile-edge),env(safe-area-inset-left,0px));background:#0b0b0cf5;border-bottom:1px solid var(--line)}
  .site-header .logo{position:static;display:flex;min-width:0;justify-self:start;gap:6px}
- .site-header .logo img{width:32px;height:32px}
+ .site-header .logo img{width:32px;height:32px}.site-header .logo span{font-size:15px;letter-spacing:.02em}
  .site-header .top{position:static;grid-column:1/-1;grid-row:2;width:100%;max-width:500px;justify-self:center;display:block}
  .site-header .nav,.site-header .nav.sm{width:100%;padding:3px;gap:0;transform:none}
- .site-header .nav a{flex:1 1 0;min-width:0;min-height:42px;display:flex;align-items:center;justify-content:center;padding:7px 3px;font-size:13px;letter-spacing:0;white-space:nowrap}
+ .site-header .nav a{flex:1 1 0;min-width:0;min-height:44px;display:flex;align-items:center;justify-content:center;padding:7px 3px;font-size:13px;letter-spacing:0;white-space:nowrap}
  .site-header .sl{top:3px;bottom:3px}
  .site-header .tools{position:static;grid-column:2;grid-row:1;transform:none;gap:7px;justify-content:flex-end}
  .site-header .modes{padding:3px}
- .site-header .modes button{min-height:36px;padding:5px 11px;font-size:12px;line-height:1.3;letter-spacing:0;white-space:nowrap}
+ .site-header .modes button{min-height:44px;padding:5px 11px;font-size:12px;line-height:1.3;letter-spacing:0;white-space:nowrap}
  .site-header .mk{left:3px;top:3px;bottom:3px}
  .site-header .tools .lang{display:flex;align-items:center;justify-content:center;gap:4px;min-width:62px;min-height:44px;padding:7px 8px;font-size:12px;line-height:1.2;letter-spacing:0;white-space:nowrap}
  #spacer{display:none}
@@ -550,6 +540,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
  body:not(.edit) #heroFix .hero-items::-webkit-scrollbar{display:none}
  body:not(.edit) #heroFix .w{position:relative;inset:auto;width:var(--mobile-card-size);height:var(--mobile-card-size);flex:0 0 var(--mobile-card-size);margin:0;scroll-snap-align:center}
  #heroFix .w .card{border-radius:18px;box-shadow:0 14px 24px -12px #000a}
+ body:not(.edit) #heroFix .hero-motion{animation:mobile-card-float 6s ease-in-out infinite}
+ body:not(.edit) #heroFix .w:nth-child(even) .hero-motion{animation-delay:-3s}
+ body:has(.lb) #heroFix .hero-motion{animation-play-state:paused}
  #heroFix .sh{display:none}
  body:not(.edit) #heroFix .w .pic{object-fit:contain;background:#111114}
  body:not(.edit) #heroFix .w .cap{padding:22px 10px 8px;opacity:1;transform:none;font-size:12px;overflow-wrap:anywhere}
@@ -570,14 +563,24 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
  .edit #heroFix .hero-add-card .add span{display:none}
  .edit #heroFix .hero-add-card .add i{font-size:28px}
  .edit .mobile-hero-controls,.edit .mobile-swipe-label{display:none}
- .sheetIn{padding:36px var(--mobile-edge) 64px;border-radius:24px 24px 0 0}
+ .sheetIn{padding:36px var(--mobile-edge) 64px;border-radius:24px 24px 0 0;transform:translateY(18px);opacity:.86;transition:transform .75s cubic-bezier(.16,1,.3,1),opacity .65s}
+ .sheetIn.sheet-visible{transform:none;opacity:1}
+ .chip{min-height:44px;padding-block:10px}
  .sec-h{gap:10px;margin-bottom:18px}
  .grid{columns:2;column-gap:12px}
  .tile{margin-bottom:12px}
  #about,#contact{padding-inline:var(--mobile-edge)}
+ #contact{padding-top:44px}
+ #contact:has(.contact-stage.is-open){padding-bottom:64px}
+ .contact-stage,#contact .energy-world{min-height:300px;height:auto}
+ #contact .energy-world{height:340px}
+ .contact-close{top:12px;right:12px;min-width:92px;padding-inline:12px}
+ .bc{padding-top:68px}
+ .energy-orb:active{transform:scale(.93);filter:brightness(1.15)}
+ .mobile-hero-controls button:active,.chip:active,.lb-close:active{transform:scale(.94)}
  .bc .row span,.bc .row p,.gcap span{min-width:0;overflow-wrap:anywhere}
  .lb .lbc{max-width:calc(100vw - 2 * var(--mobile-edge));max-height:calc(100svh - 36px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border-radius:14px;box-shadow:none}
- .lb .lbc>.card{border-radius:14px}
+ .lb .lbc>.card{border-radius:inherit}
  .toast{max-width:calc(100vw - 32px);width:max-content;line-height:1.6;text-align:center;border-radius:18px}
  .gbox{width:min(340px,calc(100vw - 32px));padding:24px 18px;max-height:calc(100dvh - 24px);overflow:auto}
  .gbox input{max-width:100%;min-height:48px;font-size:16px}
@@ -587,7 +590,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
  body:not(.edit) #heroFix .copy h1{font-size:clamp(24px,5.8vh,32px)}
  body:not(.edit) #heroFix .copy{text-align:left;justify-self:start}
 }
-@media(max-width:400px){
+@keyframes mobile-card-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){body:not(.edit) #heroFix .hero-motion{animation:none}.sheetIn{transition:none;opacity:1;transform:none}}
+@media(max-width:360px){
  .site-header .logo span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 }
 @media(max-width:360px){
@@ -787,12 +792,6 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
   <canvas class="contact-stars" id="contactStars" aria-hidden="true"></canvas>
   <div class="energy-vignette" aria-hidden="true"></div>
   <div class="energy-flash" id="contactFlash" aria-hidden="true"></div>
-  <button class="energy-replay" id="contactReplay" type="button">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>
-  </svg>
-  <span data-en="Replay">重播</span>
-</button>
   <div class="contact-stage" id="contactStage">
     <div class="energy-world" id="contactWorld"><div class="energy-orb-wrap">
     <button class="energy-orb" id="contactOrb" aria-expanded="false" aria-controls="contactReveal" type="button" aria-label="打开作者名片">
@@ -1600,6 +1599,8 @@ function lightbox(c,srcEl){
  const corners=cardViewCorners(origin);
  const sourceFilter=getComputedStyle(c).filter;
  const scroll0=scrollY;
+ const viewport=window.visualViewport;
+ const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const l=document.createElement('div');l.className='lb';
  const box=document.createElement('div');box.className='lbc';
@@ -1613,19 +1614,20 @@ function lightbox(c,srcEl){
  const capSrc=c.querySelector('.cap'),capClone=clone.querySelector('.cap');
  if(capSrc&&capClone){const capOp=getComputedStyle(capSrc).opacity;capClone.style.setProperty('opacity',capOp,'important');capClone.style.setProperty('transform','none','important')}
  box.appendChild(clone);l.appendChild(box);
+ const dismiss=document.createElement('button');dismiss.className='lb-close';dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label',lang==='en'?'Close image':'关闭图片');l.appendChild(dismiss);
  const ar=c.offsetWidth&&c.offsetHeight?c.offsetWidth/c.offsetHeight:1;
- let w=Math.min(innerWidth*.9,960),h=w/ar;
- const maxH=innerHeight*.86;
+ let w=Math.min(viewWidth*.9,960),h=w/ar;
+ const maxH=viewHeight*.86;
  if(h>maxH){h=maxH;w=h*ar}
  box.style.width=w+'px';box.style.height=h+'px';
  const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
  const prevOverflow=document.documentElement.style.overflow;
  if(touch)document.documentElement.style.overflow='hidden';
- l.style.top=scroll0+'px';l.style.height=innerHeight+'px';
+ l.style.top=scroll0+(viewport?.offsetTop||0)+'px';l.style.height=viewHeight+'px';
  document.body.appendChild(l);
  activeLightbox=l;clicked.classList.add('lb-source-hidden');
- l.setAttribute('role','dialog');l.setAttribute('aria-modal','true');l.tabIndex=-1;l.focus({preventScroll:true});
- l.addEventListener('touchmove',e=>{if(!closing){e.preventDefault();e.stopPropagation()}},{passive:false});
+ l.setAttribute('role','dialog');l.setAttribute('aria-modal','true');l.setAttribute('aria-label',c.querySelector('.cap .ed')?.textContent||(lang==='en'?'Image viewer':'图片查看'));l.tabIndex=-1;l.focus({preventScroll:true});
+ l.addEventListener('touchmove',e=>{if(!closing&&(!e.touches||e.touches.length<2)){e.preventDefault();e.stopPropagation()}},{passive:false});
  l.addEventListener('wheel',e=>{if(!closing){e.preventDefault();e.stopPropagation()}},{passive:false});
  let dst=null,frame1=0,frame2=0,closing=false;
  const sourceRadius=(parseFloat(getComputedStyle(origin).borderTopLeftRadius)||0)*w/(origin.offsetWidth||w)+'px';
@@ -1677,7 +1679,7 @@ function lightbox(c,srcEl){
   };
   frame1=requestAnimationFrame(returnFrame);
  };
- const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();dismiss.focus()}else if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
  document.addEventListener('keydown',onKey,true);l.onclick=close;
 }
 
@@ -1774,6 +1776,11 @@ const regionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
 replayRegions.forEach(region=>regionObserver.observe(region));
 $$('.tile,.rv').forEach(el=>io.observe(el));
 applyProjectVisibility();
+const sheetEntryObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+ if(entry.isIntersecting)entry.target.classList.add('sheet-visible');
+ else if(fullyOutside(entry.target))entry.target.classList.remove('sheet-visible');
+}),{threshold:0});
+sheetEntryObserver.observe($('#sheetIn'));
 
 /* ---- brands ---- */
 function mkBrand(zh,en){const d=document.createElement('div');d.className='brand';d.innerHTML=`<div class="card keep empty blogo" data-ar="1">${ADD()}</div><span class="ed" data-zh="${zh}" data-en="${en}">${lang==='en'?en:zh}</span><b class="bx">✕</b>`;$('#brands').appendChild(d)}
@@ -1786,11 +1793,11 @@ const setContactOpen=(()=>{
  const section=$('#contact'),stage=$('#contactStage'),orb=$('#contactOrb'),card=$('#contactReveal'),close=$('#contactClose'),world=$('#contactWorld'),flash=$('#contactFlash'),hint=$('#contactOrbHint');
  const cv=$('#contactStars'),ctx=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
  let W=0,H=0,DPR=1,t=0,lastT=performance.now(),starPull=0,starPullTarget=0,mx=0,my=0;
- let effectFrame=0,visible=false,state='idle',chargeTimer,replayTimer,centerFrame;
+ let effectFrame=0,visible=false,state='idle',chargeTimer,centerFrame;
  let origin={x:0,y:0};
  const stars=[],sparks=[],embers=[],shocks=[];
   function resize() {
-    DPR = Math.min(2, window.devicePixelRatio || 1);
+    DPR = Math.min(mobileHero.matches?1.5:2, window.devicePixelRatio || 1);
     W = section.clientWidth; H = section.clientHeight;
     cv.width = W * DPR; cv.height = H * DPR;
     cv.style.width = W + 'px'; cv.style.height = H + 'px';
@@ -1800,7 +1807,7 @@ const setContactOpen=(()=>{
 
   function buildStars() {
     stars.length = 0;
-    const n = Math.min(320, Math.round(W * H / 7000));
+    const n = Math.min(mobileHero.matches?120:320, Math.round(W * H / 7000));
     for (let i = 0; i < n; i++) {
       stars.push({
         x: Math.random() * W,
@@ -1832,7 +1839,7 @@ const setContactOpen=(()=>{
 
   function boom(cx, cy) {
     // 火花：高速细线
-    for (let i = 0; i < 900; i++) {
+    for (let i = 0; i < (mobileHero.matches?260:900); i++) {
       const a = Math.random() * 6.283;
       const sp = 70 + Math.pow(Math.random(), 1.7) * 1550;
       const white = Math.random() < 0.34;
@@ -1849,7 +1856,7 @@ const setContactOpen=(()=>{
       });
     }
     // 余烬：慢速柔和光斑
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < (mobileHero.matches?28:70); i++) {
       const a = Math.random() * 6.283;
       const sp = 30 + Math.random() * 360;
       embers.push({
@@ -1957,7 +1964,7 @@ const setContactOpen=(()=>{
    const header=$('.site-header').getBoundingClientRect().bottom;
    const available=innerHeight-header;
    const top=stage.getBoundingClientRect().top+scrollY+card.offsetTop+bc.offsetTop;
-   const final=Math.max(0,top-header-Math.max(12,(available-bc.offsetHeight)/2));
+   const final=Math.max(0,top-header-Math.max(12,(available-bc.offsetHeight)*.36));
    scrollTo(0,start+(final-start)*(1-Math.pow(1-ratio,3)));
    if(ratio<1)centerFrame=requestAnimationFrame(move);
    else if(document.activeElement===document.body||document.activeElement===orb)bc.focus({preventScroll:true});
@@ -1973,7 +1980,7 @@ const setContactOpen=(()=>{
  }
  function setOpen(open){
   if(!open&&edit||open&&!edit&&state!=='idle')return;
-  clearTimeout(chargeTimer);clearTimeout(replayTimer);cancelAnimationFrame(centerFrame);
+  clearTimeout(chargeTimer);cancelAnimationFrame(centerFrame);
   if(!open){
    const focus=card.contains(document.activeElement)||document.activeElement===close;
    state='idle';starPullTarget=0;hint.style.opacity='';
@@ -1997,10 +2004,9 @@ const setContactOpen=(()=>{
  }
  orb.addEventListener('click',()=>setOpen(true));
  close.addEventListener('click',()=>setOpen(false));
- $('#contactReplay').addEventListener('click',()=>{
-  if(state==='open'){setOpen(false);replayTimer=setTimeout(()=>setOpen(true),850)}
-  else setOpen(true);
- });
+ const stopCentering=()=>{cancelAnimationFrame(centerFrame);centerFrame=0};
+ section.addEventListener('touchstart',stopCentering,{passive:true});
+ addEventListener('wheel',stopCentering,{passive:true});
  section.addEventListener('keydown',e=>{if(e.key==='Escape'&&!edit&&state!=='idle')setOpen(false)});
  section.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top},{passive:true});
  if(ctx){

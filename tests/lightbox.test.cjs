@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const fn=html.slice(html.indexOf('function cardViewCorners('),html.indexOf('/* ---- cursor states ---- */'));
-function harness(reduce=false){
+function harness(reduce=false,options={}){
  const frames=new Map(),timers=[],events={};let serial=0;
  function node(){const classes=new Set();return {style:{removeProperty(name){delete this[name]},setProperty(name,value){this[name]=value}},children:[],isConnected:true,offsetWidth:300,offsetHeight:300,
   classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)},
@@ -11,7 +11,7 @@ function harness(reduce=false){
   getBoundingClientRect(){return {left:400,top:100,width:720,height:720}},cloneNode(){const n=node();n.style.filter='blur(2.4px) brightness(0.5)';n.style.transform='translateY(12px)';return n}}}
  const source=node();source.getBoundingClientRect=()=>({left:40,top:220,width:180,height:200});
  const document={body:node(),documentElement:{style:{}},createElement:node,addEventListener:(key,fn)=>events[key]=fn,removeEventListener:key=>delete events[key]};
- const context=vm.createContext({activeLightbox:null,document,window:{},navigator:{maxTouchPoints:0},scrollY:0,innerWidth:1200,innerHeight:900,
+ const context=vm.createContext({activeLightbox:null,document,lang:'en',window:{visualViewport:options.viewport},navigator:{maxTouchPoints:options.touch?1:0},scrollY:0,innerWidth:1200,innerHeight:900,
   getComputedStyle:()=>({filter:'blur(2.4px) brightness(0.5)'}),matchMedia:()=>({matches:reduce}),
   requestAnimationFrame:fn=>{frames.set(++serial,fn);return serial},cancelAnimationFrame:id=>frames.delete(id),setTimeout:fn=>timers.push(fn)});
  vm.runInContext(fn,context);
@@ -89,5 +89,15 @@ test('hero motion resumes from its paused phase instead of jumping to wall clock
  context.sample(100);assert.equal(context.sample(116),.016);
  const tilt=context.sx;context.activeLightbox={};assert.equal(context.sample(10000),.016);assert.equal(context.sx,tilt);
  context.activeLightbox=null;assert.equal(context.sample(10016),.032);
+});
+test('phone image viewer uses its visible viewport and has a reachable close button',()=>{
+ const h=harness(false,{touch:true,viewport:{width:320,height:560,offsetTop:24}});
+ h.document.documentElement.style.overflow='auto';
+ const overlay=h.open(),box=overlay.children[0];h.flush();
+ assert.equal(overlay.style.height,'560px');assert.equal(overlay.style.top,'24px');
+ assert.equal(box.style.width,'288px');assert.equal(overlay.children[1].className,'lb-close');
+ assert.equal(h.document.documentElement.style.overflow,'hidden');
+ overlay.onclick();assert.equal(h.document.documentElement.style.overflow,'auto');h.flush();
+ assert.equal(h.context.activeLightbox,null);
 });
 
