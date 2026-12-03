@@ -423,6 +423,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
 .startup-emblem img{display:block}
 .startup-label{letter-spacing:.25em;color:#f0ded2}
 #startup{touch-action:none}
+.startup-error{max-width:28ch;margin:0;color:#f0ded2}
+.startup-retry{padding:9px 24px;border:1px solid #f1c4a77a;border-radius:24px;background:#2e222d;color:#fff3eb;font:inherit;cursor:pointer}
+#startup[data-error] .startup-orbit,#startup[data-error] .startup-label{display:none}
 .startup-orbit{--diameter:104px;--cycle:1.85s;position:relative;display:grid;place-items:center;width:var(--diameter);aspect-ratio:1}
 .startup-core{width:35%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 33% 23%,#fff0ce 1%,#ffd2ac 14%,#df9a85 40%,#884a68 69%,#44283e 88%);box-shadow:0 0 26px #e99c8780,inset -4px -5px 10px #4b244a77;animation:startup-core var(--cycle) ease-out infinite}
 .startup-ring,.startup-comet,.startup-wave{position:absolute;inset:0;border-radius:50%}
@@ -474,6 +477,8 @@ body.starting > :not(#startup){visibility:hidden}
   <div class="startup-center">
     <div class="startup-emblem"><img src="./assets/zengzan-logo.svg" width="48" height="48" alt=""></div>
     <span class="startup-label" lang="zh-CN">正在加载作品集</span>
+    <p id="startup-error" class="startup-error" lang="zh-CN" hidden></p>
+    <button id="startup-retry" class="startup-retry" type="button" lang="zh-CN" hidden>重新加载</button>
     <div class="startup-orbit" aria-hidden="true">
       <span class="startup-ring"></span>
       <span class="startup-core"></span>
@@ -503,7 +508,6 @@ let startupFrame, startupFinished=false;
 function finishPortfolioStartup(){
  if(startupFinished)return;
  startupFinished=true;
- clearTimeout(window.portfolioStartupTimer);
  cancelAnimationFrame(startupFrame);
  startupEvents.abort();
  document.body.classList.remove('starting');
@@ -512,7 +516,20 @@ function finishPortfolioStartup(){
  const fade=portfolioStartup.animate([{opacity:1},{opacity:0}],{duration:360,easing:'ease-out',fill:'forwards'});
  fade.finished.then(()=>portfolioStartup.remove(),()=>portfolioStartup.remove());
 }
-window.portfolioStartupTimer=setTimeout(finishPortfolioStartup,20000);
+const startupError=document.getElementById('startup-error');
+const startupRetry=document.getElementById('startup-retry');
+function showPortfolioStartupError(){
+ portfolioStartup.dataset.error='';
+ startupError.textContent='暂时无法加载最新作品，请重试。';
+ startupError.hidden=false;
+ startupRetry.hidden=false;
+}
+startupRetry.addEventListener('click',()=>{
+ const url=new URL(location.href);
+ url.searchParams.set('retry',Date.now());
+ location.replace(url.href);
+});
+const startupWatchdog=setTimeout(showPortfolioStartupError,60000);
 
 if(!startupMotion.matches){
  const orbs=Array.from(portfolioStartup.querySelectorAll('.startup-orb'),(element,index)=>({element,index,x:0,y:0}));
@@ -673,6 +690,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=
 let lang='en',edit=false,tt;
 let draftReady=Promise.resolve(),draftLoaded=false;
 const cloud=window.PortfolioCloud;
+let publicDraftId=null;
 let cloudBaseId=null,cloudPending=false,latestCloudDraft=null,cloudTimer,cloudBusy=false,cloudConflict=false,cloudChoiceDraft=null,remoteChecking=false,editorConnectAttempt=0;
 const ADD=()=>`<div class="add"><i>+</i><span data-zh="点击添加图片" data-en="Click to add image">${lang==='en'?'Click to add image':'点击添加图片'}</span></div>`;
 const art=(a,b,r,h)=>`<div class="art" style="--a:${a};--b:${b};--r:${r};--h:${h||1}"></div>`;
@@ -1483,7 +1501,7 @@ function setMode(v){
  setContactOpen(v);
  if(!v)publishCloud();
  toast(v?(lang==='en'?'Drag sideways to browse · Hold a card to reorder':'左右拖动浏览 · 长按卡片排序 · 跳动文字可编辑'):(lang==='en'?'Preview mode':'预览模式'))}
-function openGate(){if(!draftLoaded){toast(lang==='en'?'Loading saved content…':'正在读取已保存内容…');draftReady.then(openGate);return}gate.classList.add('in');document.documentElement.style.overflow='hidden';pw.value='';$('#syncChoice').hidden=true;cloudChoiceDraft=null;$('#pwGo').hidden=false;if(cloud?.connected){tryPw();return}setTimeout(()=>pw.focus(),350)}
+function openGate(){if(portfolioStartup.dataset.error!==undefined&&!startupFinished)return;if(!draftLoaded){toast(lang==='en'?'Loading saved content…':'正在读取已保存内容…');draftReady.then(openGate);return}gate.classList.add('in');document.documentElement.style.overflow='hidden';pw.value='';$('#syncChoice').hidden=true;cloudChoiceDraft=null;$('#pwGo').hidden=false;if(cloud?.connected){tryPw();return}setTimeout(()=>pw.focus(),350)}
 function closeGate(){editorConnectAttempt++;gate.classList.remove('in');document.documentElement.style.overflow='';pw.value=''}
 mbtn.forEach(b=>b.onclick=()=>{if(b.dataset.m==='edit'){if(!edit)openGate()}else if(edit)setMode(false)});
 async function tryPw(){
@@ -1617,6 +1635,7 @@ addEventListener('pagehide',flushSave);
 async function enterCloudEditor(remote,keepLocal){
  cloudBaseId=remote?._syncId||null;cloudConflict=false;
  if(remote&&!keepLocal){restoreDraft(remote);cloudPending=false;latestCloudDraft=null;await writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId})}
+ if(keepLocal&&latestCloudDraft)restoreDraft(latestCloudDraft);
  closeGate();setMode(true);
  if(keepLocal||!remote){scheduleSave();await flushSave();publishCloud()}else setSaveStatus('saved');
 }
@@ -1632,48 +1651,78 @@ async function publishCloud(){
  cloudBusy=true;const draft=latestCloudDraft;setSaveStatus('syncing');
  try{
   const {_cloudPending,_cloudBaseId,...publicDraft}=draft;
-  await cloud.save(publicDraft);cloudBaseId=draft._syncId;
+  await cloud.save(publicDraft);cloudBaseId=draft._syncId;publicDraftId=draft._syncId;
   if(latestCloudDraft===draft&&savedRevision===saveRevision){cloudPending=false;latestCloudDraft=null;await writeStoredDraft({...draft,_cloudPending:false,_cloudBaseId:cloudBaseId});setSaveStatus('saved')}
   else{if(latestCloudDraft){latestCloudDraft._cloudBaseId=cloudBaseId;if(savedRevision===saveRevision)await writeStoredDraft(latestCloudDraft)}scheduleCloudPublish()}
  }catch(error){if(error.code==='conflict')cloudConflict=true;setCloudError(error)}
  finally{cloudBusy=false}
 }
+async function readPublishedPortfolio(){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),45000);
+ try{
+  const url=new URL('./portfolio-data.json',location.href);
+  url.searchParams.set('v',Date.now());
+  const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw Error('Published portfolio unavailable');
+  const draft=await response.json();
+  if(draft?.version!==1||!['hero','categories','tiles','brands'].every(key=>Array.isArray(draft[key])))throw Error('Invalid published portfolio');
+  return draft;
+ }finally{clearTimeout(timer)}
+}
 async function refreshPublicDraft(){
- if(!draftLoaded||edit||cloudPending||cloudBusy||remoteChecking||document.hidden)return;
+ if(!draftLoaded||edit||cloudBusy||remoteChecking||document.hidden)return;
  remoteChecking=true;
- try{const remote=await cloud?.readPublic();if(remote&&remote._syncId!==cloudBaseId&&!edit&&!cloudPending){restoreDraft(remote);cloudBaseId=remote._syncId;await writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId})}}catch{}finally{remoteChecking=false}
+ try{
+  const remote=await readPublishedPortfolio();
+  if(!edit&&!cloudBusy&&(remote._syncId||null)!==publicDraftId){
+   restoreDraft(remote);
+   publicDraftId=remote._syncId||null;
+   if(!cloudPending){
+    cloudBaseId=publicDraftId;
+    await writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId});
+   }
+  }
+ }catch{}finally{remoteChecking=false}
 }
 setInterval(refreshPublicDraft,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPublicDraft()});
-addEventListener('online',()=>{if(cloudPending)scheduleCloudPublish();else refreshPublicDraft()});
-function waitForStartup(promise,delay){
- let timer;
- return Promise.race([promise,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),delay)})]).finally(()=>clearTimeout(timer));
+addEventListener('online',()=>{if(cloudPending&&edit)scheduleCloudPublish();else refreshPublicDraft()});
+function waitForImage(image){
+ if(image.complete)return image.naturalWidth?Promise.resolve():Promise.reject(Error('Published image unavailable'));
+ return new Promise((resolve,reject)=>{
+  image.addEventListener('load',resolve,{once:true});
+  image.addEventListener('error',()=>reject(Error('Published image unavailable')),{once:true});
+ });
 }
-async function readStartupDraft(){
- const remote=await waitForStartup(cloud?.readPublic().catch(()=>null)??Promise.resolve(null),6500);
- if(remote)return {draft:remote,fromPages:false};
- try{
-  const response=await fetch('./portfolio-data.json',{cache:'no-store',signal:AbortSignal.timeout(6500)});
-  if(!response.ok)return null;
-  const data=await response.json();
-  return data?.version===1&&['hero','categories','tiles','brands'].every(key=>Array.isArray(data[key]))?{draft:data,fromPages:true}:null;
- }catch{return null}
+function waitForFirstViewImages(){
+ const images=$$('img.pic').filter(image=>{
+  const bounds=image.getBoundingClientRect();
+  return bounds.width>0&&bounds.height>0&&bounds.top<innerHeight&&bounds.bottom>0&&bounds.left<innerWidth&&bounds.right>0;
+ });
+ return Promise.all(images.map(waitForImage));
 }
 draftReady=(async()=>{
  try{
-  const [local,request]=await Promise.all([waitForStartup(readStoredDraft(),2500),readStartupDraft()]);
-  const remote=request?.fromPages&&local?.updatedAt>request.draft.updatedAt?null:request?.draft;
-  if(local&&(local._cloudPending||!local._syncId)){restoreDraft(local);cloudPending=true;latestCloudDraft=local;cloudBaseId=local._cloudBaseId||null;setSaveStatus('saved')}
-  else if(remote){restoreDraft(remote);cloudBaseId=remote._syncId||null;setSaveStatus('saved');writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId}).catch(()=>{})}
-  else if(local){restoreDraft(local);cloudBaseId=local._cloudBaseId||null;setSaveStatus('saved')}
-  if(!remote&&!cloudPending)toast(lang==='en'?'Unable to check for new work. Showing available content.':'暂时无法读取最新作品，已显示可用内容。');
-  await waitForStartup(Promise.allSettled($('#scene img.pic').map(img=>img.decode())),1800);
- }
- catch{setSaveStatus('error');toast(lang==='en'?'Saved content could not be restored':'已保存内容读取失败，请保留当前页面')}
- finally{
-  draftLoaded=true;
+  const localDraft=readStoredDraft().catch(()=>null);
+  const remote=await readPublishedPortfolio();
+  restoreDraft(remote);
+  publicDraftId=remote._syncId||null;
+  await waitForFirstViewImages();
+  clearTimeout(startupWatchdog);
   finishPortfolioStartup();
+  const local=await localDraft;
+  if(local&&(local._cloudPending||!local._syncId)&&local._syncId!==remote._syncId){
+   cloudPending=true;latestCloudDraft=local;cloudBaseId=local._cloudBaseId||null;
+  }else{
+   cloudBaseId=publicDraftId;
+   writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId}).catch(()=>{});
+  }
+  draftLoaded=true;
+  setSaveStatus('saved');
+ }catch{
+  clearTimeout(startupWatchdog);
+  showPortfolioStartupError();
  }
 })();
 </script>
