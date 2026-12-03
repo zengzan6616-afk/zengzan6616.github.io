@@ -1459,6 +1459,8 @@ function lightbox(c,srcEl){
  const clicked=srcEl||c;
  const origin=clicked.querySelector('.pic,img')||clicked;
  const src=origin.getBoundingClientRect();
+ const blurMatch=/blur\(([\d.]+)px\)/.exec(getComputedStyle(origin).filter);
+ const sourceBlur=blurMatch?parseFloat(blurMatch[1]):0;
  const scroll0=scrollY;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const l=document.createElement('div');l.className='lb';
@@ -1484,7 +1486,7 @@ function lightbox(c,srcEl){
  let dx=0,dy=0,sx=1,sy=1,dst=null,dstDocL=0,dstDocT=0,frame1=0,frame2=0,closing=false;
  const canFlip=!reduce&&src.width>0&&src.height>0;
  if(canFlip){
-  box.style.transition='none';box.style.transform='none';box.style.transformOrigin='0 0';box.style.filter='blur(12px)';
+  box.style.transition='none';box.style.transform='none';box.style.transformOrigin='0 0';box.style.filter=sourceBlur>0?`blur(${sourceBlur}px)`:'none';
   dst=box.getBoundingClientRect();
   dstDocL=dst.left+scroll0;dstDocT=dst.top+scroll0;
   sx=dst.width?src.width/dst.width:1;sy=dst.height?src.height/dst.height:1;
@@ -1506,7 +1508,7 @@ function lightbox(c,srcEl){
   if(canFlip&&dst&&origin.isConnected){
    const r=origin.getBoundingClientRect();
    if(r.width>0&&r.height>0)box.style.transform=`translate(${r.left+scrollY-dstDocL}px,${r.top+scrollY-dstDocT}px) scale(${r.width/dst.width},${r.height/dst.height})`;
-   box.style.filter='blur(12px)';
+   box.style.filter=sourceBlur>0?`blur(${sourceBlur}px)`:'none';
   }else box.style.transform='none';
   setTimeout(()=>{l.remove();},450);
  };
