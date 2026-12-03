@@ -1387,6 +1387,7 @@ function rmCard(c){
  if(c.classList.contains('tile'))io.unobserve(c);
  c.dataset.removing='true';c.style.opacity=0;c.style.transform='scale(.8)';updateMore();scheduleSave();setTimeout(()=>c.remove(),450)}
 document.addEventListener('click',e=>{
+ if(e.target.closest('.lb'))return;
  if(!edit&&e.target.closest('.del,.bx'))return;
  if(e.target.closest('.del')){e.stopPropagation();rmCard(e.target.closest('.card'));return}
  const bx=e.target.closest('.bx');if(bx){bx.closest('.brand').remove();scheduleSave();return}
