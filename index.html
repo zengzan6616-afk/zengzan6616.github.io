@@ -1432,10 +1432,11 @@ function lightbox(c,srcEl){
  const maxH=innerHeight*.86;
  if(h>maxH){h=maxH;w=h*ar}
  box.style.width=w+'px';box.style.height=h+'px';
- const coarse=matchMedia('(hover:none)').matches;
+ const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
  const prevOverflow=document.documentElement.style.overflow;
- if(coarse)document.documentElement.style.overflow='hidden';
+ if(touch)document.documentElement.style.overflow='hidden';
  document.body.appendChild(l);
+ l.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
  let dx=0,dy=0,sx=1,sy=1,dst=null,frame1=0,frame2=0,closing=false;
  const canFlip=!reduce&&src.width>0&&src.height>0;
  if(canFlip){
@@ -1460,7 +1461,7 @@ function lightbox(c,srcEl){
    const r=origin.getBoundingClientRect();
    if(r.width>0&&r.height>0)box.style.transform=`translate(${r.left-dst.left}px,${r.top-dst.top}px) scale(${r.width/dst.width},${r.height/dst.height})`;
   }
-  setTimeout(()=>{l.remove();if(coarse)document.documentElement.style.overflow=prevOverflow;},450);
+  setTimeout(()=>{l.remove();if(touch)document.documentElement.style.overflow=prevOverflow;},450);
  };
 }
 
