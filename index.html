@@ -422,12 +422,45 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
 .startup-emblem{display:grid;place-items:center;width:86px;aspect-ratio:1;border:1px solid #fff1e542;border-radius:27px;background:linear-gradient(145deg,#fff7ef24,#160f211f);box-shadow:inset 0 1px #fff4e62b,0 18px 48px #100a185e}
 .startup-emblem img{display:block}
 .startup-label{letter-spacing:.25em;color:#f0ded2}
-.startup-track{width:72px;height:2px;overflow:hidden;border-radius:2px;background:#f8e6df26}
-.startup-track::after{content:"";display:block;width:44%;height:100%;border-radius:inherit;background:#f5c8a9;animation:startup-scan 1.65s ease-in-out infinite}
+#startup{touch-action:none}
+.startup-orbit{--diameter:104px;--cycle:1.85s;position:relative;display:grid;place-items:center;width:var(--diameter);aspect-ratio:1}
+.startup-core{width:35%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 33% 23%,#fff0ce 1%,#ffd2ac 14%,#df9a85 40%,#884a68 69%,#44283e 88%);box-shadow:0 0 26px #e99c8780,inset -4px -5px 10px #4b244a77;animation:startup-core var(--cycle) ease-out infinite}
+.startup-ring,.startup-comet,.startup-wave{position:absolute;inset:0;border-radius:50%}
+.startup-ring{border:1px solid #ffe2ce29;box-shadow:0 0 21px #e99c8714,inset 0 0 18px #e99c8712}
+.startup-comet{animation:startup-revolve var(--cycle) linear infinite}
+.startup-comet::before{content:"";position:absolute;inset:0;border-radius:50%;padding:2px;background:conic-gradient(from 0deg,transparent 0 72%,#c28ab130 79%,#dfadba9e 89%,#ffe6cd 99%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.startup-comet::after{content:"";position:absolute;top:0;left:50%;width:7px;aspect-ratio:1;transform:translate(-50%,-35%);border-radius:50%;background:#fff2d7;box-shadow:0 0 8px 3px #ffc697,0 0 18px 5px #f7999390}
+.startup-wave{border:1px solid #ffd9beac;opacity:0;animation:startup-wave var(--cycle) ease-out infinite}
+.startup-sparks{position:absolute;top:0;left:50%;width:0;height:0}
+.startup-spark{position:absolute;width:var(--spark-size,3px);aspect-ratio:1;transform:rotate(var(--direction)) translateX(0);border-radius:50%;background:var(--spark-color,#ffe2c5);box-shadow:0 0 7px var(--spark-color,#ffe2c5);opacity:0;animation:startup-spark var(--cycle) ease-out infinite}
+@keyframes startup-revolve{0%{transform:rotate(0);opacity:1}76%{transform:rotate(360deg);opacity:1}81%,94%{transform:rotate(360deg);opacity:0}100%{transform:rotate(360deg);opacity:1}}
+@keyframes startup-core{0%,69%,100%{transform:scale(1)}77%{transform:scale(1.19)}}
+@keyframes startup-wave{0%,74%{opacity:0;transform:scale(.95)}77%{opacity:.64}100%{opacity:0;transform:scale(1.6)}}
+@keyframes startup-spark{0%,74%{opacity:0;transform:rotate(var(--direction)) translateX(0) scale(.5)}77%{opacity:1}100%{opacity:0;transform:rotate(var(--direction)) translateX(var(--travel)) scale(.2)}}
 body.starting{overflow:hidden}
 body.starting > :not(#startup){visibility:hidden}
-@keyframes startup-scan{from{transform:translateX(-110%)}to{transform:translateX(335%)}}
-@media(prefers-reduced-motion:reduce){.startup-track::after{animation:none;width:100%}}
+@media(max-width:600px){
+ .startup-center{gap:16px;padding:24px}
+ .startup-emblem{width:68px;border-radius:21px}
+ .startup-emblem img{width:39px;height:39px}
+ .startup-orbit{--diameter:88px}
+ .startup-label{font-size:13px;letter-spacing:.18em}
+ .startup-orb:nth-child(1){--x:10%;--y:22%;--size:clamp(135px,43vw,225px)}
+ .startup-orb:nth-child(2){--x:82%;--y:12%}
+ .startup-orb:nth-child(3){--x:91%;--y:75%;--size:clamp(145px,47vw,240px)}
+ .startup-orb:nth-child(4){--x:18%;--y:85%}
+ .startup-orb:nth-child(5){--x:63%;--y:52%}
+ .startup-glass{-webkit-backdrop-filter:blur(12px) saturate(108%);backdrop-filter:blur(12px) saturate(108%)}
+}
+@media(max-height:450px) and (orientation:landscape){
+ .startup-center{gap:10px;padding:12px}
+ .startup-emblem{width:56px;border-radius:18px}
+ .startup-emblem img{width:32px;height:32px}
+ .startup-orbit{--diameter:68px}
+}
+@media(prefers-reduced-motion:reduce){
+ .startup-comet,.startup-wave,.startup-spark,.startup-core{animation:none}
+}
 </style>
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
 </head>
@@ -441,7 +474,24 @@ body.starting > :not(#startup){visibility:hidden}
   <div class="startup-center">
     <div class="startup-emblem"><img src="./assets/zengzan-logo.svg" width="48" height="48" alt=""></div>
     <span class="startup-label" lang="zh-CN">正在加载作品集</span>
-    <span class="startup-track" aria-hidden="true"></span>
+    <div class="startup-orbit" aria-hidden="true">
+      <span class="startup-ring"></span>
+      <span class="startup-core"></span>
+      <span class="startup-wave"></span>
+      <span class="startup-comet"></span>
+      <span class="startup-sparks">
+      <i class="startup-spark" style="--direction:9deg;--travel:25px;--spark-size:4px;--spark-color:#ffd3ad"></i>
+      <i class="startup-spark" style="--direction:45deg;--travel:34px;--spark-size:2px;--spark-color:#d6a9ec"></i>
+      <i class="startup-spark" style="--direction:81deg;--travel:20px;--spark-size:2px;--spark-color:#ffd3ad"></i>
+      <i class="startup-spark" style="--direction:117deg;--travel:40px;--spark-size:4px;--spark-color:#d6a9ec"></i>
+      <i class="startup-spark" style="--direction:153deg;--travel:28px;--spark-size:2px;--spark-color:#ffd3ad"></i>
+      <i class="startup-spark" style="--direction:189deg;--travel:25px;--spark-size:2px;--spark-color:#d6a9ec"></i>
+      <i class="startup-spark" style="--direction:225deg;--travel:34px;--spark-size:4px;--spark-color:#ffd3ad"></i>
+      <i class="startup-spark" style="--direction:261deg;--travel:20px;--spark-size:2px;--spark-color:#d6a9ec"></i>
+      <i class="startup-spark" style="--direction:297deg;--travel:40px;--spark-size:2px;--spark-color:#ffd3ad"></i>
+      <i class="startup-spark" style="--direction:333deg;--travel:28px;--spark-size:4px;--spark-color:#d6a9ec"></i>
+      </span>
+    </div>
   </div>
 </div>
 <script>
@@ -466,7 +516,7 @@ window.portfolioStartupTimer=setTimeout(finishPortfolioStartup,20000);
 
 if(!startupMotion.matches){
  const orbs=Array.from(portfolioStartup.querySelectorAll('.startup-orb'),(element,index)=>({element,index,x:0,y:0}));
- const pointer={x:0,y:0,active:false};
+ const pointer={x:0,y:0,active:false,touchUntil:0};
  let width=0,height=0,lastTime=0;
  function measureStartup(){
   width=portfolioStartup.clientWidth;
@@ -484,6 +534,7 @@ if(!startupMotion.matches){
   pointer.x=event.clientX;
   pointer.y=event.clientY;
   pointer.active=true;
+  pointer.touchUntil=event.pointerType==='touch'?performance.now()+360:0;
  };
  portfolioStartup.addEventListener('pointermove',followPointer,listener);
  portfolioStartup.addEventListener('pointerdown',followPointer,listener);
@@ -499,10 +550,11 @@ if(!startupMotion.matches){
    const phase=orb.index*1.37;
    let x=Math.sin(seconds*(.34+orb.index*.045)+phase)*drift;
    let y=Math.cos(seconds*(.43+orb.index*.04)+phase)*drift*.8;
-   if(pointer.active){
+   if(pointer.active||time<pointer.touchUntil){
     const dx=orb.left+x-pointer.x,dy=orb.top+y-pointer.y;
     const distance=Math.hypot(dx,dy),range=orb.radius+100;
-    const force=Math.max(0,1-distance/range)**2*Math.min(range*.85,165);
+    const strength=pointer.active?1:Math.min(1,(pointer.touchUntil-time)/250);
+    const force=Math.max(0,1-distance/range)**2*Math.min(range*.85,165)*strength;
     const angle=distance<1?phase:Math.atan2(dy,dx);
     x+=Math.cos(angle)*force;
     y+=Math.sin(angle)*force;
