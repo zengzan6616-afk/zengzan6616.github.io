@@ -4,12 +4,13 @@ const vm = require('node:vm');
 const fs = require('node:fs');
 const path = require('node:path');
 const script = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
-const publish = script.slice(script.indexOf('async function publishCloud('), script.indexOf('async function refreshPublicDraft('));
+const publish = script.slice(script.indexOf('async function publishCloud('), script.indexOf('async function readPublishedPortfolio('));
 
 function harness(save) {
   const status = [], caches = [], errors = [], published = [], scheduled = [];
   const context = vm.createContext({
     clearTimeout() {},
+    optimizePublishedDraft: async draft => draft,
     cloud: {connected: true, save: async value => {published.push(JSON.parse(JSON.stringify(value))); await save?.();}},
     setSaveStatus: value => status.push(value),
     setCloudError: error => errors.push(error.code || 'network'),
@@ -17,7 +18,7 @@ function harness(save) {
     writeStoredDraft: async value => caches.push(JSON.parse(JSON.stringify(value)))
   });
   vm.runInContext(`
-    let cloudTimer,cloudBusy=false,cloudConflict=false,cloudPending=true,cloudBaseId='base',saveRevision=1,savedRevision=1,saveBusy=false;
+    let publicDraftId=null,cloudTimer,cloudBusy=false,cloudConflict=false,cloudPending=true,cloudBaseId='base',saveRevision=1,savedRevision=1,saveBusy=false;
     let latestCloudDraft={version:1,_syncId:'local-1',_cloudPending:true,_cloudBaseId:'base'};
     ${publish}
     globalThis.api={publishCloud,change(){saveRevision=2;savedRevision=2;latestCloudDraft={version:1,_syncId:'local-2',_cloudPending:true,_cloudBaseId:'base'}},state:()=>({cloudBusy,cloudConflict,cloudPending,cloudBaseId,latestCloudDraft})};
@@ -36,9 +37,11 @@ test('local-only metadata is stripped; cloud acknowledgement clears pending stat
 });
 
 test('editing during publication retains newer draft and advances its base', async () => {
-  let complete;
-  const h = harness(() => new Promise(resolve => complete = resolve));
+  let complete, start;
+  const started = new Promise(resolve => start = resolve);
+  const h = harness(() => new Promise(resolve => {complete = resolve; start();}));
   const saving = h.api.publishCloud();
+  await started;
   h.api.change(); complete(); await saving;
   assert.equal(h.api.state().cloudPending, true);
   assert.equal(h.api.state().latestCloudDraft._syncId, 'local-2');

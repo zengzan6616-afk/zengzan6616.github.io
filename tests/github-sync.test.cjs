@@ -63,12 +63,6 @@ test('a concurrent write is rejected instead of automatically overwriting', asyn
   assert.equal(calls.length, 3);
 });
 
-test('public readers send no authorization or GitHub-specific headers', async () => {
-  const {cloud, calls} = harness([{body: draft}]);
-  assert.deepEqual(JSON.parse(JSON.stringify(await cloud.readPublic())), draft);
-  assert.equal(calls[0].options.headers.Authorization, undefined);
-  assert.equal(calls[0].options.headers['X-GitHub-Api-Version'], undefined);
-});
 
 test('invalid authorization cannot open an editor session', async () => {
   const {cloud} = harness([{status: 401, body: {}}]);

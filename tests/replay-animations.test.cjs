@@ -13,6 +13,7 @@ function harness(){
  const stats=element(about),tile=element(projects,true);
  const number={dataset:{n:'120',userValue:'2400'},textContent:'2400',isConnected:true,closest:()=>stats,hasAttribute:name=>name==='data-n'};stats.numbers.push(number);
  const context=vm.createContext({
+  applyProjectVisibility(){},
   $:selector=>({'#about':about,'#sheetIn':projects,'#contact':contact}[selector]),$$:()=>[stats,tile],grid:{children:[tile]},
   document:{activeElement:null},innerHeight:800,innerWidth:1000,lang:'en',cl:(v,a,b)=>Math.max(a,Math.min(b,v)),
   performance:{now:()=>now},matchMedia:()=>({matches:reduced}),

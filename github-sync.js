@@ -6,7 +6,6 @@
   const branch = 'main';
   const path = 'portfolio-data.json';
   const api = `https://api.github.com/repos/${owner}/${repository}`;
-  const publicURL = `https://raw.githubusercontent.com/${owner}/${repository}/refs/heads/${branch}/${path}`;
   let token = '', sha = null, connected = false;
 
   function validDraft(value) {
@@ -59,14 +58,6 @@
     sha = file.sha;
     return draft;
   }
-  async function readPublic() {
-    const response = await request(`${publicURL}?v=${Date.now()}`, {headers: {Accept: 'application/json'}});
-    if (response.status === 404) return null;
-    if (!response.ok) throw problem('read', 'Cannot load published content');
-    const draft = await response.json();
-    if (!validDraft(draft)) throw problem('format', 'Invalid portfolio data');
-    return draft;
-  }
   async function connect(value) {
     token = String(value || '').trim(); connected = false;
     if (!token) throw problem('auth', 'Authorization is required');
@@ -99,7 +90,7 @@
     return result.commit.sha;
   }
   root.PortfolioCloud = Object.freeze({
-    readPublic, connect, save,
+    connect, save,
     refresh: loadForEditor,
     disconnect() { token = ''; sha = null; connected = false; },
     get connected() { return connected; }

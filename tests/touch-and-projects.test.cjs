@@ -54,8 +54,31 @@ test('removing the stat unit in one language also removes its stale translation'
  assert.deepEqual(JSON.parse(JSON.stringify(normalize({zh:'万+',en:'M+'}))),{zh:'万+',en:'M+'});
 });
 test('creator setup initializes labels and disables native image dragging',()=>{
- const fn=script.slice(script.indexOf('function ced('),script.indexOf('async function setImg('));
+ const fn=script.slice(script.indexOf('function ced('),script.indexOf('function readImageFile('));
  const image={draggable:true};
  const context=vm.createContext({H:[],edit:false,lang:'en',$:()=>{throw Error('Collection setup requires querySelectorAll')},$$:selector=>selector==='.card img'?[image]:[]});
  vm.runInContext(fn+';ced()',context);assert.equal(image.draggable,false);
+});
+
+test('batch import appends 52 independent project cards',async()=>{
+ const code=script.slice(script.indexOf('const workFiles='),script.indexOf('async function setImg('));
+ const files=Array.from({length:52},(_,index)=>({name:'work-'+index+'.jpg'}));
+ const existing={source:'existing'},cards=[existing],workFiles={files,value:'files'};
+ const upload={disabled:false},labels=[];
+ const context=vm.createContext({
+  $:selector=>selector==='#workFiles'?workFiles:upload,
+  $$:()=>[{dataset:{cat:'main'}}],
+  edit:true,activeCat:'all',lang:'en',
+  prepareImageFile:async file=>'data:image/jpeg;base64,'+file.name,
+  mkTile:category=>{const label={dataset:{}};labels.push(label);const card={category,querySelector:()=>label};cards.push(card);return card},
+  textMarkup:value=>value,setCardImage:(card,source)=>{card.source=source},
+  io:{observe(){}},scheduleSave(){},ced(){},applyProjectVisibility(){},flushSave(){},toast(){}
+ });
+ vm.runInContext(code,context);
+ await workFiles.onchange();
+ assert.equal(cards.length,53);
+ assert.equal(cards[0],existing);
+ assert.equal(new Set(cards.map(card=>card.source)).size,53);
+ assert.equal(labels.at(-1).textContent,'work-51');
+ assert.equal(upload.disabled,false);
 });

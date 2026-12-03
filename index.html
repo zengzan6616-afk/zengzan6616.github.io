@@ -499,7 +499,7 @@ body.starting > :not(#startup){visibility:hidden}
     </div>
   </div>
 </div>
-<script>
+<script id="portfolio-startup-script">
 const portfolioStartup=document.getElementById('startup');
 const startupMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const startupEvents=new AbortController();
@@ -616,7 +616,7 @@ if(!startupMotion.matches){
   <div id="wall"></div>
   <div class="sec-h">
     <h2><span class="ed" data-en="Selected">精选</span><em class="ed" data-en=" Works"> 作品</em></h2>
-    <div class="chips" id="chips"></div><button class="addbtn" id="addTile">+ <span data-en="Add work">添加作品</span></button>
+    <div class="chips" id="chips"></div><button class="addbtn" id="uploadWorks" type="button">+ <span data-en="Upload images">上传图片</span></button><button class="addbtn" id="addTile" type="button">+ <span data-en="Add sample">添加示例</span></button>
   </div>
   <div class="grid" id="grid"></div>
   <div class="more-wrap" id="moreWrap" hidden>
@@ -662,10 +662,11 @@ if(!startupMotion.matches){
     <button type="button" class="contact-close" id="contactClose" data-en="Collapse card" aria-controls="contactReveal" hidden>收起名片</button>
   </div>
 </section>
-<div class="gate" id="gate"><div class="gbox" id="gbox"><small data-en="CREATOR MODE">创作者模式</small><p data-en="Authorize this repository to edit and sync across devices.">授权此仓库，即可编辑并同步到其他设备。</p><input id="pw" type="password" autocomplete="off" spellcheck="false" placeholder="GitHub fine-grained token" aria-label="GitHub repository token"><a class="cloud-help" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" data-en="Get authorization · Only this repository · Contents: Read and write">获取授权 · 仅此仓库 · Contents 读写权限</a><div class="sync-choice" id="syncChoice" hidden><p data-en="This device has unpublished edits and the cloud has changed. Choose which version to keep.">本机有未同步修改，云端也有新版本，请选择保留哪一份。</p><button type="button" id="useCloud" data-en="Use cloud version (back up this device’s draft)">使用云端版本（备份本机草稿）</button><button type="button" id="useLocal" data-en="Publish this device’s version (replace cloud)">发布本机版本（替换云端）</button></div><div class="gbtns"><button class="addbtn" id="pwNo"><span data-en="Cancel">取消</span></button><button class="addbtn" id="pwGo"><span data-en="Connect">连接</span></button></div></div></div>
+<div class="gate" id="gate"><div class="gbox" id="gbox"><small data-en="CREATOR MODE">创作者模式</small><p data-en="Authorize this repository to edit and sync across devices.">授权此仓库，即可编辑并同步到其他设备。</p><input id="pw" type="password" autocomplete="off" spellcheck="false" placeholder="GitHub fine-grained token" aria-label="GitHub repository token"><a class="cloud-help" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" data-en="Get authorization · Only this repository · Contents: Read and write">获取授权 · 仅此仓库 · Contents 读写权限</a><div class="sync-choice" id="syncChoice" hidden><p data-en="This device has unpublished edits and the cloud has changed. Choose which version to keep.">本机有未同步修改，云端也有新版本，请选择保留哪一份。</p><button type="button" id="useCloud" data-en="Use cloud version (back up this device’s draft)">使用云端版本（备份本机草稿）</button><button type="button" id="useLocal" data-en="Publish this device’s version (replace cloud)">发布本机版本（替换云端）</button></div><button type="button" id="downloadDraft" class="cloud-help" data-en="Download local draft backup">下载本机草稿备份</button><div class="gbtns"><button class="addbtn" id="pwNo"><span data-en="Cancel">取消</span></button><button class="addbtn" id="pwGo"><span data-en="Connect">连接</span></button></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="save-status" id="saveStatus" role="status" aria-live="polite">Auto-save is on</div>
 <input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="workFiles" accept="image/*" multiple hidden>
 <div class="gal" id="gal" aria-hidden="true" inert>
   <div class="gal-backdrop"></div>
   <div class="gal-panel" id="galPanel" role="dialog" aria-modal="true" aria-labelledby="galTitle">
@@ -896,10 +897,9 @@ CATS.forEach(c=>mkChip(c[0],c[1],c[2]));$('.chip').classList.add('on');
 function ripple(el,e){const r=el.getBoundingClientRect(),s=document.createElement('span');s.className='rip';const d=Math.max(r.width,r.height)*2;s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;el.appendChild(s);setTimeout(()=>s.remove(),700)}
 function filt(cat){
  projectTouch.cancel();cancelProjectDrag(true);
- activeCat=cat;$$('.chip').forEach(x=>x.classList.toggle('on',x.dataset.cat===cat));
- $$('.tile').forEach(t=>t.classList.add('out'));
- setTimeout(()=>{let k=0;const cap=gridCap();$$('.tile').forEach(t=>{const match=cat==='all'||t.dataset.cat===cat,isWork=!t.classList.contains('empty');let show=match;if(!edit&&isWork)show=match&&k<cap;if(!edit&&!isWork)show=false;if(match&&isWork)k++;t.classList.toggle('hide',!show);if(show){t.style.transitionDelay=((k-1)*70)+'ms';requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.remove('out')))}});updateMore()},380);
- setTimeout(()=>$$('.tile').forEach(t=>t.style.transitionDelay=''),1800)}
+ activeCat=cat;$$('.chip').forEach(chip=>chip.classList.toggle('on',chip.dataset.cat===cat));
+ applyProjectVisibility();
+}
 chips.addEventListener('click',e=>{
  const cx=e.target.closest('.cx');
  if(cx){if(!edit)return;const ch=cx.closest('.chip'),id=ch.dataset.cat;ch.remove();$$('.tile').forEach(t=>{if(t.dataset.cat===id)t.dataset.cat='x'});if(activeCat===id)filt('all');scheduleSave();return}
@@ -907,26 +907,22 @@ chips.addEventListener('click',e=>{
  const b=e.target.closest('.chip');if(!b||(edit&&e.target.closest('.ed')))return;
  ripple(b,e);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');filt(b.dataset.cat)});
 $('#addTile').onclick=()=>{if(!edit)return;const ids=$$('.chip:not(.addc)').map(c=>c.dataset.cat).filter(x=>x!=='all');const t=mkTile(activeCat!=='all'?activeCat:(ids[0]||'x'),'4/5');fillSampleCard(t);ced();io.observe(t);scheduleSave();t.scrollIntoView&&t.scrollIntoView({behavior:'smooth',block:'center'})};
-/* ---- grid cap + frosted "view more" gallery ---- */
-function gridCap(){return edit?1e9:(innerWidth<=900?6:8)}
+/* ---- projects and gallery ---- */
+function matchesCategory(tile){
+ return activeCat==='all'||tile.dataset.cat===activeCat;
+}
 function workTiles(){return $$('.tile').filter(t=>!t.classList.contains('empty')&&t.dataset.removing!=='true'&&(t.querySelector('.pic')||t.querySelector('.art'))&&!t.classList.contains('hide-removed'))}
-function applyCap(){
- let k=0;const cap=gridCap();
- $$('.tile').forEach(t=>{
-  const match=activeCat==='all'||t.dataset.cat===activeCat,isWork=!t.classList.contains('empty');
-  let show=match;
-  if(!edit&&isWork)show=match&&k<cap;
-  if(!edit&&!isWork)show=false;
-  if(match&&isWork)k++;
-  t.classList.toggle('hide',!show);
+function applyProjectVisibility(){
+ $$('.tile').forEach(tile=>{
+  tile.classList.toggle('hide',!matchesCategory(tile)||(!edit&&tile.classList.contains('empty')));
  });
  updateMore();
 }
 function updateMore(){
- const all=workTiles().length,extra=Math.max(0,all-gridCap());
- moreWrap.hidden=edit||extra<=0;
+ const all=workTiles().length;
+ moreWrap.hidden=edit||all===0;
  if(!moreWrap.hidden){
-  const zh=activeCat==='all'?'查看更多':'查看全部',en=activeCat==='all'?'View more works':'View all works';
+  const zh='打开作品图库',en='Open gallery';
   const label=moreBtn.querySelector('.more-label');
   label.dataset.zh=zh;label.dataset.en=en;label.textContent=lang==='en'?en:zh;
   moreCount.textContent=String(all).padStart(2,'0');
@@ -990,7 +986,7 @@ function renderGallery(){
   const fig=document.createElement('figure');fig.className='gcard';fig.tabIndex=0;
   fig.style.setProperty('--i',String(index));fig.style.setProperty('--ar',tile.dataset.ar||'1');
   const media=document.createElement('div');media.className='gmedia';
-  if(pic){const im=new Image();im.src=pic.currentSrc||pic.src;im.alt='';media.append(im)}
+  if(pic){const im=new Image();im.loading='lazy';im.alt='';im.src=pic.currentSrc||pic.src;media.append(im)}
   else if(artEl)media.append(artEl.cloneNode(true));
   const cap=document.createElement('div');cap.className='gcap';
   const title=document.createElement('span');title.textContent=(tile.querySelector('.cap .ed')?.textContent||'').trim();
@@ -1191,13 +1187,115 @@ function ced(){
  $$('.card img').forEach(image=>image.draggable=false);
  $$('#grid .tile').forEach(tile=>tile.setAttribute('aria-label',(tile.querySelector('.cap .ed')?.textContent||'')+(edit?(lang==='en'?' — Hold to reorder':' — 长按拖动排序'):'')));
 }
+function readImageFile(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(reader.error);
+  reader.readAsDataURL(file);
+ });
+}
+function isStaticPNG(source){
+ const bytes=atob(source.slice(source.indexOf(',')+1));
+ for(let offset=8;offset+12<=bytes.length;){
+  const kind=bytes.slice(offset+4,offset+8);
+  if(kind==='acTL')return false;
+  if(kind==='IDAT')return true;
+  const length=bytes.charCodeAt(offset)*16777216+bytes.charCodeAt(offset+1)*65536+bytes.charCodeAt(offset+2)*256+bytes.charCodeAt(offset+3);
+  offset+=length+12;
+ }
+ return false;
+}
+async function optimizeImage(source,decodedImage){
+ if(!source||source.length<400000)return source;
+ const type=/^data:image\/(jpeg|png|bmp);base64,/i.exec(source)?.[1]?.toLowerCase();
+ if(!type)return source;
+ try{
+  if(type==='png'&&!isStaticPNG(source))return source;
+  const image=decodedImage||new Image();
+  if(!decodedImage)await waitForImageAfterSource(image,source);
+  const scale=Math.min(1,1800/Math.max(image.naturalWidth,image.naturalHeight));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const context=canvas.getContext('2d');
+  if(!context)return source;
+  context.drawImage(image,0,0,canvas.width,canvas.height);
+  const optimized=canvas.toDataURL(type==='jpeg'?'image/jpeg':'image/webp',.86);
+  return optimized.startsWith('data:image/')&&optimized.length<source.length?optimized:source;
+ }catch{return source}
+}
+function waitForImageAfterSource(image,source){
+ return new Promise((resolve,reject)=>{
+  image.onload=resolve;
+  image.onerror=reject;
+  image.src=source;
+ });
+}
+async function prepareImageFile(file){
+ const source=await readImageFile(file);
+ if(!/^data:image\//i.test(source))throw Error('Unsupported image');
+ const image=new Image();
+ await waitForImageAfterSource(image,source);
+ return optimizeImage(source,image);
+}
+function setCardImage(card,source){
+ card.querySelectorAll('.add,.art,.pic').forEach(node=>node.remove());
+ const image=new Image();
+ image.className='pic';
+ if(card.classList.contains('tile')){
+  image.onload=()=>{
+   const ratio=image.naturalWidth+'/'+image.naturalHeight;
+   if(card.dataset.ar===ratio)return;
+   card.style.aspectRatio=ratio;
+   card.dataset.ar=ratio;
+   if(edit)scheduleSave();
+  };
+ }
+ image.src=source;
+ card.prepend(image);
+ card.classList.add('has');
+ card.classList.remove('empty');
+}
+const workFiles=$('#workFiles'),uploadWorks=$('#uploadWorks');
+uploadWorks.onclick=()=>{if(edit)workFiles.click()};
+workFiles.onchange=async()=>{
+ const files=Array.from(workFiles.files);
+ workFiles.value='';
+ if(!edit||!files.length)return;
+ const category=activeCat==='all'?($$('.chip:not(.addc)').find(chip=>chip.dataset.cat!=='all')?.dataset.cat||'x'):activeCat;
+ uploadWorks.disabled=true;
+ let imported=0;
+ try{
+  for(const file of files){
+   if(!edit)break;
+   try{
+    const source=await prepareImageFile(file);
+    if(!edit)break;
+    const card=mkTile(category,'4/5');
+    const title=card.querySelector('.cap .ed');
+    const name=file.name.replace(/\.[^.]+$/,'');
+    title.dataset.zh=title.dataset.en=textMarkup(name);
+    title.textContent=name;
+    setCardImage(card,source);
+    io.observe(card);
+    imported++;
+    scheduleSave();
+   }catch{}
+  }
+ }finally{
+  uploadWorks.disabled=false;
+  ced();applyProjectVisibility();flushSave();
+  toast(lang==='en'?('Added '+imported+' of '+files.length+' images'):('已添加 '+imported+' / '+files.length+' 张图片'));
+ }
+};
 async function setImg(card,f){
  if(!edit||!f||!f.type.startsWith('image/'))return;
  const token={};card.uploadToken=token;
  let src;
- try{src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(f)})}
+ try{src=await prepareImageFile(f)}
  catch{toast(lang==='en'?'Image could not be read':'图片读取失败，请重新选择');return}
- if(!card.isConnected||card.uploadToken!==token)return;
+ if(!edit||!card.isConnected||card.uploadToken!==token)return;
  let newItem;
  if(card.dataset.heroAdd){
   if(H.length>=7){toast(lang==='en'?'Max 7 cards':'最多 7 张');return}
@@ -1207,11 +1305,7 @@ async function setImg(card,f){
   card=newItem.card;
   const title=card.querySelector('.cap .ed'),name=f.name.replace(/\.[^.]+$/,'');title.dataset.zh=title.dataset.en=name;title.textContent=name;
  }
- card.querySelectorAll('.add,.art,.pic').forEach(x=>x.remove());
- const im=new Image();im.className='pic';
- if(card.classList.contains('tile'))im.onload=()=>{const r=im.naturalWidth+'/'+im.naturalHeight;card.style.aspectRatio=r;card.dataset.ar=r;scheduleSave()};
- im.src=src;
- card.prepend(im);card.classList.add('has');card.classList.remove('empty');
+ setCardImage(card,src);
  lay();size();ced();if(newItem)animateHeroEntry(newItem);scheduleSave();updateMore();
 }
 file.onchange=()=>{if(target)setImg(target,file.files[0]);file.value=''};
@@ -1332,7 +1426,7 @@ const regionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
 }),{threshold:0});
 replayRegions.forEach(region=>regionObserver.observe(region));
 $$('.tile,.rv').forEach(el=>io.observe(el));
-applyCap();
+applyProjectVisibility();
 
 /* ---- brands ---- */
 function mkBrand(zh,en){const d=document.createElement('div');d.className='brand';d.innerHTML=`<div class="card keep empty blogo" data-ar="1">${ADD()}</div><span class="ed" data-zh="${zh}" data-en="${en}">${lang==='en'?en:zh}</span><b class="bx">✕</b>`;$('#brands').appendChild(d)}
@@ -1497,7 +1591,7 @@ function setMode(v){
  cancelHeroDrag(true);
  if(!v)flushSave();
  edit=v;if(document.activeElement)document.activeElement.blur();
- document.body.classList.toggle('edit',v);mbtn.forEach(b=>b.classList.toggle('on',(b.dataset.m==='edit')===v));hov=-1;lay();size();moveMk();ced();applyCap();bc.style.transform='';
+ document.body.classList.toggle('edit',v);mbtn.forEach(b=>b.classList.toggle('on',(b.dataset.m==='edit')===v));hov=-1;lay();size();moveMk();ced();applyProjectVisibility();bc.style.transform='';
  setContactOpen(v);
  if(!v)publishCloud();
  toast(v?(lang==='en'?'Drag sideways to browse · Hold a card to reorder':'左右拖动浏览 · 长按卡片排序 · 跳动文字可编辑'):(lang==='en'?'Preview mode':'预览模式'))}
@@ -1568,7 +1662,7 @@ function readDraftCard(card){
 function applyDraftCard(card,value){
  card.querySelectorAll('.art,.pic,.add').forEach(el=>el.remove());
  const validImage=/^data:image\/[a-z0-9.+-]+;base64,/i.test(value.src||'');
- if(validImage){const image=new Image();image.className='pic';image.src=value.src;card.prepend(image)}
+ if(validImage){const image=new Image();image.className='pic';if(card.classList.contains('tile'))image.loading='lazy';image.src=value.src;card.prepend(image)}
  else if(value.art){const artwork=document.createElement('div');artwork.className='art';for(const key of ['a','b','r','h'])artwork.style.setProperty('--'+key,String(value.art[key]||''));card.prepend(artwork)}
  else{const holder=document.createElement('div');holder.innerHTML=ADD();card.prepend(holder.firstElementChild)}
  card.classList.toggle('empty',!validImage&&!value.art);card.classList.toggle('has',validImage);
@@ -1593,7 +1687,7 @@ function restoreDraft(draft){
  for(const value of draft.tiles){const category=/^[a-z0-9-]+$/i.test(value.category)?value.category:'main';const tile=mkTile(category,'1');applyDraftCard(tile,value);io.observe(tile)}
  $('#brands').replaceChildren();for(const value of draft.brands){mkBrand('','');const brand=$('#brands').lastElementChild;applyDraftText(brand.querySelector('.ed'),value.title);applyDraftCard(brand.querySelector('.blogo'),value.logo)}
  if(draft.avatar)applyDraftCard($('.av'),draft.avatar);
- hov=-1;lay();size();ced();applyCap();
+ hov=-1;lay();size();ced();applyProjectVisibility();
 }
 function openDraftDatabase(){
  if(!draftDatabase)draftDatabase=new Promise((resolve,reject)=>{
@@ -1604,12 +1698,21 @@ function openDraftDatabase(){
  }).catch(error=>{draftDatabase=null;throw error});
  return draftDatabase;
 }
-async function readStoredDraft(){
+async function readStoredDraft(key=draftKey){
  let draft=null,fallback=null;
- try{const db=await openDraftDatabase();draft=await new Promise((resolve,reject)=>{const request=db.transaction('drafts','readonly').objectStore('drafts').get(draftKey);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}catch{}
- try{fallback=JSON.parse(localStorage.getItem(draftKey))}catch{}
+ try{const db=await openDraftDatabase();draft=await new Promise((resolve,reject)=>{const request=db.transaction('drafts','readonly').objectStore('drafts').get(key);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}catch{}
+ try{fallback=JSON.parse(localStorage.getItem(key))}catch{}
  return (fallback?.updatedAt||0)>(draft?.updatedAt||0)?fallback:draft;
 }
+$('#downloadDraft').onclick=async()=>{
+ const draft=latestCloudDraft||await readStoredDraft(draftKey+'-backup');
+ if(!draft){toast(lang==='en'?'No unpublished draft or backup on this device':'本机没有未发布草稿或历史备份');return}
+ const url=URL.createObjectURL(new Blob([JSON.stringify(draft)],{type:'application/json'}));
+ const link=document.createElement('a');
+ link.href=url;link.download='portfolio-draft-'+(draft.updatedAt||Date.now())+'.json';
+ document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
 async function writeStoredDraft(draft,key=draftKey){
  try{const db=await openDraftDatabase();await new Promise((resolve,reject)=>{const transaction=db.transaction('drafts','readwrite');transaction.objectStore('drafts').put(draft,key);transaction.oncomplete=()=>resolve();transaction.onerror=()=>reject(transaction.error);transaction.onabort=()=>reject(transaction.error||Error('Save aborted'))})}
  catch{localStorage.setItem(key,JSON.stringify(draft))}
@@ -1645,25 +1748,37 @@ function setCloudError(error){
  const text=(messages[error?.code]||['Cloud sync failed. Your local draft is retained; reconnect to retry.','云端同步失败，本机草稿已保留；重新进入创作者模式可重试。'])[lang==='en'?0:1];
  saveStatus.dataset.state='error';saveStatus.textContent=text;toast(text);
 }
+async function optimizePublishedDraft(draft){
+ async function optimizeCard(card){
+  return card?.src?{...card,src:await optimizeImage(card.src)}:card;
+ }
+ const output={...draft,hero:[],tiles:[],brands:[]};
+ for(const card of draft.hero)output.hero.push(await optimizeCard(card));
+ for(const card of draft.tiles)output.tiles.push(await optimizeCard(card));
+ for(const brand of draft.brands)output.brands.push({...brand,logo:await optimizeCard(brand.logo)});
+ output.avatar=await optimizeCard(draft.avatar);
+ return output;
+}
 async function publishCloud(){
  clearTimeout(cloudTimer);if(!cloud?.connected||cloudBusy||cloudConflict||!cloudPending||!latestCloudDraft)return;
  if(savedRevision!==saveRevision||saveBusy){scheduleCloudPublish();return}
  cloudBusy=true;const draft=latestCloudDraft;setSaveStatus('syncing');
  try{
   const {_cloudPending,_cloudBaseId,...publicDraft}=draft;
-  await cloud.save(publicDraft);cloudBaseId=draft._syncId;publicDraftId=draft._syncId;
-  if(latestCloudDraft===draft&&savedRevision===saveRevision){cloudPending=false;latestCloudDraft=null;await writeStoredDraft({...draft,_cloudPending:false,_cloudBaseId:cloudBaseId});setSaveStatus('saved')}
+  const prepared=await optimizePublishedDraft(publicDraft);
+  await cloud.save(prepared);cloudBaseId=draft._syncId;publicDraftId=draft._syncId;
+  if(latestCloudDraft===draft&&savedRevision===saveRevision){cloudPending=false;latestCloudDraft=null;await writeStoredDraft({...prepared,_cloudPending:false,_cloudBaseId:cloudBaseId});setSaveStatus('saved')}
   else{if(latestCloudDraft){latestCloudDraft._cloudBaseId=cloudBaseId;if(savedRevision===saveRevision)await writeStoredDraft(latestCloudDraft)}scheduleCloudPublish()}
  }catch(error){if(error.code==='conflict')cloudConflict=true;setCloudError(error)}
  finally{cloudBusy=false}
 }
-async function readPublishedPortfolio(){
+async function readPublishedPortfolio(fresh=false){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),45000);
  try{
   const url=new URL('./portfolio-data.json',location.href);
-  url.searchParams.set('v',Date.now());
-  const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+  if(fresh)url.searchParams.set('v',Date.now());
+  const response=await fetch(url,{cache:fresh?'no-store':'no-cache',signal:controller.signal});
   if(!response.ok)throw Error('Published portfolio unavailable');
   const draft=await response.json();
   if(draft?.version!==1||!['hero','categories','tiles','brands'].every(key=>Array.isArray(draft[key])))throw Error('Invalid published portfolio');
@@ -1700,12 +1815,13 @@ function waitForFirstViewImages(){
   const bounds=image.getBoundingClientRect();
   return bounds.width>0&&bounds.height>0&&bounds.top<innerHeight&&bounds.bottom>0&&bounds.left<innerWidth&&bounds.right>0;
  });
+ for(const image of images)image.loading='eager';
  return Promise.all(images.map(waitForImage));
 }
 draftReady=(async()=>{
  try{
   const localDraft=readStoredDraft().catch(()=>null);
-  const remote=await readPublishedPortfolio();
+  const remote=await readPublishedPortfolio(true);
   restoreDraft(remote);
   publicDraftId=remote._syncId||null;
   await waitForFirstViewImages();

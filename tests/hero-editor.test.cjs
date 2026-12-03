@@ -18,15 +18,15 @@ function makeCard(side) {
 }
 
 test('left/right upload controls remain intact while uploaded work is inserted between them', async () => {
-  const fn = script.slice(script.indexOf('async function setImg('), script.indexOf('file.onchange='));
+  const fn = script.slice(script.indexOf('function readImageFile('), script.indexOf('const workFiles=')) + script.slice(script.indexOf('async function setImg('), script.indexOf('file.onchange='));
   for (const side of ['left', 'right']) {
     const initial = {card: makeCard(), w: {id: 'original'}}, H = [initial], animated = [];
     const context = vm.createContext({
       H, edit: true, lang: 'en', heroItems: {prepend() {}},
       FileReader: class { readAsDataURL() {this.result = 'data:image/png;base64,AA=='; this.onload();} },
-      Image: class {},
+      Image: class {set src(value){this.value=value;this.onload?.()} get src(){return this.value}},
       mkHero() {const item = {card: makeCard(), w: {id: 'new'}}; H.push(item); return item;},
-      lay() {}, size() {}, ced() {}, scheduleSave() {}, toast() {},
+      lay() {}, size() {}, ced() {}, scheduleSave() {}, toast() {}, updateMore() {},
       animateHeroEntry: item => animated.push(item)
     });
     vm.runInContext(fn + ';globalThis.upload=setImg;', context);
@@ -45,11 +45,11 @@ test('left/right upload controls remain intact while uploaded work is inserted b
 });
 
 test('replacing an existing picture does not add another card', async () => {
-  const fn = script.slice(script.indexOf('async function setImg('), script.indexOf('file.onchange='));
+  const fn = script.slice(script.indexOf('function readImageFile('), script.indexOf('const workFiles=')) + script.slice(script.indexOf('async function setImg('), script.indexOf('file.onchange='));
   const card = makeCard(), H = [{card}];
   const context = vm.createContext({H, edit: true, lang: 'en',
     FileReader: class {readAsDataURL() {this.result='data:image/png;base64,BB=='; this.onload();}},
-    Image: class {}, lay() {}, size() {}, ced() {}, scheduleSave() {}, toast() {},
+    Image: class {set src(value){this.value=value;this.onload?.()} get src(){return this.value}}, lay() {}, size() {}, ced() {}, scheduleSave() {}, toast() {}, updateMore() {},
     mkHero() {assert.fail('Existing card must be replaced in place');}
   });
   vm.runInContext(fn + ';globalThis.upload=setImg;', context);
