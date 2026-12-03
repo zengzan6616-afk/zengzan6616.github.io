@@ -72,7 +72,7 @@ test('closing immediately unlocks touch, wheel and keyboard scrolling',()=>{
  let blocked=0;const event={preventDefault(){blocked++},stopPropagation(){blocked++}};
  overlay.wheel(event);overlay.touchmove(event);assert.equal(blocked,0);
  assert.equal(h.events.keydown,undefined);assert.notEqual(h.context.activeLightbox,null);
- assert.match(html,/\.lb\.out\{pointer-events:none;touch-action:auto\}/);
+ assert.match(html,/\.lb\.out\{[^}]*pointer-events:none;touch-action:auto\}/);
  h.flush();assert.equal(h.context.activeLightbox,null);
 });
 test('return follows a source card that moves while the page scrolls',()=>{
