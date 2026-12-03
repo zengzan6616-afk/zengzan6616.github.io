@@ -628,7 +628,7 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 </div>
 <div class="cur" id="cur"></div><div class="ring" id="ring"></div>
 
-<script src="github-sync.js?v=creator-connection"></script>
+<script src="github-sync.js?v=image-files-100mb"></script>
 <script src="touch-gestures.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1659,7 +1659,7 @@ function readDraftCard(card){
 }
 function applyDraftCard(card,value){
  card.querySelectorAll('.art,.pic,.add').forEach(el=>el.remove());
- const validImage=/^data:image\/[a-z0-9.+-]+;base64,/i.test(value.src||'');
+ const validImage=/^data:image\/[a-z0-9.+-]+;base64,/i.test(value.src||'')||cloud?.isPublishedImage(value.src);
  if(validImage){const image=new Image();image.className='pic';if(card.classList.contains('tile'))image.loading='lazy';image.src=value.src;card.prepend(image)}
  else if(value.art){const artwork=document.createElement('div');artwork.className='art';for(const key of ['a','b','r','h'])artwork.style.setProperty('--'+key,String(value.art[key]||''));card.prepend(artwork)}
  else{const holder=document.createElement('div');holder.innerHTML=ADD();card.prepend(holder.firstElementChild)}
@@ -1800,7 +1800,13 @@ async function enterCloudEditor(remote,keepLocal){
 }
 function scheduleCloudPublish(){clearTimeout(cloudTimer);if(cloud?.connected&&!cloudConflict)cloudTimer=setTimeout(publishCloud,10000)}
 function setCloudError(error){
- const messages={auth:['GitHub authorization failed. Check token access and expiration.','GitHub 授权失败，请检查令牌权限和有效期。'],conflict:['Another device changed this portfolio. Reconnect creator mode to choose a version.','其他设备更新了作品集，请重新进入创作者模式选择版本。'],size:['Images are too large to sync. Reduce their size and retry.','图片总大小超出同步限制，请缩小图片后重试。']};
+ const messages={
+  auth:['GitHub authorization failed. Check token access and expiration.','GitHub 授权失败，请检查令牌权限和有效期。'],
+  conflict:['Another device changed this portfolio. Reconnect creator mode to choose a version.','其他设备更新了作品集，请重新进入创作者模式选择版本。'],
+  size:['Portfolio images exceed 100 MB. Remove or reduce some images and retry.','作品图片总量超过 100 MB，请减少图片或缩小后重试。'],
+  'file-size':['A file is too large for GitHub. Reduce large images or legacy image formats and retry.','有文件过大，GitHub 无法接收。请缩小大图或转换旧格式后重试。'],
+  rate:['GitHub temporarily limited uploads. Your draft is saved. Try again later.','GitHub 暂时限制上传，草稿已保留，请稍后重试。']
+ };
  const text=(messages[error?.code]||['Cloud sync failed. Your local draft is retained; reconnect to retry.','云端同步失败，本机草稿已保留；重新进入创作者模式可重试。'])[lang==='en'?0:1];
  saveStatus.dataset.state='error';saveStatus.textContent=text;toast(text);
 }
@@ -1822,20 +1828,14 @@ async function publishCloud(){
  try{
   const {_cloudPending,_cloudBaseId,...publicDraft}=draft;
   const prepared=await optimizePublishedDraft(publicDraft);
-  await cloud.save(prepared);cloudBaseId=draft._syncId;publicDraftId=draft._syncId;
-  if(latestCloudDraft===draft&&savedRevision===saveRevision){cloudPending=false;latestCloudDraft=null;await writeStoredDraft({...prepared,_cloudPending:false,_cloudBaseId:cloudBaseId});setSaveStatus('saved')}
+  const result=await cloud.save(prepared,{onProgress:(uploaded,total)=>{
+   saveStatus.textContent=lang==='en'?`Uploading images to GitHub · ${uploaded}/${total}`:`正在向 GitHub 上传图片 · ${uploaded}/${total}`;
+  }});
+  cloudBaseId=draft._syncId;publicDraftId=draft._syncId;
+  if(latestCloudDraft===draft&&savedRevision===saveRevision){cloudPending=false;latestCloudDraft=null;await writeStoredDraft({...result.draft,_cloudPending:false,_cloudBaseId:cloudBaseId}).catch(()=>{});setSaveStatus('saved')}
   else{if(latestCloudDraft){latestCloudDraft._cloudBaseId=cloudBaseId;if(savedRevision===saveRevision)await writeStoredDraft(latestCloudDraft)}scheduleCloudPublish()}
  }catch(error){if(error.code==='conflict')cloudConflict=true;setCloudError(error)}
  finally{cloudBusy=false}
-}
-async function gitBlobSHA(bytes){
- if(!globalThis.crypto?.subtle)return null;
- const header=new TextEncoder().encode('blob '+bytes.byteLength+'\0');
- const input=new Uint8Array(header.byteLength+bytes.byteLength);
- input.set(header);
- input.set(bytes,header.byteLength);
- const digest=await crypto.subtle.digest('SHA-1',input);
- return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
 }
 async function readPublishedPortfolio(fresh=false){
  const controller=new AbortController();
@@ -1848,7 +1848,7 @@ async function readPublishedPortfolio(fresh=false){
   const bytes=new Uint8Array(await response.arrayBuffer());
   const draft=JSON.parse(new TextDecoder().decode(bytes));
   if(draft?.version!==1||!['hero','categories','tiles','brands'].every(key=>Array.isArray(draft[key])))throw Error('Invalid published portfolio');
-  publishedEditorSnapshot={draft,sha:gitBlobSHA(bytes).catch(()=>null)};
+  publishedEditorSnapshot={draft,sha:cloud?.hashBlob(bytes).catch(()=>null)};
   return draft;
  }finally{clearTimeout(timer)}
 }
