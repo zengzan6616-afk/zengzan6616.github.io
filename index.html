@@ -488,6 +488,10 @@ body:not(.edit) .tile.empty,body:not(.edit) .brand:has(.blogo.empty){display:non
 .bc .row:first-child{padding-top:0}.bc .row:last-child{border-bottom:0;padding-bottom:0}
 #contact .bc .row small{width:auto;padding:0;font-size:13px;letter-spacing:.12em;color:#d8af82}
 .bc .row p{font-size:17px;color:#c6beb4;line-height:1.9}
+body:not(.edit) .bc .contact-row{grid-template-columns:90px minmax(0,1fr) 44px;gap:12px}
+.contact-copy{display:grid;place-items:center;align-self:center;width:44px;height:44px;border:1px solid #ecd5bd30;border-radius:12px;color:#d8af82;background:#ffffff04;transition:background .2s,border-color .2s;touch-action:manipulation}
+.contact-copy svg{width:17px;height:17px;pointer-events:none}.contact-copy:hover,.contact-copy:active{background:#d8af8214;border-color:#d8af8270}
+.edit .contact-copy{display:none}body:not(.edit) .contact-row .ed{cursor:pointer}
 #contact{isolation:isolate;overflow:hidden}
 .contact-stars{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 .save-status{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:none;max-width:calc(100vw - 32px);padding:9px 14px;border:1px solid #efd8bd30;border-radius:20px;background:#14151cde;color:#cfc3b4;font-size:12px;line-height:1.5;pointer-events:none}.edit .save-status{display:block}.save-status[data-state="error"]{color:#ffc7a6;border-color:#c9784e88}
@@ -502,6 +506,7 @@ body:not(.edit) .tile.empty,body:not(.edit) .brand:has(.blogo.empty){display:non
  .bc h3{font-size:48px;margin:20px 0 10px}.bc em{font-size:11px}
  .bc .row{grid-template-columns:72px minmax(0,1fr);gap:12px;padding:18px 0;font-size:16px}
  #contact .bc .row small{font-size:12px}.bc .row p{font-size:15px}
+ body:not(.edit) .bc .contact-row{grid-template-columns:48px minmax(0,1fr) 44px;gap:8px}
 }
 .nav a,.modes button,.tools .lang{white-space:nowrap;flex-shrink:0}
 .modes button,.tools .lang{min-height:36px}
@@ -823,8 +828,8 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
     <div><div class="card keep empty av" data-ar="1"><div class="add"><i>+</i></div></div>
       <h3 class="ed" data-en="Zengzan">曾赞</h3><em>AMAZON VISUAL DESIGNER</em></div>
     <div>
-      <div class="row"><small data-en="TEL">电话</small><span class="ed" data-en="Awaiting edit">等待编辑</span></div>
-      <div class="row"><small data-en="EMAIL">邮箱</small><span class="ed" data-en="Awaiting edit">等待编辑</span></div>
+      <div class="row contact-row"><small data-en="TEL">电话</small><span class="ed" data-en="Awaiting edit">等待编辑</span><button type="button" class="contact-copy" data-copy="phone" aria-label="Copy phone number"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div>
+      <div class="row contact-row"><small data-en="EMAIL">邮箱</small><span class="ed" data-en="Awaiting edit">等待编辑</span><button type="button" class="contact-copy" data-copy="email" aria-label="Copy email address"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg></button></div>
       <div class="row"><small data-en="STRENGTHS">个人优势</small><p class="ed multi" data-en="Awaiting edit — write your strengths here">等待编辑——在这里写下你的个人优势</p></div>
     </div>
     </div></div></div>
@@ -1219,7 +1224,7 @@ function renderGallery(){
   const fig=document.createElement('figure');fig.className='gcard';fig.tabIndex=0;
   fig.style.setProperty('--i',String(index));fig.style.setProperty('--ar',tile.dataset.ar||'1');
   const media=document.createElement('div');media.className='gmedia';
-  if(pic){const im=new Image();im.loading='lazy';im.alt='';im.src=pic.currentSrc||pic.src;media.append(im)}
+  if(pic){const im=new Image();im.loading='lazy';im.decoding='async';im.alt='';im.src=pic.currentSrc||pic.src;media.append(im)}
   else if(artEl)media.append(artEl.cloneNode(true));
   const cap=document.createElement('div');cap.className='gcap';
   const title=document.createElement('span');title.textContent=(tile.querySelector('.cap .ed')?.textContent||'').trim();
@@ -1414,6 +1419,7 @@ async function chooseImage(card){
 }
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('in');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('in'),2200)}
 function ced(){
+ $$('.contact-copy').forEach(button=>{const label=button.dataset.copy==='phone'?(lang==='en'?'Copy phone number':'复制电话号码'):(lang==='en'?'Copy email address':'复制邮箱地址');button.setAttribute('aria-label',label);button.title=label;button.closest('.contact-row').querySelector('.ed').title=edit?'':label});
  $$('.ed').forEach((el,i)=>{el.setAttribute('contenteditable',edit?'true':'false');el.spellcheck=false;el.style.animationDelay=(i%7)*.12+'s'});
  H.forEach(({card,w})=>{const action=card.querySelector('.hero-image-action');if(action)action.textContent=card.classList.contains('empty')?(lang==='en'?'Add image':'添加图片'):(lang==='en'?'Replace image':'更换图片');w.title=edit?(lang==='en'?'Hold to reorder · Alt + Left / Right':'长按拖动排序 · Alt + 左 / 右'):'';w.setAttribute('aria-label',(card.querySelector('.cap .ed')?.textContent||'')+(edit?' — '+w.title:''))});
  $$('[data-hero-add]').forEach(card=>card.setAttribute('aria-label',lang==='en'?'Add image':'添加图片'));
@@ -1578,15 +1584,18 @@ document.addEventListener('click',e=>{
  c.classList.toggle('drag',ev==='dragover');if(ev==='drop')setImg(c,e.dataTransfer.files[0]);
 }));
 // Sample the projected corners so a tilted card lands in its exact original plane.
-function cardViewCorners(element){
+function createCardViewProbe(element){
  const width=element.offsetWidth,height=element.offsetHeight;
  const markers=[[0,0],[width,0],[width,height],[0,height]].map(([x,y])=>{
   const marker=document.createElement('i');
   marker.style.cssText=`all:initial;position:absolute;left:${x-(element.clientLeft||0)}px;top:${y-(element.clientTop||0)}px;width:0;height:0;pointer-events:none`;
   element.appendChild(marker);return marker;
  });
- const points=markers.map(marker=>{const r=marker.getBoundingClientRect();return {x:r.left,y:r.top}});
- markers.forEach(marker=>marker.remove());return points;
+ return {sample:()=>markers.map(marker=>{const r=marker.getBoundingClientRect();return {x:r.left,y:r.top}}),dispose:()=>markers.forEach(marker=>marker.remove())};
+}
+function cardViewCorners(element){
+ const probe=createCardViewProbe(element);
+ try{return probe.sample()}finally{probe.dispose()}
 }
 function cardViewPose(points,dst,rect){
  const p=points.map(point=>({x:point.x-dst.left,y:point.y-dst.top}));
@@ -1616,7 +1625,7 @@ function lightbox(c,srcEl){
  clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
  clone.querySelectorAll('[contenteditable]').forEach(n=>n.setAttribute('contenteditable','false'));
  clone.querySelectorAll('.del,.hero-image-action,.bx').forEach(n=>n.remove());
- clone.querySelectorAll('img').forEach(old=>{const im=document.createElement('img');[...old.attributes].forEach(a=>{if(a.name!=='loading'&&a.name!=='decoding')im.setAttribute(a.name,a.value)});im.loading='eager';im.decoding='sync';im.src=old.currentSrc||old.src;old.replaceWith(im)});
+ clone.querySelectorAll('img').forEach(image=>{image.loading='eager';image.decoding='async';image.draggable=false});
  const capSrc=c.querySelector('.cap'),capClone=clone.querySelector('.cap');
  if(capSrc&&capClone){const capOp=getComputedStyle(capSrc).opacity;capClone.style.setProperty('opacity',capOp,'important');capClone.style.setProperty('transform','none','important')}
  box.appendChild(clone);l.appendChild(box);
@@ -1663,21 +1672,23 @@ function lightbox(c,srcEl){
   void box.offsetWidth;box.style.transition='';
   l.classList.add('out');l.classList.remove('in');
   box.style.borderRadius=sourceRadius;box.style.filter=sourceFilter;
-  let finished=false;
+  let finished=false,returnProbe=null;
   const finish=()=>{
    if(finished)return;finished=true;
+   returnProbe?.dispose();
    clicked.classList.remove('lb-source-hidden');l.remove();activeLightbox=null;
    if(touch)document.documentElement.style.overflow=prevOverflow;
    document.removeEventListener('keydown',onKey,true);
    if(clicked.isConnected)clicked.focus({preventScroll:true});
   };
   if(reduce||!canFlip){finish();return}
+  returnProbe=createCardViewProbe(origin);
   let started=null;
   const returnFrame=time=>{
    if(finished)return;
    if(started===null)started=time;
    const progress=Math.min(1,(time-started)/580),ease=1-Math.pow(1-progress,3);
-   const r=origin.getBoundingClientRect(),target=origin.isConnected?cardViewCorners(origin):startCorners;
+   const r=origin.getBoundingClientRect(),target=origin.isConnected?returnProbe.sample():startCorners;
    const points=startCorners.map((point,i)=>({x:point.x+(target[i].x-point.x)*ease,y:point.y+(target[i].y-point.y)*ease}));
    box.style.transform=cardViewPose(points,returnLayout,r);
    if(progress===1){finish();return}
@@ -1795,6 +1806,29 @@ $('#addBrand').onclick=()=>{if(!edit)return;mkBrand('品牌名称','Brand name')
 
 
 const bc=$('#bc');
+/* ---- contact copy ---- */
+async function copyPlainText(value){
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return true}}catch{}
+ const input=document.createElement('textarea'),active=document.activeElement;
+ try{
+  input.value=value;input.setAttribute('readonly','');input.style.cssText='position:fixed;left:0;top:0;opacity:0;pointer-events:none';
+  document.body.appendChild(input);input.focus({preventScroll:true});input.select();input.setSelectionRange(0,value.length);
+  return document.execCommand('copy');
+ }catch{return false}
+ finally{input.remove();active?.focus?.({preventScroll:true})}
+}
+async function handleContactCopy(event){
+ if(edit)return;
+ const row=event.target.closest('.contact-row');
+ if(!row||!event.target.closest('.contact-copy,.ed'))return;
+ event.preventDefault();
+ const value=row.querySelector('.ed').textContent.trim();
+ if(!value)return;
+ const copied=await copyPlainText(value),phone=row.querySelector('.contact-copy').dataset.copy==='phone';
+ toast(copied?(lang==='en'?(phone?'Phone number copied':'Email address copied'):(phone?'电话号码已复制':'邮箱地址已复制')):(lang==='en'?'Copy unavailable — hold the text to copy':'复制失败，请长按文字复制'));
+}
+bc.addEventListener('click',handleContactCopy);
+/* ---- contact animation ---- */
 const setContactOpen=(()=>{
  const section=$('#contact'),stage=$('#contactStage'),orb=$('#contactOrb'),card=$('#contactReveal'),close=$('#contactClose'),world=$('#contactWorld'),flash=$('#contactFlash'),hint=$('#contactOrbHint');
  const cv=$('#contactStars'),ctx=cv.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -1940,6 +1974,7 @@ const setContactOpen=(()=>{
 
   function loop(now) {
     effectFrame=0;
+    if(!visible||document.hidden)return;
     const dt = Math.min(0.05, (now - lastT) / 1000);
     lastT = now;
     t += dt;
@@ -2228,7 +2263,7 @@ function readDraftCard(card){
 function applyDraftCard(card,value){
  card.querySelectorAll('.art,.pic,.add').forEach(el=>el.remove());
  const validImage=/^data:image\/[a-z0-9.+-]+;base64,/i.test(value.src||'')||cloud?.isPublishedImage(value.src);
- if(validImage){const image=new Image();image.className='pic';if(card.classList.contains('tile'))image.loading='lazy';image.src=value.src;card.prepend(image)}
+ if(validImage){const image=new Image();image.className='pic';image.decoding='async';if(card.classList.contains('tile')||card.closest?.('.hero-items'))image.loading='lazy';image.src=value.src;card.prepend(image)}
  else if(value.art){const artwork=document.createElement('div');artwork.className='art';for(const key of ['a','b','r','h'])artwork.style.setProperty('--'+key,String(value.art[key]||''));card.prepend(artwork)}
  else{const holder=document.createElement('div');holder.innerHTML=ADD();card.prepend(holder.firstElementChild)}
  card.classList.toggle('empty',!validImage&&!value.art);card.classList.toggle('has',validImage);
@@ -2450,13 +2485,13 @@ function waitForFirstViewImages(){
   const bounds=image.getBoundingClientRect();
   return bounds.width>0&&bounds.height>0&&bounds.top<innerHeight&&bounds.bottom>0&&bounds.left<innerWidth&&bounds.right>0;
  });
- for(const image of images)image.loading='eager';
+ for(const image of images){image.loading='eager';image.fetchPriority='high'}
  return Promise.all(images.map(waitForImage));
 }
 draftReady=(async()=>{
  try{
   const localDraft=readStoredDraft().catch(()=>null);
-  const remote=await readPublishedPortfolio(true);
+  const remote=await readPublishedPortfolio();
   restoreDraft(remote);
   publicDraftId=remote._syncId||null;
   await waitForFirstViewImages();

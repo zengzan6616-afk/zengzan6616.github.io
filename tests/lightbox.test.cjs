@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-const fn=html.slice(html.indexOf('function cardViewCorners('),html.indexOf('/* ---- cursor states ---- */'));
+const fn=html.slice(html.indexOf('function createCardViewProbe('),html.indexOf('/* ---- cursor states ---- */'));
 function harness(reduce=false,options={}){
  const frames=new Map(),timers=[],events={};let serial=0;
  function node(){const classes=new Set();return {style:{removeProperty(name){delete this[name]},setProperty(name,value){this[name]=value}},children:[],isConnected:true,offsetWidth:300,offsetHeight:300,
@@ -99,5 +99,12 @@ test('phone image viewer uses its visible viewport and has a reachable close but
  assert.equal(h.document.documentElement.style.overflow,'hidden');
  overlay.onclick();assert.equal(h.document.documentElement.style.overflow,'auto');h.flush();
  assert.equal(h.context.activeLightbox,null);
+});
+test('return animation reuses its corner probes instead of creating DOM every frame',()=>{
+ const h=harness();let created=0;const create=h.document.createElement;
+ h.document.createElement=(...args)=>{created++;return create(...args)};
+ const overlay=h.open();h.flush();overlay.onclick();const initial=created;
+ for(let i=0;i<12;i++)h.step();assert.equal(created,initial);
+ h.flush();assert.equal(h.context.activeLightbox,null);
 });
 
