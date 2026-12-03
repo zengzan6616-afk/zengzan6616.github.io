@@ -15,8 +15,10 @@ function harness(reduce=false){
   getComputedStyle:()=>({filter:'blur(2.4px) brightness(0.5)'}),matchMedia:()=>({matches:reduce}),
   requestAnimationFrame:fn=>{frames.set(++serial,fn);return serial},cancelAnimationFrame:id=>frames.delete(id),setTimeout:fn=>timers.push(fn)});
  vm.runInContext(fn,context);
- const flush=()=>{while(frames.size){const batch=[...frames.values()];frames.clear();batch.forEach(f=>f())}};
- return {source,document,context,events,timers,flush,open(){context.lightbox(source);return document.body.children.at(-1)}};
+ let now=0;
+ const step=()=>{now+=16;const batch=[...frames.values()];frames.clear();batch.forEach(f=>f(now))};
+ const flush=()=>{let count=0;while(frames.size){if(count++>100)throw Error('Animation did not finish');step()}};
+ return {source,document,context,events,timers,flush,step,open(){context.lightbox(source);return document.body.children.at(-1)}};
 }
 test('a blurred side card becomes sharp and returns to its source without a duplicate',()=>{
  const h=harness(),overlay=h.open(),box=overlay.children[0],clone=box.children[0];
@@ -24,25 +26,25 @@ test('a blurred side card becomes sharp and returns to its source without a dupl
  assert.equal(clone.style.filter,undefined);assert.equal(clone.style.transform,undefined);
  assert.match(box.style.transform,/translate\(-360px,120px\) scale\(/);
  h.flush();assert.equal(box.style.filter,'none');assert.equal(box.style.transform,'none');
- overlay.onclick();assert.match(box.style.transform,/translate\(-360px,120px\) scale\(/);
+ overlay.onclick();
  assert.equal(h.source.classList.contains('lb-source-hidden'),true);
- h.timers.forEach(f=>f());assert.equal(h.source.classList.contains('lb-source-hidden'),false);
+ h.flush();assert.equal(h.source.classList.contains('lb-source-hidden'),false);
  assert.equal(h.context.activeLightbox,null);assert.equal(overlay.isConnected,false);
  assert.match(html,/\.lbc>\.card\{[^}]*filter:none!important/);
 });
 test('closing before the opening frames cannot resurrect the overlay',()=>{
- const h=harness(),overlay=h.open();overlay.onclick();h.flush();h.timers.forEach(f=>f());
+ const h=harness(),overlay=h.open();overlay.onclick();h.flush();
  assert.equal(overlay.classList.contains('in'),false);assert.equal(h.context.activeLightbox,null);
 });
 test('Escape restores the source and wheel scrolling cannot trigger the page transition',()=>{
  const h=harness(),overlay=h.open();h.flush();let blocked=0;
  overlay.wheel({preventDefault(){blocked++},stopPropagation(){blocked++}});assert.equal(blocked,2);
- h.events.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});h.timers.forEach(f=>f());
+ h.events.keydown({key:'Escape',preventDefault(){},stopPropagation(){}});h.flush();
  assert.equal(h.source.classList.contains('lb-source-hidden'),false);assert.equal(h.events.keydown,undefined);
 });
 test('reduced motion and repeated clicks still restore the card once',()=>{
  const h=harness(true),overlay=h.open();h.open();assert.equal(h.document.body.children.length,1);
- h.flush();overlay.onclick();overlay.onclick();assert.equal(h.timers.length,1);h.timers[0]();
+ h.flush();overlay.onclick();overlay.onclick();assert.equal(h.timers.length,0);
  assert.equal(h.context.activeLightbox,null);
 });
 
@@ -58,11 +60,26 @@ test('perspective return matrix maps all four corners to the original tilted pla
   assert.ok(Math.abs((m[1]*x+m[5]*y+m[13])/w+dst.top-points[i].y)<.001);
  });
 });
-test('source is restored on transform completion, without waiting for a fixed timer',()=>{
+test('source is restored when the scroll-following animation finishes',()=>{
  const h=harness(),overlay=h.open(),box=overlay.children[0];h.flush();overlay.onclick();
- box.transitionend({target:box,propertyName:'filter'});assert.notEqual(h.context.activeLightbox,null);
- box.transitionend({target:box,propertyName:'transform'});assert.equal(h.context.activeLightbox,null);
- h.timers.forEach(fn=>fn());assert.equal(h.source.classList.contains('lb-source-hidden'),false);
+ h.step();assert.notEqual(h.context.activeLightbox,null);
+ h.flush();assert.equal(h.context.activeLightbox,null);
+ assert.equal(h.source.classList.contains('lb-source-hidden'),false);
+});
+
+test('closing immediately unlocks touch, wheel and keyboard scrolling',()=>{
+ const h=harness(),overlay=h.open();h.flush();overlay.onclick();
+ let blocked=0;const event={preventDefault(){blocked++},stopPropagation(){blocked++}};
+ overlay.wheel(event);overlay.touchmove(event);assert.equal(blocked,0);
+ assert.equal(h.events.keydown,undefined);assert.notEqual(h.context.activeLightbox,null);
+ assert.match(html,/\.lb\.out\{pointer-events:none;touch-action:auto\}/);
+ h.flush();assert.equal(h.context.activeLightbox,null);
+});
+test('return follows a source card that moves while the page scrolls',()=>{
+ const h=harness(),overlay=h.open(),box=overlay.children[0];h.flush();overlay.onclick();h.step();
+ h.source.getBoundingClientRect=()=>({left:40,top:-180,width:180,height:200});
+ h.flush();assert.match(box.style.transform,/translate\(-360px,-280px\)/);
+ assert.equal(h.context.activeLightbox,null);
 });
 test('hero motion resumes from its paused phase instead of jumping to wall clock time',()=>{
  const begin=html.indexOf('function frame(ts){')+'function frame(ts){'.length;

@@ -243,7 +243,8 @@ html.intro-loading .cur,html.intro-loading .ring{display:none}
 .lb::before{content:"";position:absolute;inset:0;background:rgba(5,5,6,.8);opacity:0;transition:opacity .7s cubic-bezier(.2,.8,.2,1);pointer-events:none;will-change:opacity;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 .lb.in::before{opacity:1}
 .lb.out::before{transition-duration:.58s}
-.lb.out .lbc{transition-duration:.58s;transition-timing-function:cubic-bezier(.22,.68,.2,1)}
+.lb.out{pointer-events:none;touch-action:auto}
+.lb.out .lbc{transition-property:filter,border-radius;transition-duration:.58s;transition-timing-function:cubic-bezier(.22,.68,.2,1)}
 .lbc{position:relative;z-index:1;width:min(78vh,88vw);aspect-ratio:var(--ar,1);border-radius:20px;overflow:hidden;transform:scale(.6) translateY(80px);transition:transform .75s cubic-bezier(.2,.8,.2,1),filter .75s cubic-bezier(.2,.8,.2,1),border-radius .75s cubic-bezier(.2,.8,.2,1);will-change:transform;box-shadow:0 60px 120px #000}
 .lb.in .lbc{transform:none}
 .lbc>.card{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:1!important;transform:none!important;filter:none!important;animation:none!important;transition:none!important;border-radius:inherit;box-shadow:none;cursor:default}
@@ -1047,14 +1048,14 @@ function frame(ts){
  rx+=(cx-rx)*.18;ry+=(cy-ry)*.18;
  $('#cur').style.transform=`translate(${cx}px,${cy}px)`;$('#ring').style.transform=`translate(${rx}px,${ry}px)`;
  $('#sheetIn').style.transform=`rotateX(${(1-p)*9}deg) translateY(${(1-p)*30}px)`;
- if(p<1&&!activeLightbox){
+ if(p<1&&(!activeLightbox||activeLightbox.classList.contains('out'))){
   scene.style.transform=`rotateX(${-sy*4}deg) rotateY(${sx*7}deg)`;
   $('#big').style.transform=`translate(calc(-50% + ${sx*-34}px),calc(-50% + ${sy*-16-p*160}px))`;$('#big').style.opacity=1-p*1.4;
   $('#copy').style.opacity=1-p*2;$('#copy').style.transform=`translateY(${-p*60}px)`;
   H.forEach((c,i)=>{
    if(c.w.hidden)return;
    const d=(c.z+330)/450;
-   c.hz+=((hov===i?110:hov>=0?-50:0)-c.hz)*.1;
+   if(!activeLightbox)c.hz+=((hov===i?110:hov>=0?-50:0)-c.hz)*.1;
    const X=c.x*cs*(1+p*1.1)+sx*24*(1+d*1.6),Y=c.y*cs*.5+sy*14*(1+d)-p*cs*(.7+Math.abs(c.x)*.3);
    c.w.style.transform=`perspective(1400px) translate3d(${X}px,${Y}px,${c.z+c.hz-p*220}px) rotateY(${c.r*(1-p)*(hov===i?.2:1)+sx*6}deg) rotateZ(${p*c.x*16}deg) scale(${1-p*.45})`;
    c.w.style.opacity=cl(1.1-p*1.3,0,1);c.w.style.zIndex=Math.round(c.z+c.hz+500);
@@ -1624,15 +1625,14 @@ function lightbox(c,srcEl){
  document.body.appendChild(l);
  activeLightbox=l;clicked.classList.add('lb-source-hidden');
  l.setAttribute('role','dialog');l.setAttribute('aria-modal','true');l.tabIndex=-1;l.focus({preventScroll:true});
- l.addEventListener('touchmove',e=>{e.preventDefault();e.stopPropagation()},{passive:false});
- l.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation()},{passive:false});
- let dst=null,dstDocL=0,dstDocT=0,frame1=0,frame2=0,closing=false;
+ l.addEventListener('touchmove',e=>{if(!closing){e.preventDefault();e.stopPropagation()}},{passive:false});
+ l.addEventListener('wheel',e=>{if(!closing){e.preventDefault();e.stopPropagation()}},{passive:false});
+ let dst=null,frame1=0,frame2=0,closing=false;
  const sourceRadius=(parseFloat(getComputedStyle(origin).borderTopLeftRadius)||0)*w/(origin.offsetWidth||w)+'px';
  const canFlip=!reduce&&src.width>0&&src.height>0;
  if(canFlip){
   box.style.transition='none';box.style.transform='none';box.style.transformOrigin='0 0';box.style.filter=sourceFilter;
   dst=box.getBoundingClientRect();
-  dstDocL=dst.left+scroll0;dstDocT=dst.top+scroll0;
   box.style.transform=cardViewPose(corners,dst,src);box.style.borderRadius=sourceRadius;
   void box.offsetWidth;
   frame1=requestAnimationFrame(()=>{frame2=requestAnimationFrame(()=>{
@@ -1645,13 +1645,16 @@ function lightbox(c,srcEl){
  const close=()=>{
   if(closing)return;closing=true;
   cancelAnimationFrame(frame1);cancelAnimationFrame(frame2);
+  const startCorners=cardViewCorners(box);
+  if(touch)document.documentElement.style.overflow=prevOverflow;
+  document.removeEventListener('keydown',onKey,true);
+  l.style.position='fixed';l.style.top='0px';
+  box.style.transition='none';box.style.transform='none';
+  const returnLayout=box.getBoundingClientRect();
+  box.style.transform=cardViewPose(startCorners,returnLayout,returnLayout);
+  void box.offsetWidth;box.style.transition='';
   l.classList.add('out');l.classList.remove('in');
-  if(canFlip&&dst&&origin.isConnected){
-   const r=origin.getBoundingClientRect();
-   if(r.width>0&&r.height>0)box.style.transform=cardViewPose(cardViewCorners(origin),{left:dstDocL-scrollY,top:dstDocT-scrollY,width:dst.width,height:dst.height},r);
-   box.style.borderRadius=sourceRadius;
-   box.style.filter=sourceFilter;
-  }else box.style.transform='none';
+  box.style.borderRadius=sourceRadius;box.style.filter=sourceFilter;
   let finished=false;
   const finish=()=>{
    if(finished)return;finished=true;
@@ -1660,8 +1663,19 @@ function lightbox(c,srcEl){
    document.removeEventListener('keydown',onKey,true);
    if(clicked.isConnected)clicked.focus({preventScroll:true});
   };
-  box.addEventListener('transitionend',event=>{if(event.target===box&&event.propertyName==='transform')finish()});
-  setTimeout(finish,reduce?0:700);
+  if(reduce||!canFlip){finish();return}
+  let started=null;
+  const returnFrame=time=>{
+   if(finished)return;
+   if(started===null)started=time;
+   const progress=Math.min(1,(time-started)/580),ease=1-Math.pow(1-progress,3);
+   const r=origin.getBoundingClientRect(),target=origin.isConnected?cardViewCorners(origin):startCorners;
+   const points=startCorners.map((point,i)=>({x:point.x+(target[i].x-point.x)*ease,y:point.y+(target[i].y-point.y)*ease}));
+   box.style.transform=cardViewPose(points,returnLayout,r);
+   if(progress===1){finish();return}
+   frame1=requestAnimationFrame(returnFrame);
+  };
+  frame1=requestAnimationFrame(returnFrame);
  };
  const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
  document.addEventListener('keydown',onKey,true);l.onclick=close;
@@ -1702,7 +1716,7 @@ addEventListener('scroll',()=>{
 /* wheel takeover between hero and wall */
 let lock=false;
 addEventListener('wheel',e=>{
- if(mobileHero.matches||lock||document.querySelector('.gate.in'))return;const y=scrollY,h=innerHeight;
+ if(activeLightbox||mobileHero.matches||lock||document.querySelector('.gate.in'))return;const y=scrollY,h=innerHeight;
  if(y<h*.45&&e.deltaY>8){e.preventDefault();lock=true;scrollTo({top:h,behavior:'smooth'});setTimeout(()=>lock=false,1100)}
  else if(y>h*.9&&y<h*1.08&&e.deltaY<-8){e.preventDefault();lock=true;scrollTo({top:0,behavior:'smooth'});setTimeout(()=>lock=false,1100)}
 },{passive:false});
