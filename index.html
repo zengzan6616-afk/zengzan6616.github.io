@@ -408,9 +408,28 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
  .site-header .tools .lang{min-width:72px;padding-inline:10px}
  .site-header .nav a{font-size:12px;letter-spacing:0}
 }
+#startup{position:fixed;inset:0;z-index:10000;display:grid;place-content:center;justify-items:center;gap:18px;background:var(--bg);color:#efcfac;font:14px/1.6 var(--sans)}
+#startup img{display:block}
+#startup .startup-spinner{width:26px;height:26px;border:2px solid #efcfac44;border-top-color:#efcfac;border-radius:50%;animation:startup-spin .85s linear infinite}
+body.starting{overflow:hidden}
+body.starting > :not(#startup){visibility:hidden}
+@keyframes startup-spin{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){#startup .startup-spinner{animation:none}}
 </style>
+<noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
 </head>
-<body>
+<body class="starting">
+<div id="startup" role="status">
+  <img src="./assets/zengzan-logo.svg" width="48" height="48" alt="">
+  <span class="startup-spinner" aria-hidden="true"></span>
+  <span lang="zh-CN">正在加载作品集</span>
+</div>
+<script>
+window.portfolioStartupTimer=setTimeout(()=>{
+ document.body.classList.remove('starting');
+ document.getElementById('startup')?.remove();
+},20000);
+</script>
 <div class="blob b1"></div><div class="blob b2"></div>
 <header class="site-header">
 <a class="logo" href="#" data-go="0"><img class="brand-mark" src="./assets/zengzan-logo.svg" width="38" height="36" alt="" aria-hidden="true"><span>Zengzan</span></a>
@@ -1245,7 +1264,65 @@ function stepContactStar(point,pointer,width,height,time,step){
 
 /* ---- language ---- */
 $$('[data-en]').forEach(el=>{el.dataset.zh=el.dataset.zh||el.innerHTML;el.innerHTML=el.dataset.en});
-document.addEventListener('input',e=>{const el=e.target.closest&&e.target.closest('.ed');if(!edit||!el)return;if(el.matches('.stat b > i.ed')&&el.dataset.en!==undefined){el.dataset.zh=el.dataset.en=el.innerHTML}else if(el.dataset.en!==undefined)el.dataset[lang]=el.innerHTML;if(el.hasAttribute('data-n')){el.dataset.userValue=el.textContent;stopCounter(el)}scheduleSave()});
+const translationJobs=new WeakMap();
+let portfolioTranslator,translationNoticeShown=false;
+function getPortfolioTranslator(){
+ if(!globalThis.Translator)return Promise.resolve(null);
+ if(!portfolioTranslator){
+  portfolioTranslator=globalThis.Translator.create({sourceLanguage:'zh',targetLanguage:'en'}).catch(()=>{
+   portfolioTranslator=null;
+   return null;
+  });
+ }
+ return portfolioTranslator;
+}
+function canTranslateField(el){
+ return el.dataset.en!==undefined&&!el.matches('[data-n], .stat b > i.ed');
+}
+function warnTranslation(){
+ if(translationNoticeShown)return;
+ translationNoticeShown=true;
+ toast(lang==='en'?'Auto-translation unavailable. Use desktop Chrome with built-in translation.':'自动翻译暂不可用，请在支持内置翻译的桌面 Chrome 中编辑。');
+}
+function handleTextEdit(event){
+ const el=event.target.closest?.('.ed');
+ if(!edit||!el)return;
+ const previous=translationJobs.get(el);
+ clearTimeout(previous?.timer);
+ translationJobs.delete(el);
+ if(el.matches('.stat b > i.ed')&&el.dataset.en!==undefined)el.dataset.zh=el.dataset.en=el.innerHTML;
+ else if(el.dataset.en!==undefined)el.dataset[lang]=el.innerHTML;
+ if(el.hasAttribute('data-n')){el.dataset.userValue=el.textContent;stopCounter(el)}
+ scheduleSave();
+ if(lang!=='zh'||event.isComposing||!canTranslateField(el))return;
+ const source=plainMarkup(el.dataset.zh);
+ if(!/\p{Script=Han}/u.test(source))return;
+ // Start model setup during the editor gesture, before the typing debounce.
+ const translator=getPortfolioTranslator();
+ const job={timer:setTimeout(async()=>{
+  try{
+   const engine=await translator;
+   if(!engine)throw Error('Translator unavailable');
+   if(translationJobs.get(el)!==job||!el.isConnected)return;
+   const translated=await engine.translate(source);
+   if(translationJobs.get(el)!==job||!el.isConnected||plainMarkup(el.dataset.zh)!==source)return;
+   el.dataset.en=textMarkup(translated);
+   if(lang==='en')el.innerHTML=el.dataset.en;
+   scheduleSave();
+  }catch{
+   if(translationJobs.get(el)===job&&el.isConnected)warnTranslation();
+  }finally{
+   if(translationJobs.get(el)===job)translationJobs.delete(el);
+  }
+ },750)};
+ translationJobs.set(el,job);
+}
+document.addEventListener('click',event=>{
+ const el=event.target.closest?.('.ed');
+ if(edit&&lang==='zh'&&el&&canTranslateField(el))getPortfolioTranslator();
+});
+document.addEventListener('input',handleTextEdit);
+document.addEventListener('compositionend',handleTextEdit);
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&t.classList&&t.classList.contains('ed')&&!t.classList.contains('multi')){e.preventDefault();t.blur()}});
 $('#lang').onclick=()=>{
  lang=lang==='zh'?'en':'zh';document.documentElement.lang=lang==='zh'?'zh-CN':'en';
@@ -1431,15 +1508,37 @@ async function refreshPublicDraft(){
 setInterval(refreshPublicDraft,60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPublicDraft()});
 addEventListener('online',()=>{if(cloudPending)scheduleCloudPublish();else refreshPublicDraft()});
+function waitForStartup(promise,delay){
+ let timer;
+ return Promise.race([promise,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),delay)})]).finally(()=>clearTimeout(timer));
+}
+async function readStartupDraft(){
+ const remote=await waitForStartup(cloud?.readPublic().catch(()=>null)??Promise.resolve(null),6500);
+ if(remote)return {draft:remote,fromPages:false};
+ try{
+  const response=await fetch('./portfolio-data.json',{cache:'no-store',signal:AbortSignal.timeout(6500)});
+  if(!response.ok)return null;
+  const data=await response.json();
+  return data?.version===1&&['hero','categories','tiles','brands'].every(key=>Array.isArray(data[key]))?{draft:data,fromPages:true}:null;
+ }catch{return null}
+}
 draftReady=(async()=>{
  try{
-  const [local,remote]=await Promise.all([readStoredDraft(),cloud?.readPublic().catch(()=>null)]);
+  const [local,request]=await Promise.all([waitForStartup(readStoredDraft(),2500),readStartupDraft()]);
+  const remote=request?.fromPages&&local?.updatedAt>request.draft.updatedAt?null:request?.draft;
   if(local&&(local._cloudPending||!local._syncId)){restoreDraft(local);cloudPending=true;latestCloudDraft=local;cloudBaseId=local._cloudBaseId||null;setSaveStatus('saved')}
-  else if(remote){restoreDraft(remote);cloudBaseId=remote._syncId||null;await writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId});setSaveStatus('saved')}
+  else if(remote){restoreDraft(remote);cloudBaseId=remote._syncId||null;setSaveStatus('saved');writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId}).catch(()=>{})}
   else if(local){restoreDraft(local);cloudBaseId=local._cloudBaseId||null;setSaveStatus('saved')}
+  if(!remote&&!cloudPending)toast(lang==='en'?'Unable to check for new work. Showing available content.':'暂时无法读取最新作品，已显示可用内容。');
+  await waitForStartup(Promise.allSettled($('#scene img.pic').map(img=>img.decode())),1800);
  }
  catch{setSaveStatus('error');toast(lang==='en'?'Saved content could not be restored':'已保存内容读取失败，请保留当前页面')}
- finally{draftLoaded=true}
+ finally{
+  draftLoaded=true;
+  clearTimeout(window.portfolioStartupTimer);
+  document.body.classList.remove('starting');
+  $('#startup')?.remove();
+ }
 })();
 </script>
 </body>
