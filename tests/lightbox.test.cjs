@@ -5,11 +5,14 @@ const fn=html.slice(html.indexOf('function createCardViewProbe('),html.indexOf('
 function harness(reduce=false,options={}){
  const frames=new Map(),timers=[],events={};let serial=0;
  function node(){const classes=new Set();return {style:{removeProperty(name){delete this[name]},setProperty(name,value){this[name]=value}},children:[],isConnected:true,offsetWidth:300,offsetHeight:300,
-  classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),contains:x=>classes.has(x)},
+  classList:{add:(...names)=>names.forEach(x=>classes.add(x)),remove:(...names)=>names.forEach(x=>classes.delete(x)),contains:x=>classes.has(x)},
   setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []},
   appendChild(n){this.children.push(n)},addEventListener(name,fn){this[name]=fn},focus(){},remove(){this.isConnected=false},
-  getBoundingClientRect(){return {left:400,top:100,width:720,height:720}},cloneNode(){const n=node();n.style.filter='blur(2.4px) brightness(0.5)';n.style.transform='translateY(12px)';return n}}}
+  getBoundingClientRect(){return {left:400,top:100,width:720,height:720}},cloneNode(){const n=node();classes.forEach(x=>n.classList.add(x));n.style.filter='blur(2.4px) brightness(0.5)';n.style.transform='translateY(12px)';return n}}}
  const source=node();source.getBoundingClientRect=()=>({left:40,top:220,width:180,height:200});
+ const gallery=node(),media=node();gallery.querySelector=selector=>selector==='.gmedia'?media:null;
+ media.offsetWidth=240;media.offsetHeight=960;
+ if(options.gallery){source.classList.add('hide');source.offsetWidth=source.offsetHeight=0}
  const document={body:node(),documentElement:{style:{}},createElement:node,addEventListener:(key,fn)=>events[key]=fn,removeEventListener:key=>delete events[key]};
  const context=vm.createContext({activeLightbox:null,document,lang:'en',window:{visualViewport:options.viewport},navigator:{maxTouchPoints:options.touch?1:0},scrollY:0,innerWidth:1200,innerHeight:900,
   getComputedStyle:()=>({filter:'blur(2.4px) brightness(0.5)'}),matchMedia:()=>({matches:reduce}),
@@ -18,7 +21,7 @@ function harness(reduce=false,options={}){
  let now=0;
  const step=()=>{now+=16;const batch=[...frames.values()];frames.clear();batch.forEach(f=>f(now))};
  const flush=()=>{let count=0;while(frames.size){if(count++>100)throw Error('Animation did not finish');step()}};
- return {source,document,context,events,timers,flush,step,open(){context.lightbox(source);return document.body.children.at(-1)}};
+ return {source,clicked:options.gallery?gallery:source,media,document,context,events,timers,flush,step,open(){context.lightbox(source,options.gallery?gallery:undefined);return document.body.children.at(-1)}};
 }
 test('a blurred side card becomes sharp and returns to its source without a duplicate',()=>{
  const h=harness(),overlay=h.open(),box=overlay.children[0],clone=box.children[0];
@@ -106,5 +109,48 @@ test('return animation reuses its corner probes instead of creating DOM every fr
  const overlay=h.open();h.flush();overlay.onclick();const initial=created;
  for(let i=0;i<12;i++)h.step();assert.equal(created,initial);
  h.flush();assert.equal(h.context.activeLightbox,null);
+});
+test('gallery return stays above the gallery while normal return stays below navigation',()=>{
+ const h=harness(false,{gallery:true}),overlay=h.open();h.flush();overlay.requestClose();
+ assert.equal(overlay.classList.contains('gallery-view'),true);
+ const galleryLayer=Number(html.match(/\.gal\{[^}]*z-index:(\d+)/)[1]);
+ const returnLayer=Number(html.match(/\.lb\.gallery-view\.out\{z-index:(\d+)/)[1]);
+ const pageLayer=Number(html.match(/\.lb\.out\{z-index:(\d+)/)[1]);
+ assert.ok(returnLayer>galleryLayer);assert.ok(pageLayer<50);
+ h.step();assert.notEqual(h.context.activeLightbox,null);h.flush();assert.equal(h.clicked.classList.contains('lb-source-hidden'),false);
+});
+test('a filtered-out main tile opens from its gallery image with the correct long aspect ratio',()=>{
+ const h=harness(false,{gallery:true}),overlay=h.open(),box=overlay.children[0],clone=box.children[0];
+ assert.equal(clone.classList.contains('hide'),false);assert.equal(clone.style.display,'block');
+ assert.equal(parseFloat(box.style.width)/parseFloat(box.style.height),.25);
+ h.flush();overlay.requestClose();h.flush();
+});
+test('repeated close requests cannot cut short the gallery return animation',()=>{
+ const h=harness(false,{gallery:true}),overlay=h.open();h.flush();overlay.requestClose();h.step();overlay.requestClose();
+ assert.equal(overlay.isConnected,true);assert.notEqual(h.context.activeLightbox,null);h.flush();
+ assert.equal(overlay.isConnected,false);assert.equal(h.context.activeLightbox,null);
+});
+test('finishing a return cannot relock a gallery that has already closed',()=>{
+ const h=harness(false,{gallery:true,touch:true});h.document.documentElement.style.overflow='hidden';
+ const overlay=h.open();h.flush();overlay.requestClose();h.document.documentElement.style.overflow='';h.flush();
+ assert.equal(h.document.documentElement.style.overflow,'');
+});
+test('finishing a return cannot unlock another modal or steal its focus',()=>{
+ const h=harness(false,{touch:true});let focused=0;h.source.focus=()=>focused++;
+ const overlay=h.open();h.flush();overlay.requestClose();h.document.documentElement.style.overflow='hidden';h.document.activeElement={};h.flush();
+ assert.equal(h.document.documentElement.style.overflow,'hidden');assert.equal(focused,0);
+});
+test('a return whose target disappears still cleans up without an invalid transform',()=>{
+ const h=harness(),overlay=h.open(),box=overlay.children[0];h.flush();overlay.requestClose();h.step();
+ h.source.isConnected=false;h.source.getBoundingClientRect=()=>({left:0,top:0,width:0,height:0});h.flush();
+ assert.doesNotMatch(box.style.transform,/NaN|Infinity/);assert.equal(h.context.activeLightbox,null);
+});
+test('gallery Escape uses the same close protocol instead of removing the image element',()=>{
+ let keydown,closed=0,galleryClosed=0;const overlay={requestClose(){closed++}};
+ const start=html.indexOf("document.addEventListener('keydown',event=>{",html.indexOf('galClose.onclick='));
+ const end=html.indexOf('/* Project tiles share',start);
+ const context=vm.createContext({galOpen:true,document:{addEventListener:(name,fn)=>keydown=fn,querySelector:()=>overlay},closeGallery(){galleryClosed++}});
+ vm.runInContext(html.slice(start,end),context);keydown({key:'Escape',preventDefault(){}});
+ assert.equal(closed,1);assert.equal(galleryClosed,0);
 });
 
