@@ -4,7 +4,7 @@ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const fn=html.slice(html.indexOf('function createCardViewProbe('),html.indexOf('/* ---- cursor states ---- */'));
 function harness(reduce=false,options={}){
  const frames=new Map(),timers=[],events={};let serial=0;
- function node(){const classes=new Set();return {style:{removeProperty(name){delete this[name]},setProperty(name,value){this[name]=value}},children:[],isConnected:true,offsetWidth:300,offsetHeight:300,
+ function node(){const classes=new Set();return {style:{removeProperty(name){delete this[name]},setProperty(name,value){this[name]=value}},children:[],isConnected:true,clientWidth:900,clientHeight:700,offsetWidth:300,offsetHeight:300,
   classList:{add:(...names)=>names.forEach(x=>classes.add(x)),remove:(...names)=>names.forEach(x=>classes.delete(x)),contains:x=>classes.has(x)},
   setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []},
   appendChild(n){this.children.push(n)},addEventListener(name,fn){this[name]=fn},focus(){},remove(){this.isConnected=false},
@@ -14,14 +14,15 @@ function harness(reduce=false,options={}){
  media.offsetWidth=240;media.offsetHeight=960;
  if(options.gallery){source.classList.add('hide');source.offsetWidth=source.offsetHeight=0}
  const document={body:node(),documentElement:{style:{}},createElement:node,addEventListener:(key,fn)=>events[key]=fn,removeEventListener:key=>delete events[key]};
- const context=vm.createContext({activeLightbox:null,document,lang:'en',window:{visualViewport:options.viewport},navigator:{maxTouchPoints:options.touch?1:0},scrollY:0,innerWidth:1200,innerHeight:900,
+ const host=node();
+ const context=vm.createContext({galScroll:{parentElement:host},activeLightbox:null,document,lang:'en',window:{visualViewport:options.viewport},navigator:{maxTouchPoints:options.touch?1:0},scrollY:0,innerWidth:1200,innerHeight:900,
   getComputedStyle:()=>({filter:'blur(2.4px) brightness(0.5)'}),matchMedia:()=>({matches:reduce}),
   requestAnimationFrame:fn=>{frames.set(++serial,fn);return serial},cancelAnimationFrame:id=>frames.delete(id),setTimeout:fn=>timers.push(fn)});
  vm.runInContext(fn,context);
  let now=0;
  const step=()=>{now+=16;const batch=[...frames.values()];frames.clear();batch.forEach(f=>f(now))};
  const flush=()=>{let count=0;while(frames.size){if(count++>100)throw Error('Animation did not finish');step()}};
- return {source,clicked:options.gallery?gallery:source,media,document,context,events,timers,flush,step,open(){context.lightbox(source,options.gallery?gallery:undefined);return document.body.children.at(-1)}};
+ return {source,clicked:options.gallery?gallery:source,media,document,context,events,timers,flush,step,open(){context.lightbox(source,options.gallery?gallery:undefined);return (options.gallery?host:document.body).children.at(-1)}};
 }
 test('a blurred side card becomes sharp and returns to its source without a duplicate',()=>{
  const h=harness(),overlay=h.open(),box=overlay.children[0],clone=box.children[0];
@@ -110,14 +111,21 @@ test('return animation reuses its corner probes instead of creating DOM every fr
  for(let i=0;i<12;i++)h.step();assert.equal(created,initial);
  h.flush();assert.equal(h.context.activeLightbox,null);
 });
-test('gallery return stays above the gallery while normal return stays below navigation',()=>{
- const h=harness(false,{gallery:true}),overlay=h.open();h.flush();overlay.requestClose();
- assert.equal(overlay.classList.contains('gallery-view'),true);
- const galleryLayer=Number(html.match(/\.gal\{[^}]*z-index:(\d+)/)[1]);
- const returnLayer=Number(html.match(/\.lb\.gallery-view\.out\{z-index:(\d+)/)[1]);
- const pageLayer=Number(html.match(/\.lb\.out\{z-index:(\d+)/)[1]);
- assert.ok(returnLayer>galleryLayer);assert.ok(pageLayer<50);
- h.step();assert.notEqual(h.context.activeLightbox,null);h.flush();assert.equal(h.clicked.classList.contains('lb-source-hidden'),false);
+test('gallery overlay stays in its clipped viewport and can be disposed during return',()=>{
+ const h=harness(false,{gallery:true}),overlay=h.open();h.flush();
+ assert.equal(h.document.body.children.length,0);
+ assert.match(html,/\.lb\.gallery-view\{[^}]*overflow:hidden;contain:paint/);
+ overlay.requestClose();h.step();overlay.disposeGalleryView();h.flush();
+ assert.equal(h.context.activeLightbox,null);assert.equal(overlay.isConnected,false);
+ assert.equal(h.clicked.classList.contains('lb-source-hidden'),false);
+});
+test('touch and narrow layouts remove the viewer synchronously without a transformed return',()=>{
+ for(const gallery of [false,true])for(const touch of [false,true]){
+  const h=harness(false,{gallery,touch});h.context.innerWidth=390;
+  const overlay=h.open();h.flush();assert.equal(overlay.children[0].style.transform,'none');
+  overlay.requestClose();assert.equal(overlay.isConnected,false);assert.equal(h.context.activeLightbox,null);
+  assert.equal(h.clicked.classList.contains('lb-source-hidden'),false);h.flush();
+ }
 });
 test('a filtered-out main tile opens from its gallery image with the correct long aspect ratio',()=>{
  const h=harness(false,{gallery:true}),overlay=h.open(),box=overlay.children[0],clone=box.children[0];
@@ -136,7 +144,7 @@ test('finishing a return cannot relock a gallery that has already closed',()=>{
  assert.equal(h.document.documentElement.style.overflow,'');
 });
 test('finishing a return cannot unlock another modal or steal its focus',()=>{
- const h=harness(false,{touch:true});let focused=0;h.source.focus=()=>focused++;
+ const h=harness();let focused=0;h.source.focus=()=>focused++;
  const overlay=h.open();h.flush();overlay.requestClose();h.document.documentElement.style.overflow='hidden';h.document.activeElement={};h.flush();
  assert.equal(h.document.documentElement.style.overflow,'hidden');assert.equal(focused,0);
 });
@@ -174,3 +182,11 @@ test('gallery Escape uses the same close protocol instead of removing the image 
  assert.equal(closed,1);assert.equal(galleryClosed,0);
 });
 
+test('a gallery thumbnail scrolled above the viewport fades during return',()=>{
+ const h=harness(false,{gallery:true}),overlay=h.open(),box=overlay.children[0];
+ overlay.getBoundingClientRect=()=>({left:10,right:610,top:80,bottom:600});
+ h.flush();overlay.requestClose();h.step();
+ h.media.getBoundingClientRect=()=>({left:40,right:100,top:-200,bottom:-80,width:60,height:120});
+ h.step();assert.ok(Number(box.style.opacity)<1);h.flush();
+ assert.equal(overlay.isConnected,false);assert.equal(h.context.activeLightbox,null);
+});

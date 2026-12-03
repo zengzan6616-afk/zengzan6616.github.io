@@ -157,6 +157,7 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 .gal-close:hover{background:rgba(255,153,0,.18);border-color:rgba(255,153,0,.65);color:#fff}
 .gal-close:hover i{transform:rotate(90deg)}
 .gal-close:focus-visible{outline:2px solid var(--or);outline-offset:3px}
+.gal-viewport{position:relative;flex:1;min-height:0;display:flex;overflow:hidden}
 .gal-scroll{position:relative;z-index:1;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:22px 40px 34px 26px;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior:contain}
 .gal-scroll::-webkit-scrollbar{width:0;height:0;display:none}
 .gal-rail{position:absolute;right:10px;top:82px;height:300px;width:12px;z-index:2;pointer-events:none;opacity:0;transition:opacity .4s ease}
@@ -244,7 +245,8 @@ html.intro-loading .cur,html.intro-loading .ring{display:none}
 .lb.in::before{opacity:1}
 .lb.out::before{transition-duration:.58s}
 .lb.out{z-index:40;pointer-events:none;touch-action:auto}
-.lb.gallery-view.out{z-index:80}
+.lb.gallery-view{inset:0 24px 0 0;width:auto;overflow:hidden;contain:paint}
+.lb.gallery-view .lbc{max-width:100%;max-height:100%}
 .lb.out .lbc{transition-property:filter,border-radius;transition-duration:.58s;transition-timing-function:cubic-bezier(.22,.68,.2,1)}
 .lbc{position:relative;z-index:1;width:min(78vh,88vw);aspect-ratio:var(--ar,1);border-radius:20px;overflow:hidden;transform:scale(.6) translateY(80px);transition:transform .75s cubic-bezier(.2,.8,.2,1),filter .75s cubic-bezier(.2,.8,.2,1),border-radius .75s cubic-bezier(.2,.8,.2,1);will-change:transform;box-shadow:0 60px 120px #000}
 .lb.in .lbc{transform:none}
@@ -850,11 +852,13 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
       <span class="gal-count"><b id="galCount">00</b><span data-en=" works"> 件作品</span></span>
       <button type="button" class="gal-close" id="galClose" aria-label="取消"><i aria-hidden="true">✕</i><span data-en="Cancel">取消</span></button>
     </div>
-    <div class="gal-scroll" id="galScroll">
-      <div class="gal-grid" id="galGrid"></div>
-      <div class="gal-empty" id="galEmpty" hidden><span data-en="No works uploaded yet">还没有上传作品</span></div>
+    <div class="gal-viewport">
+      <div class="gal-scroll" id="galScroll">
+        <div class="gal-grid" id="galGrid"></div>
+        <div class="gal-empty" id="galEmpty" hidden><span data-en="No works uploaded yet">还没有上传作品</span></div>
+      </div>
+      <div class="gal-rail" id="galRail" aria-hidden="true"><span class="gal-thumb" id="galThumb"></span></div>
     </div>
-    <div class="gal-rail" id="galRail" aria-hidden="true"><span class="gal-thumb" id="galThumb"></span></div>
   </div>
 </div>
 <div class="cur" id="cur"></div><div class="ring" id="ring"></div>
@@ -1192,7 +1196,7 @@ function tweenGlass(target,dur){
 function syncGalleryBar(){
  if(!galOpen){galRail.hidden=true;return}
  const pad=14,trackH=Math.max(0,galScroll.clientHeight-pad*2),max=galScroll.scrollHeight-galScroll.clientHeight;
- galRail.style.top=(galScroll.offsetTop+pad)+'px';galRail.style.height=trackH+'px';
+ galRail.style.top=pad+'px';galRail.style.height=trackH+'px';
  if(max<=4||trackH<60){galRail.hidden=true;return}
  galRail.hidden=false;
  const h=Math.max(46,Math.round(trackH*galScroll.clientHeight/galScroll.scrollHeight));
@@ -1260,6 +1264,7 @@ function openGallery(){
 function closeGallery(){
  if(!galOpen)return;
  const session=++galSession;
+ activeLightbox?.disposeGalleryView?.();
  galOpen=false;gal.classList.remove('in');gal.setAttribute('aria-hidden','true');galRail.hidden=true;
  tweenGlass(0,460);
  document.documentElement.style.overflow='';
@@ -1614,7 +1619,7 @@ function lightbox(c,srcEl){
  const clicked=srcEl||c;
  const origin=srcEl?(clicked.querySelector('.gmedia')||clicked):clicked;
  const src=origin.getBoundingClientRect();
- const corners=cardViewCorners(origin);
+
  const sourceFilter=getComputedStyle(c).filter;
  const scroll0=scrollY;
  const viewport=window.visualViewport;
@@ -1635,58 +1640,61 @@ function lightbox(c,srcEl){
  else if(capSrc&&capClone){const capOp=getComputedStyle(capSrc).opacity;capClone.style.setProperty('opacity',capOp,'important');capClone.style.setProperty('transform','none','important')}
  box.appendChild(clone);l.appendChild(box);
  const dismiss=document.createElement('button');dismiss.className='lb-close';dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label',lang==='en'?'Close image':'关闭图片');l.appendChild(dismiss);
+ const host=srcEl?galScroll.parentElement:document.body;
+ host.appendChild(l);
  const ar=origin.offsetWidth&&origin.offsetHeight?origin.offsetWidth/origin.offsetHeight:1;
- let w=Math.min(viewWidth*.9,960),h=w/ar;
- const maxH=viewHeight*.86;
+ let w=Math.min((srcEl?l.clientWidth:viewWidth)*.9,960),h=w/ar;
+ const maxH=(srcEl?l.clientHeight:viewHeight)*.86;
  if(h>maxH){h=maxH;w=h*ar}
  box.style.width=w+'px';box.style.height=h+'px';
  const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
  const prevOverflow=document.documentElement.style.overflow;
  if(touch)document.documentElement.style.overflow='hidden';
- l.style.top=scroll0+(viewport?.offsetTop||0)+'px';l.style.height=viewHeight+'px';
- document.body.appendChild(l);
+ if(!srcEl){l.style.top=scroll0+(viewport?.offsetTop||0)+'px';l.style.height=viewHeight+'px'}
  activeLightbox=l;clicked.classList.add('lb-source-hidden');
  l.setAttribute('role','dialog');l.setAttribute('aria-modal','true');l.setAttribute('aria-label',c.querySelector('.cap .ed')?.textContent||(lang==='en'?'Image viewer':'图片查看'));l.tabIndex=-1;l.focus({preventScroll:true});
  l.addEventListener('touchmove',e=>{if(!closing&&(!e.touches||e.touches.length<2)){e.preventDefault();e.stopPropagation()}},{passive:false});
  l.addEventListener('wheel',e=>{if(!closing){e.preventDefault();e.stopPropagation()}},{passive:false});
  let dst=null,frame1=0,frame2=0,closing=false;
  const sourceRadius=(parseFloat(getComputedStyle(srcEl?clicked:origin).borderTopLeftRadius)||0)*w/(origin.offsetWidth||w)+'px';
- const canFlip=!reduce&&src.width>0&&src.height>0;
+ const canFlip=!touch&&viewWidth>980&&!reduce&&src.width>0&&src.height>0;
  if(canFlip){
   box.style.transition='none';box.style.transform='none';box.style.transformOrigin='0 0';box.style.filter=sourceFilter;
   dst=box.getBoundingClientRect();
-  box.style.transform=cardViewPose(corners,dst,src);box.style.borderRadius=sourceRadius;
+  box.style.transform=cardViewPose(cardViewCorners(origin),dst,src);box.style.borderRadius=sourceRadius;
   void box.offsetWidth;
   frame1=requestAnimationFrame(()=>{frame2=requestAnimationFrame(()=>{
    if(closing)return;
    box.style.transition='';box.style.transform='none';box.style.filter='none';box.style.borderRadius='';l.classList.add('in');
   })});
  }else{
+  box.style.transition='none';box.style.transform='none';
   frame1=requestAnimationFrame(()=>{if(!closing)l.classList.add('in')});
  }
+ let finished=false,returnProbe=null;
+ const finish=()=>{
+  if(finished)return;finished=true;
+  cancelAnimationFrame(frame1);cancelAnimationFrame(frame2);returnProbe?.dispose();
+  const focused=document.activeElement,restoreFocus=!focused||focused===document.body||l.contains?.(focused);
+  clicked.classList.remove('lb-source-hidden');l.remove();activeLightbox=null;
+  if(touch)document.documentElement.style.overflow=prevOverflow;
+  document.removeEventListener('keydown',onKey,true);
+  if(restoreFocus&&clicked.isConnected&&!clicked.closest?.('[inert],.gal:not(.in)'))clicked.focus({preventScroll:true});
+ };
+ if(srcEl)l.disposeGalleryView=finish;
  const close=()=>{
   if(closing)return;closing=true;
   cancelAnimationFrame(frame1);cancelAnimationFrame(frame2);
+  if(!canFlip){finish();return}
   const startCorners=cardViewCorners(box);
-  if(touch)document.documentElement.style.overflow=prevOverflow;
   document.removeEventListener('keydown',onKey,true);
-  l.style.position='fixed';l.style.top='0px';
+  if(!srcEl){l.style.position='fixed';l.style.top='0px'}
   box.style.transition='none';box.style.transform='none';
   const returnLayout=box.getBoundingClientRect();
   box.style.transform=cardViewPose(startCorners,returnLayout,returnLayout);
   void box.offsetWidth;box.style.transition='';
   l.classList.add('out');l.classList.remove('in');
   box.style.borderRadius=sourceRadius;box.style.filter=sourceFilter;
-  let finished=false,returnProbe=null;
-  const finish=()=>{
-   if(finished)return;finished=true;
-   returnProbe?.dispose();
-   const focused=document.activeElement,restoreFocus=!focused||focused===document.body||l.contains?.(focused);
-   clicked.classList.remove('lb-source-hidden');l.remove();activeLightbox=null;
-   document.removeEventListener('keydown',onKey,true);
-   if(restoreFocus&&clicked.isConnected&&!clicked.closest?.('[inert],.gal:not(.in)'))clicked.focus({preventScroll:true});
-  };
-  if(reduce||!canFlip){finish();return}
   returnProbe=createCardViewProbe(origin);
   let started=null,lastTarget=returnProbe.sample();
   const returnFrame=time=>{
@@ -1694,7 +1702,9 @@ function lightbox(c,srcEl){
    if(started===null)started=time;
    const progress=Math.min(1,(time-started)/580),ease=1-Math.pow(1-progress,3);
    const r=origin.getBoundingClientRect(),available=origin.isConnected&&r.width>0&&r.height>0;
-   if(available)lastTarget=returnProbe.sample();else box.style.opacity=String(1-progress);
+   const bounds=srcEl&&l.getBoundingClientRect();
+   const visible=!bounds||(r.bottom>bounds.top&&r.top<bounds.bottom&&r.right>bounds.left&&r.left<bounds.right);
+   if(available&&visible)lastTarget=returnProbe.sample();else box.style.opacity=String(1-progress);
    const target=lastTarget;
    const points=startCorners.map((point,i)=>({x:point.x+(target[i].x-point.x)*ease,y:point.y+(target[i].y-point.y)*ease}));
    box.style.transform=cardViewPose(points,returnLayout,r);
