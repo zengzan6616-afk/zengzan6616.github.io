@@ -3,7 +3,7 @@ const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
 const functions=html.slice(html.indexOf('function openGallery(){'),html.indexOf('moreBtn.onclick=openGallery;'));
 function harness(){
  const timers=[];let focused=0;
- const gal={classList:{add(){},remove(){}},setAttribute(){},inert:true};
+ const gal={querySelector(){return null},classList:{add(){},remove(){}},setAttribute(){},inert:true};
  const galGrid={textContent:''};
  const context=vm.createContext({galOpen:false,galSession:0,galReturnFocus:null,activeLightbox:null,glassBlur:0,gal,galGrid,galRail:{},galScroll:{scrollTop:0},galClose:{focus(){focused++}},
   document:{activeElement:null,documentElement:{style:{}}},workTiles:()=>[{}],renderGallery(){galGrid.textContent='works'},matchMedia:()=>({matches:false}),paintGlass(){},tweenGlass(){},syncGalleryBar(){},

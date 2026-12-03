@@ -6,14 +6,14 @@ function harness(reduce=false,options={}){
  const frames=new Map(),timers=[],events={};let serial=0;
  function node(){const classes=new Set();return {style:{removeProperty(name){delete this[name]},setProperty(name,value){this[name]=value}},children:[],isConnected:true,clientWidth:900,clientHeight:700,offsetWidth:300,offsetHeight:300,
   classList:{add:(...names)=>names.forEach(x=>classes.add(x)),remove:(...names)=>names.forEach(x=>classes.delete(x)),contains:x=>classes.has(x)},
-  setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []},
+  getAnimations(){return []},setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []},
   appendChild(n){this.children.push(n)},addEventListener(name,fn){this[name]=fn},focus(){},remove(){this.isConnected=false},
   getBoundingClientRect(){return {left:400,top:100,width:720,height:720}},cloneNode(){const n=node();classes.forEach(x=>n.classList.add(x));n.style.filter='blur(2.4px) brightness(0.5)';n.style.transform='translateY(12px)';return n}}}
  const source=node();source.getBoundingClientRect=()=>({left:40,top:220,width:180,height:200});
  const gallery=node(),media=node();gallery.querySelector=selector=>selector==='.gmedia'?media:null;
  media.offsetWidth=240;media.offsetHeight=960;
  if(options.gallery){source.classList.add('hide');source.offsetWidth=source.offsetHeight=0}
- const document={body:node(),documentElement:{style:{}},createElement:node,addEventListener:(key,fn)=>events[key]=fn,removeEventListener:key=>delete events[key]};
+ const document={querySelector(){return null},body:node(),documentElement:{style:{}},createElement:node,addEventListener:(key,fn)=>events[key]=fn,removeEventListener:key=>delete events[key]};
  const host=node();
  const context=vm.createContext({galScroll:{parentElement:host},activeLightbox:null,document,lang:'en',window:{visualViewport:options.viewport},navigator:{maxTouchPoints:options.touch?1:0},scrollY:0,innerWidth:1200,innerHeight:900,
   getComputedStyle:()=>({filter:'blur(2.4px) brightness(0.5)'}),matchMedia:()=>({matches:reduce}),
@@ -119,11 +119,14 @@ test('gallery overlay stays in its clipped viewport and can be disposed during r
  assert.equal(h.context.activeLightbox,null);assert.equal(overlay.isConnected,false);
  assert.equal(h.clicked.classList.contains('lb-source-hidden'),false);
 });
-test('touch and narrow layouts remove the viewer synchronously without a transformed return',()=>{
+test('touch and narrow previews release interaction before the visual fade finishes',()=>{
  for(const gallery of [false,true])for(const touch of [false,true]){
   const h=harness(false,{gallery,touch});h.context.innerWidth=390;
-  const overlay=h.open();h.flush();assert.equal(overlay.children[0].style.transform,'none');
-  overlay.requestClose();assert.equal(overlay.isConnected,false);assert.equal(h.context.activeLightbox,null);
+  const overlay=h.open();h.flush();assert.equal(overlay.classList.contains('touch-preview'),true);
+  let complete;
+  overlay.getAnimations=()=>[{transitionProperty:'opacity',finished:{then(fn){complete=fn}}}];
+  overlay.requestClose();assert.equal(overlay.inert,true);assert.equal(overlay.isConnected,true);
+  complete();assert.equal(overlay.isConnected,false);assert.equal(h.context.activeLightbox,null);
   assert.equal(h.clicked.classList.contains('lb-source-hidden'),false);h.flush();
  }
 });
