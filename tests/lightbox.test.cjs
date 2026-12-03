@@ -145,8 +145,28 @@ test('a return whose target disappears still cleans up without an invalid transf
  h.source.isConnected=false;h.source.getBoundingClientRect=()=>({left:0,top:0,width:0,height:0});h.flush();
  assert.doesNotMatch(box.style.transform,/NaN|Infinity/);assert.equal(h.context.activeLightbox,null);
 });
+test('two Escape presses close the image and gallery in order during the return animation',()=>{
+ const h=harness(false,{gallery:true}),overlay=h.open();h.flush();
+ const start=html.indexOf("document.addEventListener('keydown',event=>{",html.indexOf('galClose.onclick='));
+ const end=html.indexOf('/* Project tiles share',start);
+ let galleryKeydown,galleryClosed=0;
+ h.context.galOpen=true;
+ h.context.closeGallery=()=>galleryClosed++;
+ h.document.querySelector=()=>overlay;
+ h.document.addEventListener=(name,fn)=>galleryKeydown=fn;
+ vm.runInContext(html.slice(start,end),h.context);
+ function escape(){
+  let stopped=false;
+  const event={key:'Escape',preventDefault(){},stopPropagation(){stopped=true}};
+  h.events.keydown?.(event);
+  if(!stopped)galleryKeydown(event);
+ }
+ escape();assert.equal(overlay.classList.contains('out'),true);assert.equal(galleryClosed,0);
+ escape();assert.equal(galleryClosed,1);assert.equal(overlay.isConnected,true);
+ h.flush();assert.equal(overlay.isConnected,false);
+});
 test('gallery Escape uses the same close protocol instead of removing the image element',()=>{
- let keydown,closed=0,galleryClosed=0;const overlay={requestClose(){closed++}};
+ let keydown,closed=0,galleryClosed=0;const overlay={classList:{contains:()=>false},requestClose(){closed++}};
  const start=html.indexOf("document.addEventListener('keydown',event=>{",html.indexOf('galClose.onclick='));
  const end=html.indexOf('/* Project tiles share',start);
  const context=vm.createContext({galOpen:true,document:{addEventListener:(name,fn)=>keydown=fn,querySelector:()=>overlay},closeGallery(){galleryClosed++}});

@@ -1299,7 +1299,7 @@ document.addEventListener('keydown',event=>{
  if(event.key==='Escape'&&galOpen){
   event.preventDefault();
   const lb=document.querySelector('.lb');
-  if(lb){lb.requestClose?.();return}
+  if(lb&&!lb.classList.contains('out')){lb.requestClose?.();return}
   closeGallery();return;
  }
  if(!galOpen||event.key!=='Tab')return;
