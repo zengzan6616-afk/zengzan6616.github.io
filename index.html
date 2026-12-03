@@ -234,15 +234,15 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 @media(hover:hover){html,button,a,.card{cursor:none}}
 html.intro-loading,html.intro-loading body{cursor:auto!important}
 html.intro-loading .cur,html.intro-loading .ring{display:none}
-@property --lb-blur{syntax:'<length>';inherits:false;initial-value:0px}
-.lb{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:transparent;--lb-blur:0px;backdrop-filter:blur(var(--lb-blur));-webkit-backdrop-filter:blur(var(--lb-blur));transition-property:--lb-blur;transition-duration:.75s;transition-timing-function:cubic-bezier(.2,.8,.2,1);isolation:isolate;touch-action:none}
-.lb::before{content:"";position:absolute;inset:0;background:rgba(5,5,6,.8);opacity:0;transition:opacity .7s cubic-bezier(.2,.8,.2,1);pointer-events:none;will-change:opacity}
+@property --lb-blur{syntax:'<length>';inherits:true;initial-value:0px}
+.lb{position:absolute;left:0;top:0;width:100%;z-index:80;display:flex;align-items:center;justify-content:center;background:transparent;--lb-blur:0px;transition-property:--lb-blur;transition-duration:.75s;transition-timing-function:cubic-bezier(.2,.8,.2,1);isolation:isolate;touch-action:none}
+.lb::before{content:"";position:absolute;inset:0;background:rgba(5,5,6,.8);opacity:0;transition:opacity .7s cubic-bezier(.2,.8,.2,1);pointer-events:none;will-change:opacity;backdrop-filter:blur(var(--lb-blur));-webkit-backdrop-filter:blur(var(--lb-blur))}
 .lb.in{--lb-blur:20px}
 .lb.in::before{opacity:1}
 .lb.out{transition-duration:.4s}
 .lb.out::before{transition-duration:.34s}
 .lb.out .lbc{transition-duration:.4s}
-.lbc{position:relative;z-index:1;width:min(78vh,88vw);aspect-ratio:var(--ar,1);border-radius:20px;overflow:hidden;transform:scale(.6) translateY(80px);transition:transform .75s cubic-bezier(.2,.8,.2,1);box-shadow:0 60px 120px #000;will-change:transform}
+.lbc{position:relative;z-index:1;width:min(78vh,88vw);aspect-ratio:var(--ar,1);border-radius:20px;overflow:hidden;transform:scale(.6) translateY(80px);transition:transform .75s cubic-bezier(.2,.8,.2,1);box-shadow:0 60px 120px #000}
 .lb.in .lbc{transform:none}
 .lbc>.card{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:1!important;transform:none!important;animation:none!important;transition:none!important;border-radius:inherit;box-shadow:none;cursor:default}
 .lb .pic{animation:none}
@@ -1423,6 +1423,7 @@ function lightbox(c,srcEl){
  const clicked=srcEl||c;
  const origin=clicked.querySelector('.pic,img')||clicked;
  const src=origin.getBoundingClientRect();
+ const scroll0=scrollY;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const l=document.createElement('div');l.className='lb';
  const box=document.createElement('div');box.className='lbc';
@@ -1439,13 +1440,16 @@ function lightbox(c,srcEl){
  const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
  const prevOverflow=document.documentElement.style.overflow;
  if(touch)document.documentElement.style.overflow='hidden';
+ l.style.top=scroll0+'px';l.style.height=innerHeight+'px';
  document.body.appendChild(l);
  l.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
- let dx=0,dy=0,sx=1,sy=1,dst=null,frame1=0,frame2=0,closing=false;
+ l.addEventListener('wheel',e=>e.preventDefault(),{passive:false});
+ let dx=0,dy=0,sx=1,sy=1,dst=null,dstDocL=0,dstDocT=0,frame1=0,frame2=0,closing=false;
  const canFlip=!reduce&&src.width>0&&src.height>0;
  if(canFlip){
   box.style.transition='none';box.style.transform='none';box.style.transformOrigin='0 0';
   dst=box.getBoundingClientRect();
+  dstDocL=dst.left+scroll0;dstDocT=dst.top+scroll0;
   sx=dst.width?src.width/dst.width:1;sy=dst.height?src.height/dst.height:1;
   dx=src.left-dst.left;dy=src.top-dst.top;
   box.style.transform=`translate(${dx}px,${dy}px) scale(${sx},${sy})`;
@@ -1463,7 +1467,7 @@ function lightbox(c,srcEl){
   l.classList.add('out');l.classList.remove('in');
   if(canFlip&&dst&&origin.isConnected){
    const r=origin.getBoundingClientRect();
-   if(r.width>0&&r.height>0)box.style.transform=`translate(${r.left-dst.left}px,${r.top-dst.top}px) scale(${r.width/dst.width},${r.height/dst.height})`;
+   if(r.width>0&&r.height>0)box.style.transform=`translate(${r.left+scrollY-dstDocL}px,${r.top+scrollY-dstDocT}px) scale(${r.width/dst.width},${r.height/dst.height})`;
   }
   setTimeout(()=>{l.remove();if(touch)document.documentElement.style.overflow=prevOverflow;},450);
  };
