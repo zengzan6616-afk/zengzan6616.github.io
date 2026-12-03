@@ -2054,6 +2054,7 @@ const setContactOpen=(()=>{
  close.addEventListener('click',()=>setOpen(false));
  const stopCentering=()=>{cancelAnimationFrame(centerFrame);centerFrame=0};
  section.addEventListener('touchstart',stopCentering,{passive:true});
+ section.addEventListener('pointerdown',stopCentering,{passive:true});
  addEventListener('wheel',stopCentering,{passive:true});
  section.addEventListener('keydown',e=>{if(e.key==='Escape'&&!edit&&state!=='idle')setOpen(false)});
  section.addEventListener('pointermove',e=>{const b=cv.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top},{passive:true});
