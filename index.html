@@ -7,6 +7,11 @@
 <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg?v=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Noto+Serif+SC:wght@300;500&family=Inter:wght@200;300;400&display=swap">
 <style>
+html{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.32) transparent}
+::-webkit-scrollbar{width:11px;height:11px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,.16));background-clip:padding-box;border:3px solid transparent;border-radius:99px;box-shadow:inset 0 0 8px rgba(255,255,255,.25),0 0 12px rgba(255,150,40,.12)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,rgba(255,204,150,.55),rgba(255,255,255,.25));background-clip:padding-box;border:3px solid transparent}
 :root{--bg:#0B0B0C;--fg:#f2eee8;--mut:rgba(242,238,232,.55);--line:rgba(255,255,255,.12);--or:#FF9900;--serif:'Fraunces','Noto Serif SC','Songti SC',serif;--sans:'Inter','PingFang SC','Noto Sans SC',sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg);color:var(--fg);scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -371,10 +376,10 @@ body.edit .mk{box-shadow:0 0 20px rgba(255,153,0,.7)}
 .is-open .jelly-burst i{animation:jelly-droplet 1s cubic-bezier(.16,.8,.25,1) both;animation-delay:var(--delay)}
 .jelly-wave{position:absolute;top:140px;left:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;border:2px solid #ffd296;opacity:0;pointer-events:none;z-index:3}
 .is-open .jelly-wave{animation:jelly-wave 1s cubic-bezier(.16,.8,.25,1) both}
-.jelly-flash{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:4;background:radial-gradient(circle at 50% var(--jelly-cy,140px),#fff 0%,rgba(255,214,160,.9) 9%,rgba(255,140,30,.22) 30%,transparent 60%)}
-.is-open .jelly-flash{animation:jelly-flash .85s ease-out both}
+.jelly-flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:70;background:radial-gradient(circle at var(--fx,50%) var(--fy,45%),#fff 0%,rgba(255,214,160,.9) 9%,rgba(255,140,30,.22) 30%,transparent 60%)}
+.jelly-flash.go{animation:jelly-flash .85s ease-out both}
 @media(max-width:900px){.contact-stage{--jelly-cy:118px}.jelly-wave{top:118px}}
-@media(prefers-reduced-motion:reduce){.jelly-halo,.jelly-ring i,.jelly-cracks path,.is-open .jelly-wave,.is-open .jelly-flash{animation:none}.contact-stage.is-charging .jelly-ball,.contact-stage.is-charging .jelly-halo,.contact-stage.is-charging .jelly-rings{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.jelly-halo,.jelly-ring i,.jelly-cracks path,.is-open .jelly-wave,.jelly-flash.go{animation:none}.contact-stage.is-charging .jelly-ball,.contact-stage.is-charging .jelly-halo,.contact-stage.is-charging .jelly-rings{transition:none!important}}
 @keyframes jelly-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes jelly-breathe{0%,100%{border-radius:48% 52% 53% 47% / 46% 48% 52% 54%}50%{border-radius:53% 47% 47% 53% / 51% 54% 46% 49%}}
 @keyframes jelly-halo{0%,100%{opacity:.75;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
@@ -1614,14 +1619,15 @@ function setContactOpen(open){
  if(!open&&edit)return;
  clearTimeout(contactFocusTimer);
  clearTimeout(contactChargeTimer);
+ const fireFlash=()=>{const f=document.querySelector('.jelly-flash');if(!f)return;if(f.parentElement!==document.body)document.body.appendChild(f);const orb=jellyTrigger.querySelector('.jelly-float')||jellyTrigger;const r=orb.getBoundingClientRect();f.style.setProperty('--fx',((r.left+r.width/2)/innerWidth*100)+'%');f.style.setProperty('--fy',((r.top+r.height/2)/innerHeight*100)+'%');f.classList.remove('go');void f.offsetWidth;f.classList.add('go')};
  if(open){
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   contactStage.classList.remove('is-open','is-charging');
   void contactStage.offsetWidth;
-  if(reduce)contactStage.classList.add('is-open');
+  if(reduce){contactStage.classList.add('is-open');fireFlash()}
   else{
    contactStage.classList.add('is-charging');
-   contactChargeTimer=setTimeout(()=>{contactStage.classList.remove('is-charging');contactStage.classList.add('is-open')},220);
+   contactChargeTimer=setTimeout(()=>{contactStage.classList.remove('is-charging');contactStage.classList.add('is-open');fireFlash()},220);
   }
  }else{
   contactStage.classList.remove('is-charging','is-open');
