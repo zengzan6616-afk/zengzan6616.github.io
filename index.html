@@ -441,8 +441,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
  .tile{margin-bottom:12px}
  #about,#contact{padding-inline:var(--mobile-edge)}
  .bc .row span,.bc .row p,.gcap span{min-width:0;overflow-wrap:anywhere}
- .lb .lbc{width:calc(100vw - 2 * var(--mobile-edge));height:calc(100svh - 36px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));aspect-ratio:auto}
- .lb .lbc>.pic{object-fit:contain}
+ .lb .lbc{width:auto;height:auto;max-width:calc(100vw - 2 * var(--mobile-edge));max-height:calc(100svh - 36px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));aspect-ratio:auto;border-radius:14px;box-shadow:none}
+ .lb .lbc>.pic{position:static;display:block;width:auto;height:auto;max-width:calc(100vw - 2 * var(--mobile-edge));max-height:calc(100svh - 36px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));object-fit:contain}
+ .lb .lbc:has(>.art){width:calc(100vw - 2 * var(--mobile-edge));height:calc(100svh - 36px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));background:#151414}
  .toast{max-width:calc(100vw - 32px);width:max-content;line-height:1.6;text-align:center;border-radius:18px}
  .gbox{width:min(340px,calc(100vw - 32px));padding:24px 18px;max-height:calc(100dvh - 24px);overflow:auto}
  .gbox input{max-width:100%;min-height:48px;font-size:16px}
