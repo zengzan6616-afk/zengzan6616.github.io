@@ -78,13 +78,42 @@ test('large content is loaded through raw media type', async () => {
   ]);
   assert.deepEqual(JSON.parse(JSON.stringify(await cloud.connect('test-only-token'))), draft);
   assert.equal(calls[2].options.headers.Accept, 'application/vnd.github.raw+json');
-  assert.ok(calls[2].url.endsWith('?ref=main'));
+  assert.ok(calls[2].url.endsWith('/git/blobs/large-sha'));
 });
 
 test('page and adapter JavaScript parse', () => {
   new vm.Script(source);
   const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
   new vm.Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
-  assert.ok(html.includes('<script src="github-sync.js"></script>'));
+  assert.ok(html.includes('<script src="github-sync.js?v=creator-connection"></script>'));
   assert.ok(!html.includes("pw.value==='99999999'"));
+});
+
+test('matching published snapshot skips a second download of the images', async () => {
+  const {cloud, calls} = harness([
+    {body: {permissions: {push: true}}},
+    {body: {sha: 'published-sha', encoding: 'none', content: ''}}
+  ]);
+  const result = await cloud.connect('test-only-token',{snapshot:{sha:Promise.resolve('published-sha'),draft}});
+  assert.equal(result,draft);
+  assert.equal(calls.length,2);
+});
+
+test('cancelled authorization does not start or retain a session', async () => {
+  const {cloud,calls}=harness([]);
+  const controller=new AbortController();
+  controller.abort();
+  await assert.rejects(cloud.connect('test-only-token',{signal:controller.signal}),error=>error.code==='cancelled');
+  assert.equal(calls.length,0);
+  assert.equal(cloud.connected,false);
+});
+
+test('public snapshot hashes the exact Git blob bytes', async () => {
+  const {createHash,webcrypto}=require('node:crypto');
+  const html=fs.readFileSync(require('node:path').join(__dirname,'..','index.html'),'utf8');
+  const script=html.slice(html.indexOf('async function gitBlobSHA('),html.indexOf('async function readPublishedPortfolio('));
+  const hash=vm.runInNewContext(script+';gitBlobSHA',{crypto:webcrypto,TextEncoder,Uint8Array});
+  const bytes=Buffer.from('作品集\r\n','utf8');
+  const expected=createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+  assert.equal(await hash(bytes),expected);
 });

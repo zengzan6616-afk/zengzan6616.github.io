@@ -16,21 +16,32 @@
     error.code = code;
     return error;
   }
-  async function request(url, options = {}, authenticated = false) {
+  async function request(url, options = {}, credential = token, signal) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 20000);
+    const cancel = () => controller.abort();
+    if (signal?.aborted) throw problem('cancelled', 'Connection cancelled');
+    signal?.addEventListener('abort', cancel, {once: true});
+    const timer = setTimeout(cancel, options.method === 'PUT' ? 60000 : 20000);
     try {
-      return await fetch(url, {
-        ...options,
-        cache: 'no-store',
-        signal: controller.signal,
+      const response = await fetch(url, {
+        ...options, cache: 'no-store', signal: controller.signal,
         headers: {
-          ...(url.startsWith('https://api.github.com/') ? {Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28'} : {}),
+          Accept: 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28',
           ...options.headers,
-          ...(authenticated ? {Authorization: `Bearer ${token}`} : {})
+          Authorization: `Bearer ${credential}`
         }
       });
-    } finally { clearTimeout(timer); }
+      return {ok: response.ok, status: response.status, data: response.ok ? await response.json() : null};
+    } catch (error) {
+      if (signal?.aborted) throw problem('cancelled', 'Connection cancelled');
+      if (controller.signal.aborted) throw problem('timeout', 'GitHub request timed out');
+      if (error instanceof SyntaxError) throw problem('format', 'Invalid GitHub response');
+      throw problem('network', 'Cannot reach GitHub');
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', cancel);
+    }
   }
   function encode(value) {
     const bytes = new TextEncoder().encode(JSON.stringify(value));
@@ -42,34 +53,46 @@
     const bytes = Uint8Array.from(atob(value.replace(/\s/g, '')), char => char.charCodeAt(0));
     return JSON.parse(new TextDecoder().decode(bytes));
   }
-  async function loadForEditor() {
-    const response = await request(`${api}/contents/${path}?ref=${branch}`, {}, true);
-    if (response.status === 404) { sha = null; return null; }
-    if (!response.ok) throw problem('read', 'Cannot read repository content');
-    const file = await response.json();
+  function checkRead(response, message) {
+    if (response.status === 401 || response.status === 403) throw problem('auth', 'Check repository access and token expiration');
+    if (!response.ok) throw problem('read', message);
+  }
+  async function loadForEditor(credential, {snapshot, signal, onRead} = {}) {
+    const response = await request(`${api}/contents/${path}?ref=${branch}`, {headers: {Accept: 'application/vnd.github.object+json'}}, credential, signal);
+    if (response.status === 404) return {sha: null, draft: null};
+    checkRead(response, 'Cannot read repository content');
+    const file = response.data;
     let draft;
-    if (file.encoding === 'base64') draft = decode(file.content);
+    if (file.sha && file.sha === await snapshot?.sha) draft = snapshot.draft;
+    else if (file.encoding === 'base64') draft = decode(file.content);
     else {
-      const raw = await request(`${api}/contents/${path}?ref=${branch}`, {headers: {Accept: 'application/vnd.github.raw+json'}}, true);
-      if (!raw.ok) throw problem('read', 'Cannot read portfolio data');
-      draft = await raw.json();
+      onRead?.();
+      const raw = await request(`${api}/git/blobs/${encodeURIComponent(file.sha)}`, {headers: {Accept: 'application/vnd.github.raw+json'}}, credential, signal);
+      checkRead(raw, 'Cannot read portfolio data');
+      draft = raw.data;
     }
     if (!validDraft(draft)) throw problem('format', 'Invalid portfolio data');
-    sha = file.sha;
-    return draft;
+    return {sha: file.sha, draft};
   }
-  async function connect(value) {
-    token = String(value || '').trim(); connected = false;
-    if (!token) throw problem('auth', 'Authorization is required');
-    try {
-      const response = await request(api, {}, true);
-      if (!response.ok) throw problem('auth', 'Check repository access and token expiration');
-      const repositoryInfo = await response.json();
-      if (!repositoryInfo.permissions?.push) throw problem('auth', 'Repository write access is required');
-      const draft = await loadForEditor();
-      connected = true;
-      return draft;
-    } catch (error) { token = ''; sha = null; throw error; }
+  async function connect(value, options = {}) {
+    const credential = String(value || '').trim();
+    if (!credential) throw problem('auth', 'Authorization is required');
+    const response = await request(api, {}, credential, options.signal);
+    checkRead(response, 'Cannot read repository settings');
+    if (!response.data.permissions?.push) throw problem('auth', 'Repository write access is required');
+    const result = await loadForEditor(credential, options);
+    if (options.signal?.aborted) throw problem('cancelled', 'Connection cancelled');
+    token = credential;
+    sha = result.sha;
+    connected = true;
+    return result.draft;
+  }
+  async function refresh(options = {}) {
+    if (!connected) throw problem('auth', 'Connect before refreshing');
+    const result = await loadForEditor(token, options);
+    if (options.signal?.aborted) throw problem('cancelled', 'Connection cancelled');
+    sha = result.sha;
+    return result.draft;
   }
   async function save(draft) {
     if (!connected) throw problem('auth', 'Connect before publishing');
@@ -81,17 +104,17 @@
       method: 'PUT',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({message: 'Update portfolio content', branch, content, ...(sha ? {sha} : {})})
-    }, true);
+    });
     if (response.status === 409 || response.status === 422) throw problem('conflict', 'Another device changed this portfolio');
     if (response.status === 401 || response.status === 403) throw problem('auth', 'Token needs Contents read and write permission');
     if (!response.ok) throw problem('save', 'GitHub did not accept the update');
-    const result = await response.json();
+    const result = response.data;
     sha = result.content.sha;
     return result.commit.sha;
   }
   root.PortfolioCloud = Object.freeze({
     connect, save,
-    refresh: loadForEditor,
+    refresh,
     disconnect() { token = ''; sha = null; connected = false; },
     get connected() { return connected; }
   });

@@ -662,7 +662,7 @@ if(!startupMotion.matches){
     <button type="button" class="contact-close" id="contactClose" data-en="Collapse card" aria-controls="contactReveal" hidden>收起名片</button>
   </div>
 </section>
-<div class="gate" id="gate"><div class="gbox" id="gbox"><small data-en="CREATOR MODE">创作者模式</small><p data-en="Authorize this repository to edit and sync across devices.">授权此仓库，即可编辑并同步到其他设备。</p><input id="pw" type="password" autocomplete="off" spellcheck="false" placeholder="GitHub fine-grained token" aria-label="GitHub repository token"><a class="cloud-help" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" data-en="Get authorization · Only this repository · Contents: Read and write">获取授权 · 仅此仓库 · Contents 读写权限</a><div class="sync-choice" id="syncChoice" hidden><p data-en="This device has unpublished edits and the cloud has changed. Choose which version to keep.">本机有未同步修改，云端也有新版本，请选择保留哪一份。</p><button type="button" id="useCloud" data-en="Use cloud version (back up this device’s draft)">使用云端版本（备份本机草稿）</button><button type="button" id="useLocal" data-en="Publish this device’s version (replace cloud)">发布本机版本（替换云端）</button></div><button type="button" id="downloadDraft" class="cloud-help" data-en="Download local draft backup">下载本机草稿备份</button><div class="gbtns"><button class="addbtn" id="pwNo"><span data-en="Cancel">取消</span></button><button class="addbtn" id="pwGo"><span data-en="Connect">连接</span></button></div></div></div>
+<div class="gate" id="gate"><div class="gbox" id="gbox"><small data-en="CREATOR MODE">创作者模式</small><p data-en="Authorize this repository to edit and sync across devices.">授权此仓库，即可编辑并同步到其他设备。</p><p id="creatorConnectionStatus" role="status" hidden></p><input id="pw" type="password" autocomplete="off" spellcheck="false" placeholder="GitHub fine-grained token" aria-label="GitHub repository token"><a class="cloud-help" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" data-en="Get authorization · Only this repository · Contents: Read and write">获取授权 · 仅此仓库 · Contents 读写权限</a><div class="sync-choice" id="syncChoice" hidden><p data-en="This device has unpublished edits and the cloud has changed. Choose which version to keep.">本机有未同步修改，云端也有新版本，请选择保留哪一份。</p><button type="button" id="useCloud" data-en="Use cloud version (back up this device’s draft)">使用云端版本（备份本机草稿）</button><button type="button" id="useLocal" data-en="Publish this device’s version (replace cloud)">发布本机版本（替换云端）</button></div><button type="button" id="downloadDraft" class="cloud-help" data-en="Download local draft backup">下载本机草稿备份</button><div class="gbtns"><button class="addbtn" id="pwNo"><span data-en="Cancel">取消</span></button><button class="addbtn" id="pwGo"><span data-en="Connect">连接</span></button></div></div></div>
 <div class="toast" id="toast"></div>
 <div class="save-status" id="saveStatus" role="status" aria-live="polite">Auto-save is on</div>
 <input type="file" id="file" accept="image/*" hidden>
@@ -684,14 +684,14 @@ if(!startupMotion.matches){
 </div>
 <div class="cur" id="cur"></div><div class="ring" id="ring"></div>
 
-<script src="github-sync.js"></script>
+<script src="github-sync.js?v=creator-connection"></script>
 <script src="touch-gestures.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 let lang='en',edit=false,tt;
 let draftReady=Promise.resolve(),draftLoaded=false;
 const cloud=window.PortfolioCloud;
-let publicDraftId=null;
+let publicDraftId=null,publishedEditorSnapshot=null,editorConnector=null;
 let cloudBaseId=null,cloudPending=false,latestCloudDraft=null,cloudTimer,cloudBusy=false,cloudConflict=false,cloudChoiceDraft=null,remoteChecking=false,editorConnectAttempt=0;
 const ADD=()=>`<div class="add"><i>+</i><span data-zh="点击添加图片" data-en="Click to add image">${lang==='en'?'Click to add image':'点击添加图片'}</span></div>`;
 const art=(a,b,r,h)=>`<div class="art" style="--a:${a};--b:${b};--r:${r};--h:${h||1}"></div>`;
@@ -1596,21 +1596,52 @@ function setMode(v){
  if(!v)publishCloud();
  toast(v?(lang==='en'?'Drag sideways to browse · Hold a card to reorder':'左右拖动浏览 · 长按卡片排序 · 跳动文字可编辑'):(lang==='en'?'Preview mode':'预览模式'))}
 function openGate(){if(portfolioStartup.dataset.error!==undefined&&!startupFinished)return;if(!draftLoaded){toast(lang==='en'?'Loading saved content…':'正在读取已保存内容…');draftReady.then(openGate);return}gate.classList.add('in');document.documentElement.style.overflow='hidden';pw.value='';$('#syncChoice').hidden=true;cloudChoiceDraft=null;$('#pwGo').hidden=false;if(cloud?.connected){tryPw();return}setTimeout(()=>pw.focus(),350)}
-function closeGate(){editorConnectAttempt++;gate.classList.remove('in');document.documentElement.style.overflow='';pw.value=''}
+function closeGate(){
+ editorConnectAttempt++;
+ editorConnector?.abort();editorConnector=null;
+ $('#pwGo').disabled=false;
+ $('#creatorConnectionStatus').hidden=true;
+ gate.classList.remove('in');document.documentElement.style.overflow='';pw.value='';
+}
 mbtn.forEach(b=>b.onclick=()=>{if(b.dataset.m==='edit'){if(!edit)openGate()}else if(edit)setMode(false)});
+function showCreatorConnection(message){
+ const status=$('#creatorConnectionStatus');
+ status.textContent=message;
+ status.hidden=false;
+}
 async function tryPw(){
- if($('#pwGo').disabled)return;
- if(!cloud){toast(lang==='en'?'Sync files are missing. Upload github-sync.js too.':'缺少同步文件，请同时上传 github-sync.js');return}
+ const button=$('#pwGo');
+ if(button.disabled)return;
+ if(!cloud){showCreatorConnection(lang==='en'?'Sync files could not load. Refresh and try again.':'同步脚本未加载，请刷新后重试。');return}
+ if(cloudBusy){showCreatorConnection(lang==='en'?'Publishing changes. Try again once it finishes.':'正在发布作品，发布结束后可重新进入。');return}
  const attempt=++editorConnectAttempt;
- $('#pwGo').disabled=true;$('#pwNo').disabled=true;
+ const controller=new AbortController();
+ editorConnector=controller;
+ button.disabled=true;
+ const credential=pw.value;pw.value='';
+ showCreatorConnection(lang==='en'?'Checking GitHub authorization…':'正在验证 GitHub 授权…');
  try{
-  const remote=cloud.connected?await cloud.refresh():await cloud.connect(pw.value);pw.value='';
-  if(attempt!==editorConnectAttempt){cloud.disconnect();return}
+  const options={snapshot:publishedEditorSnapshot,signal:controller.signal,onRead:()=>{
+   showCreatorConnection(lang==='en'?'Downloading the latest portfolio from GitHub…':'正在从 GitHub 下载最新作品和图片…');
+  }};
+  const remote=cloud.connected?await cloud.refresh(options):await cloud.connect(credential,options);
+  if(attempt!==editorConnectAttempt)return;
+  $('#creatorConnectionStatus').hidden=true;
   if(cloudPending&&latestCloudDraft&&remote?._syncId===latestCloudDraft._syncId&&savedRevision===saveRevision)await enterCloudEditor(remote,false);
-  else if(cloudPending&&(remote?._syncId||null)!==cloudBaseId){cloudChoiceDraft=remote;$('#syncChoice').hidden=false;$('#pwGo').hidden=true}
+  else if(cloudPending&&(remote?._syncId||null)!==cloudBaseId){cloudChoiceDraft=remote;$('#syncChoice').hidden=false;button.hidden=true}
   else await enterCloudEditor(remote,cloudPending);
- }catch(error){setCloudError(error);pw.value='';pw.focus()}
- finally{$('#pwGo').disabled=false;$('#pwNo').disabled=false}
+ }catch(error){
+  if(attempt!==editorConnectAttempt)return;
+  const messages={
+   auth:['Check that the token is valid and has Contents read and write access.','请检查令牌是否有效，并确认它有本仓库的 Contents 读写权限。'],
+   timeout:['GitHub took too long to respond. Try connecting again.','GitHub 响应超时，请重试连接。'],
+   network:['Could not reach the GitHub API. Check your connection and retry.','无法连接 GitHub API，请检查网络后重试。']
+  };
+  showCreatorConnection((messages[error.code]||['Could not read the portfolio from GitHub. Try again.','无法从 GitHub 读取作品，请重试。'])[lang==='en'?0:1]);
+  pw.focus();
+ }finally{
+  if(attempt===editorConnectAttempt){editorConnector=null;button.disabled=false}
+ }
 }
 $('#useCloud').onclick=async()=>{if(!cloud?.connected)return;const button=$('#useCloud');button.disabled=true;try{if(latestCloudDraft)await writeStoredDraft(latestCloudDraft,draftKey+'-backup');await enterCloudEditor(cloudChoiceDraft,false)}catch(error){setCloudError(error)}finally{button.disabled=false}};
 $('#useLocal').onclick=()=>{if(cloud?.connected)enterCloudEditor(cloudChoiceDraft,true).catch(setCloudError)};
@@ -1737,7 +1768,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave()
 addEventListener('pagehide',flushSave);
 async function enterCloudEditor(remote,keepLocal){
  cloudBaseId=remote?._syncId||null;cloudConflict=false;
- if(remote&&!keepLocal){restoreDraft(remote);cloudPending=false;latestCloudDraft=null;await writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId})}
+ if(remote&&!keepLocal){restoreDraft(remote);cloudPending=false;latestCloudDraft=null;writeStoredDraft({...remote,_cloudPending:false,_cloudBaseId:cloudBaseId}).catch(()=>{})}
  if(keepLocal&&latestCloudDraft)restoreDraft(latestCloudDraft);
  closeGate();setMode(true);
  if(keepLocal||!remote){scheduleSave();await flushSave();publishCloud()}else setSaveStatus('saved');
@@ -1772,6 +1803,15 @@ async function publishCloud(){
  }catch(error){if(error.code==='conflict')cloudConflict=true;setCloudError(error)}
  finally{cloudBusy=false}
 }
+async function gitBlobSHA(bytes){
+ if(!globalThis.crypto?.subtle)return null;
+ const header=new TextEncoder().encode('blob '+bytes.byteLength+'\0');
+ const input=new Uint8Array(header.byteLength+bytes.byteLength);
+ input.set(header);
+ input.set(bytes,header.byteLength);
+ const digest=await crypto.subtle.digest('SHA-1',input);
+ return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+}
 async function readPublishedPortfolio(fresh=false){
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),45000);
@@ -1780,8 +1820,10 @@ async function readPublishedPortfolio(fresh=false){
   if(fresh)url.searchParams.set('v',Date.now());
   const response=await fetch(url,{cache:fresh?'no-store':'no-cache',signal:controller.signal});
   if(!response.ok)throw Error('Published portfolio unavailable');
-  const draft=await response.json();
+  const bytes=new Uint8Array(await response.arrayBuffer());
+  const draft=JSON.parse(new TextDecoder().decode(bytes));
   if(draft?.version!==1||!['hero','categories','tiles','brands'].every(key=>Array.isArray(draft[key])))throw Error('Invalid published portfolio');
+  publishedEditorSnapshot={draft,sha:gitBlobSHA(bytes).catch(()=>null)};
   return draft;
  }finally{clearTimeout(timer)}
 }
