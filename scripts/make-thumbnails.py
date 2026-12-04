@@ -13,11 +13,16 @@ DATA = ROOT / "portfolio-data.json"
 OUT = ROOT / "portfolio-thumbs"
 WIDTHS = (480, 960)
 
+# 列表缩略图默认由原作品生成；有署名展示图的作品改用它，保证缩略图与高清大图一致。
+DISPLAY_SOURCES = {
+    "portfolio-images/e5ce28c07cbcc83b51cb9d9cfecc0d962fe0bed8-265228.jpg": "portfolio-images/f910223d2e6e6f612d26609ebd2f05555beea2d9-168924.webp",
+}
+
 
 def variants(src):
     if not src or not src.startswith("portfolio-images/"):
         return []
-    source = ROOT / src
+    source = ROOT / DISPLAY_SOURCES.get(src, src)
     if not source.exists():
         return []
     base = Path(src).stem
