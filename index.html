@@ -272,7 +272,7 @@ body:has(.lb.work-view) .ring.v{width:60px;height:60px;margin:-30px;background:r
 .lb-note{margin:8px 0 0;font:12px/1.55 system-ui,sans-serif;color:#f3e8d9;opacity:.94;pointer-events:auto}
 .lbc .cap,.lbc .gcap{opacity:1!important;transform:none!important}
 .lb-note small{display:block;margin-bottom:3px;color:var(--or);font-size:10px;letter-spacing:.16em}
-.lb-share{position:absolute;z-index:3;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:7px 13px;border:1px solid #ffffff40;border-radius:99px;background:#171719d9;color:#fff;font:11px/1.2 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer;pointer-events:auto;backdrop-filter:blur(10px)}
+.lb-share{position:absolute;z-index:3;left:50%;transform:translateX(-50%);padding:8px 16px;border:1px solid #ffffff38;border-radius:99px;background:rgba(30,27,25,.55);color:#f6ede2;font:12px/1.2 system-ui,sans-serif;letter-spacing:.05em;cursor:pointer;pointer-events:auto;backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 10px 30px #00000059}
 .lb-share:hover,.lb-share:focus-visible{border-color:var(--or);color:var(--or)}
 .lb.touch-preview{opacity:0;transition:opacity .36s ease-in-out}
 .lb.touch-preview.in{opacity:1}
@@ -1832,6 +1832,10 @@ function lightbox(c,srcEl){
  const prevOverflow=document.documentElement.style.overflow;
  if(touch)document.documentElement.style.overflow='hidden';
  if(!srcEl){l.style.top=scroll0+(viewport?.offsetTop||0)+'px';l.style.height=viewHeight+'px'}
+ if(share&&l.clientHeight){
+  const bottom=(l.clientHeight+box.offsetHeight)/2;
+  share.style.top=Math.min(bottom+10,l.clientHeight-34)+'px';
+ }
  activeLightbox=l;if(!compact)clicked.classList.add('lb-source-hidden');
  l.setAttribute('role','dialog');l.setAttribute('aria-modal','true');l.setAttribute('aria-label',c.querySelector('.cap .ed')?.textContent||(lang==='en'?'Image viewer':'图片查看'));l.tabIndex=-1;l.focus({preventScroll:true});
  l.addEventListener('touchmove',e=>{if(!closing&&(!e.touches||e.touches.length<2)){e.preventDefault();e.stopPropagation()}},{passive:false});
