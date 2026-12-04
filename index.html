@@ -1223,11 +1223,12 @@ function matchesCategory(tile){
 function workTiles(){return $$('.tile').filter(t=>!t.classList.contains('empty')&&t.dataset.removing!=='true'&&(t.querySelector('.pic')||t.querySelector('.art'))&&!t.classList.contains('hide-removed'))}
 const workTotal=$('#workTotal');
 function syncWorkTotal(){
- const count=[...grid.querySelectorAll('.tile:not(.empty):not(.hide-removed):not([data-removing="true"])')]
-  .filter(tile=>tile.querySelector('img.pic[src]')).length;
+ const count=grid.querySelectorAll(':scope > .tile:not(.hide-removed):not([data-removing="true"])').length;
  workTotal.textContent=lang==='zh'?count+' 件作品':count+(count===1?' work':' works');
  workTotal.hidden=false;
 }
+// Recount added placeholders and samples even when no image source changes.
+new MutationObserver(()=>{if(!workTotal.hidden)syncWorkTotal()}).observe(grid,{childList:true});
 function applyProjectVisibility(){
  $$('.tile').forEach(tile=>{
   tile.classList.toggle('hide',!matchesCategory(tile)||(!edit&&tile.classList.contains('empty')));
