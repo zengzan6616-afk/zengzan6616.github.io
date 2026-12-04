@@ -3,7 +3,7 @@
   'use strict';
   const owner = 'zengzan6616-afk';
   const repository = 'zengzan6616.github.io';
-  const branch = 'main';
+  const branch = root.location?.hostname?.endsWith('.zengzan6616-github-io.pages.dev') ? 'preview-artwork-display' : 'main';
   const path = 'portfolio-data.json';
   const api = `https://api.github.com/repos/${owner}/${repository}`;
   const imageBudget = 100_000_000;

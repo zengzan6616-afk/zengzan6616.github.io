@@ -120,7 +120,7 @@ test('page and adapter JavaScript parse', () => {
   new vm.Script(source);
   const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
   new vm.Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
-  assert.ok(html.includes('<script src="github-sync.js?v=image-files-100mb"></script>'));
+  assert.ok(html.includes('<script src="github-sync.js?v=artwork-display"></script>'));
   assert.ok(!html.includes("pw.value==='99999999'"));
 });
 

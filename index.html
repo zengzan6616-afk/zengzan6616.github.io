@@ -668,6 +668,15 @@ body.starting > :not(#startup){visibility:hidden}
  .intro-subtitle{opacity:1;transform:translateX(-50%)}
  .intro-line,.intro-percent{display:none}
 }
+
+body:not(.edit) :is(#heroFix .w .card,#grid .tile,.gmedia,.work-view .lbc){-webkit-touch-callout:none;user-select:none}
+body:not(.edit) :is(#heroFix .w .card,#grid .tile,.gmedia,.work-view .lbc) img{pointer-events:none;-webkit-user-drag:none}
+.work-pulse,.work-notice{position:fixed;z-index:99999;pointer-events:none}
+.work-pulse{width:22px;height:22px;margin:-11px;border:1px solid #ffd090b3;border-radius:50%;background:#ffb56622;animation:work-pulse .38s ease-out both}
+.work-pulse.context{width:32px;height:32px;margin:-16px}
+.work-notice{padding:5px 10px;border:1px solid #ffffff26;border-radius:12px;background:#201d1bef;color:#f3e8d9;font:12px/1.5 system-ui,sans-serif}
+@keyframes work-pulse{from{transform:scale(.55);opacity:.9}to{transform:scale(1.45);opacity:0}}
+@media(prefers-reduced-motion:reduce){.work-pulse{display:none}}
 </style>
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
 </head>
@@ -876,7 +885,7 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 </div>
 <div class="cur" id="cur"></div><div class="ring" id="ring"></div>
 
-<script src="github-sync.js?v=image-files-100mb"></script>
+<script src="github-sync.js?v=artwork-display"></script>
 <script src="touch-gestures.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -1256,7 +1265,7 @@ function renderGallery(){
   const fig=document.createElement('figure');fig.className='gcard';fig.tabIndex=0;
   fig.style.setProperty('--i',String(index));fig.style.setProperty('--ar',tile.dataset.ar||'1');
   const media=document.createElement('div');media.className='gmedia';
-  if(pic){const im=new Image();im.loading='lazy';im.decoding='async';im.alt='';im.src=pic.currentSrc||pic.src;media.append(im)}
+  if(pic){const im=new Image();im.loading='lazy';im.decoding='async';im.alt='';im.src=pic.getAttribute('srcset')||pic.currentSrc||pic.src;media.append(im)}
   else if(artEl)media.append(artEl.cloneNode(true));
   const cap=document.createElement('div');cap.className='gcap';
   const title=document.createElement('span');title.textContent=(tile.querySelector('.cap .ed')?.textContent||'').trim();
@@ -1655,6 +1664,7 @@ function lightbox(c,srcEl){
  const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const l=document.createElement('div');l.className='lb';
+ if(srcEl||c.closest?.('#heroFix .w,#grid'))l.classList.add('work-view');
  if(srcEl)l.classList.add('gallery-view');
  const box=document.createElement('div');box.className='lbc';
  const clone=c.cloneNode(true);
@@ -1755,6 +1765,56 @@ function lightbox(c,srcEl){
 }
 
 /* ---- cursor states ---- */
+function visitorArtwork(target){
+ if(edit||target.closest('button,a,.gcap'))return false;
+ const surface=target.closest('#heroFix .w .card:not(.empty),#grid .tile:not(.empty),.gmedia,.work-view .lbc');
+ return surface&&surface.querySelector('img,.art');
+}
+function showWorkFeedback(event,context){
+ document.querySelector('.work-pulse')?.remove();
+ const pulse=document.createElement('span');pulse.className=context?'work-pulse context':'work-pulse';
+ pulse.style.left=event.clientX+'px';pulse.style.top=event.clientY+'px';pulse.setAttribute('aria-hidden','true');
+ document.body.append(pulse);setTimeout(()=>pulse.remove(),400);
+ if(!context)return;
+ document.querySelector('.work-notice')?.remove();
+ const notice=document.createElement('span');notice.className='work-notice';notice.setAttribute('role','status');
+ notice.textContent=lang==='en'?'Artwork for display only':'作品仅供展示';
+ document.body.append(notice);
+ notice.style.left=Math.max(6,Math.min(event.clientX+12,innerWidth-notice.offsetWidth-6))+'px';
+ notice.style.top=Math.max(6,Math.min(event.clientY+14,innerHeight-notice.offsetHeight-6))+'px';
+ setTimeout(()=>notice.remove(),1200);
+}
+let workHold=null,heldSurface=null;
+function clearWorkHold(){
+ if(workHold)clearTimeout(workHold.timer);
+ workHold=null;
+}
+document.addEventListener('contextmenu',event=>{
+ if(!visitorArtwork(event.target))return;
+ event.preventDefault();
+ if(!heldSurface)showWorkFeedback(event,true);
+});
+document.addEventListener('dragstart',event=>{if(visitorArtwork(event.target))event.preventDefault()});
+document.addEventListener('pointerdown',event=>{
+ clearWorkHold();heldSurface=null;
+ if(!event.isPrimary||event.button!==0||!visitorArtwork(event.target))return;
+ if(event.pointerType==='mouse'){showWorkFeedback(event,false);return}
+ if(event.pointerType!=='touch')return;
+ const timer=setTimeout(()=>{
+  heldSurface=event.target.closest('.card,.gmedia');
+  showWorkFeedback(event,true);
+ },550);
+ workHold={id:event.pointerId,x:event.clientX,y:event.clientY,timer};
+},{passive:true});
+document.addEventListener('pointermove',event=>{
+ if(workHold&&event.pointerId===workHold.id&&Math.hypot(event.clientX-workHold.x,event.clientY-workHold.y)>8)clearWorkHold();
+},{passive:true});
+for(const type of ['pointerup','pointercancel'])document.addEventListener(type,clearWorkHold,{passive:true});
+document.addEventListener('click',event=>{
+ if(heldSurface&&event.detail&&heldSurface.contains(event.target)){
+  event.preventDefault();event.stopImmediatePropagation();heldSurface=null;
+ }
+},true);
 const ring=$('#ring');
 document.addEventListener('mouseover',e=>{
  const c=e.target.closest('.card'),s=e.target.closest('a,button,.chip');
@@ -2208,7 +2268,11 @@ function setMode(v){
  heroTouch.cancel();projectTouch.cancel();cancelProjectDrag(true);
  cancelHeroDrag(true);
  if(!v)flushSave();
- edit=v;if(document.activeElement)document.activeElement.blur();
+ edit=v;
+ for(const image of document.querySelectorAll('img.pic')){
+  if(image.getAttribute('src')===signedWorkSource){if(edit)image.removeAttribute('srcset');else image.srcset=signedWorkDisplay}
+ }
+ if(document.activeElement)document.activeElement.blur();
  document.body.classList.toggle('edit',v);mbtn.forEach(b=>b.classList.toggle('on',(b.dataset.m==='edit')===v));hov=-1;lay();size();moveMk();ced();applyProjectVisibility();bc.style.transform='';
  setContactOpen(v);
  if(!v)publishCloud();
@@ -2315,10 +2379,13 @@ function readDraftCard(card){
  const caption=readDraftText(card.querySelector('.cap small'));
  return {empty:card.classList.contains('empty'),src:image?.getAttribute('src')||'',art:illustration?Object.fromEntries(['a','b','r','h'].map(key=>[key,illustration.style.getPropertyValue('--'+key)])):null,title:readDraftText(card.querySelector('.cap .ed')),tag:caption.zh,tagEn:caption.en,ratio:card.dataset.ar||'1',category:card.dataset.cat||'main'};
 }
+// Keep the editable asset reference intact while showing this signed edition to visitors.
+const signedWorkSource='portfolio-images/e5ce28c07cbcc83b51cb9d9cfecc0d962fe0bed8-265228.jpg';
+const signedWorkDisplay='portfolio-images/f910223d2e6e6f612d26609ebd2f05555beea2d9-168924.webp';
 function applyDraftCard(card,value){
  card.querySelectorAll('.art,.pic,.add').forEach(el=>el.remove());
  const validImage=/^data:image\/[a-z0-9.+-]+;base64,/i.test(value.src||'')||cloud?.isPublishedImage(value.src);
- if(validImage){const image=new Image();image.className='pic';image.decoding='async';if(card.classList.contains('tile')||card.closest?.('.hero-items'))image.loading='lazy';image.src=value.src;card.prepend(image)}
+ if(validImage){const image=new Image();image.className='pic';image.decoding='async';if(card.classList.contains('tile')||card.closest?.('.hero-items'))image.loading='lazy';if(!edit&&value.src===signedWorkSource)image.srcset=signedWorkDisplay;image.src=value.src;card.prepend(image)}
  else if(value.art){const artwork=document.createElement('div');artwork.className='art';for(const key of ['a','b','r','h'])artwork.style.setProperty('--'+key,String(value.art[key]||''));card.prepend(artwork)}
  else{const holder=document.createElement('div');holder.innerHTML=ADD();card.prepend(holder.firstElementChild)}
  card.classList.toggle('empty',!validImage&&!value.art);card.classList.toggle('has',validImage);
@@ -2468,13 +2535,26 @@ function setCloudError(error){
  const text=(messages[error?.code]||['Cloud sync failed. Your local draft is retained; reconnect to retry.','云端同步失败，本机草稿已保留；重新进入创作者模式可重试。'])[lang==='en'?0:1];
  saveStatus.dataset.state='error';saveStatus.textContent=text;toast(text);
 }
+async function publicWorkCopy(card){
+ if(!card?.src?.startsWith('data:'))return card;
+ const image=new Image();
+ await waitForImageAfterSource(image,card.src);
+ const scale=Math.min(.94,1800/Math.max(image.naturalWidth,image.naturalHeight));
+ const canvas=document.createElement('canvas');
+ canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+ canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+ canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+ const src=canvas.toDataURL('image/webp',.9);
+ if(!/^data:image\/(webp|png);base64,/.test(src))throw Error('Display copy unavailable');
+ return {...card,src};
+}
 async function optimizePublishedDraft(draft){
  async function optimizeCard(card){
   return card?.src?{...card,src:await optimizeImage(card.src)}:card;
  }
  const output={...draft,hero:[],tiles:[],brands:[]};
- for(const card of draft.hero)output.hero.push(await optimizeCard(card));
- for(const card of draft.tiles)output.tiles.push(await optimizeCard(card));
+ for(const card of draft.hero)output.hero.push(await publicWorkCopy(card));
+ for(const card of draft.tiles)output.tiles.push(await publicWorkCopy(card));
  for(const brand of draft.brands)output.brands.push({...brand,logo:await optimizeCard(brand.logo)});
  output.avatar=await optimizeCard(draft.avatar);
  return output;

@@ -69,3 +69,17 @@ test('network failure never labels an unsynced draft as synced', async () => {
   assert.equal(h.status.includes('saved'), false);
   assert.equal(h.errors[0], 'network');
 });
+
+test('public work copies resize inline uploads, preserve published references and fail closed',async()=>{
+ const source=script.slice(script.indexOf('async function publicWorkCopy('),script.indexOf('async function optimizePublishedDraft('));
+ const canvas={getContext:()=>({drawImage(){}}),toDataURL:()=>'data:image/webp;base64,YQ=='};
+ const context=vm.createContext({Image:class{},waitForImageAfterSource:async image=>Object.assign(image,{naturalWidth:4000,naturalHeight:1000}),document:{createElement:()=>canvas}});
+ vm.runInContext(source,context);
+ const original={src:'data:image/jpeg;base64,Yg==',title:'Work'};
+ const copy=await context.publicWorkCopy(original);
+ assert.equal(canvas.width,1800);assert.equal(canvas.height,450);
+ assert.equal(copy.title,original.title);assert.notEqual(copy.src,original.src);
+ const published={src:'portfolio-images/existing.jpg'};assert.equal(await context.publicWorkCopy(published),published);
+ canvas.toDataURL=()=>'data:,';
+ await assert.rejects(context.publicWorkCopy(original),/Display copy unavailable/);
+});
