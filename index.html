@@ -108,6 +108,8 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 .sec-h{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
 .sec-h h2{font-family:var(--serif);font-weight:300;font-size:clamp(34px,5vw,72px);letter-spacing:-.02em}
 .sec-h h2 em{color:var(--or);font-style:normal}
+.chip-strip{display:contents}
+.chip-track{display:none}
 .chips{display:flex;gap:10px;overflow-x:auto;padding:8px 6px;scrollbar-width:none}
 .chip{flex:none;padding:9px 18px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--mut);transition:.4s cubic-bezier(.2,.9,.3,1)}
 .chip:hover{border-color:rgba(255,153,0,.6);color:var(--fg);transform:translateY(-2px)}
@@ -584,6 +586,10 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
  .sheet{overflow-x:clip}
  .steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
  .step{min-width:0;padding:22px;overflow-wrap:anywhere}
+ .chip-strip{display:block;position:relative;max-width:100%;min-width:0}
+ #chips::-webkit-scrollbar{display:none;width:0;height:0}
+ .chip-track:not([hidden]){position:absolute;display:block;pointer-events:none;left:6px;right:6px;bottom:0;height:4px;overflow:hidden;border-radius:99px;background:rgba(32,29,27,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+ .chip-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(180deg,rgba(222,207,190,.46),rgba(139,126,114,.35));box-shadow:inset 0 1px rgba(255,255,255,.16)}
  .chip{min-height:44px;padding-block:10px}
  .sec-h{gap:10px;margin-bottom:18px}
  .grid{columns:2;column-gap:12px}
@@ -781,7 +787,7 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
   <div id="wall"></div>
   <div class="sec-h">
     <h2><span class="ed" data-en="Selected">精选</span><em class="ed" data-en=" Works"> 作品</em></h2>
-    <div class="chips" id="chips"></div><button class="addbtn" id="uploadWorks" type="button">+ <span data-en="Upload images">上传图片</span></button><button class="addbtn" id="addTile" type="button">+ <span data-en="Add sample">添加示例</span></button>
+    <div class="chip-strip"><div class="chips" id="chips"></div><span class="chip-track" id="chipTrack" aria-hidden="true" hidden><i></i></span></div><button class="addbtn" id="uploadWorks" type="button">+ <span data-en="Upload images">上传图片</span></button><button class="addbtn" id="addTile" type="button">+ <span data-en="Add sample">添加示例</span></button>
   </div>
   <div class="grid" id="grid"></div>
   <div class="more-wrap" id="moreWrap" hidden>
@@ -1131,6 +1137,20 @@ const W=[
  ['sub','3/4','#321a1a','#ff8f8f','50%',1,'成分对比图','Comparison Image']
 ];
 const grid=$('#grid'),chips=$('#chips');let activeCat='all';
+const chipTrack=$('#chipTrack');
+function syncChipTrack(){
+ const width=chips.clientWidth,total=chips.scrollWidth;
+ chipTrack.hidden=!mobileHero.matches||!width||total<=width;
+ if(chipTrack.hidden)return;
+ const thumb=chipTrack.firstElementChild;
+ thumb.style.width=(100*width/total)+'%';
+ thumb.style.transform='translateX('+(100*chips.scrollLeft/width)+'%)';
+}
+chips.addEventListener('scroll',syncChipTrack,{passive:true});
+new ResizeObserver(syncChipTrack).observe(chips);
+new MutationObserver(syncChipTrack).observe(chips,{subtree:true,childList:true,characterData:true,attributes:true});
+mobileHero.addEventListener('change',syncChipTrack);
+document.fonts?.ready.then(syncChipTrack);
 function mkTile(cat,ar,w){
  const t=document.createElement('div');t.className='tile card'+(w?'':' empty');t.dataset.cat=cat;t.style.aspectRatio=ar;t.dataset.ar=ar;
  t.tabIndex=0;t.setAttribute('role','listitem');
