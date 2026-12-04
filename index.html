@@ -1799,10 +1799,24 @@ function lightbox(c,srcEl){
  clone.querySelectorAll('img').forEach(image=>{
   image.loading='eager';image.decoding='async';image.draggable=false;
   const full=image.dataset?.full||image.getAttribute?.('data-full');if(!full)return;
-  // 先显示已加载的缩略图，高清加载完成后再替换；“电磁阀 A+”大图保留署名版本。
+  // 没有缩略图时 src 已是高清原图，无需叠层；避免换图瞬间出现空帧。
+  if(!image.getAttribute?.('srcset'))return;
+  // 缩略图保持可见，高清图叠在上层；解码并绘制完成后再淡入，随后淡出缩略图。
+  // “电磁阀 A+”大图保留署名版本；高清失败则什么都不做，继续显示缩略图。
   const large=full===signedWorkSource?signedWorkDisplay:full;
-  const hires=document.createElement('img');hires.decoding='async';
-  hires.onload=()=>{if(!image.isConnected)return;image.removeAttribute?.('srcset');image.removeAttribute?.('sizes');image.src=large};
+  const hires=document.createElement('img');hires.alt='';hires.decoding='async';hires.draggable=false;hires.setAttribute('aria-hidden','true');
+  hires.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease;z-index:0;pointer-events:none';
+  const reveal=()=>{
+   if(!image.isConnected||!hires.isConnected)return;
+   requestAnimationFrame(()=>{
+    if(!image.isConnected||!hires.isConnected)return;
+    hires.style.opacity='1';
+    setTimeout(()=>{if(image.isConnected){image.style.setProperty('transition','opacity .25s ease','important');image.style.opacity='0'}},240);
+   });
+  };
+  hires.addEventListener('load',()=>{hires.decode?hires.decode().then(reveal,reveal):reveal()},{once:true});
+  hires.addEventListener('error',()=>hires.remove(),{once:true});
+  image.parentNode?.insertBefore(hires,image.nextSibling);
   hires.src=large;
  });
  const capSrc=srcEl?.querySelector('.gcap')||c.querySelector('.cap'),capClone=clone.querySelector('.cap');
