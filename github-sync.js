@@ -7,7 +7,7 @@
   const path = 'portfolio-data.json';
   const api = `https://api.github.com/repos/${owner}/${repository}`;
   const imageBudget = 100_000_000;
-  const assetPath = /^portfolio-images\/[a-f0-9]{40}-([1-9]\d{0,9})\.(jpg|png|gif|webp|avif|bmp|apng|ico)$/;
+  const assetPath = /^portfolio-images\/[a-f0-9]{40}-([1-9]\d{0,8})\.(jpg|png|gif|webp|avif|bmp|apng|ico)$/;
   const imageTypes = new Map([
     ['jpeg','jpg'], ['jpg','jpg'], ['png','png'], ['gif','gif'], ['webp','webp'],
     ['avif','avif'], ['bmp','bmp'], ['apng','apng'], ['x-icon','ico'], ['vnd.microsoft.icon','ico']
