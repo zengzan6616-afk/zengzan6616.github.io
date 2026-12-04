@@ -120,7 +120,7 @@ test('page and adapter JavaScript parse', () => {
   new vm.Script(source);
   const html = fs.readFileSync(require('node:path').join(__dirname, '..', 'index.html'), 'utf8');
   new vm.Script(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
-  assert.ok(html.includes('<script src="github-sync.js?v=artwork-display"></script>'));
+  assert.ok(html.includes('<script src="github-sync.js?v=creator-capacity"></script>'));
   assert.ok(!html.includes("pw.value==='99999999'"));
 });
 
@@ -163,4 +163,24 @@ test('GitHub rate limits keep staged photos available for retry without committi
   await cloud.save(next);
   assert.equal(calls.filter(c=>c.options.method==='POST'&&c.url.endsWith('/git/blobs')&&body(c).content==='AA==').length,1);
   assert.equal(calls.filter(c=>c.options.method==='PATCH').length,1);
+});
+
+test('published capacity matches the write budget without network access', async () => {
+  const legacy = {src:'data:image/svg+xml;base64,PHN2Zy8+'};
+  const png = {src:'data:image/png;base64,AA=='};
+  const jpg = {src:'portfolio-images/'+'a'.repeat(40)+'-12.jpg'};
+  const current = {...draft,hero:[png],tiles:[{src:asset},jpg,{}],brands:[{logo:legacy}],avatar:legacy};
+  const {cloud,calls} = harness([]);
+  assert.equal(await cloud.measurePublishedImages(),null);
+  const measured = await cloud.measurePublishedImages(current);
+  assert.equal(measured.bytes,25);
+  assert.equal(measured.limit,100_000_000);
+  assert.equal(calls.length,0);
+  assert.equal((await cloud.measurePublishedImages({...draft,hero:[{src:'portfolio-images/'+'a'.repeat(40)+'-100000000.jpg'}]})).bytes,100_000_000);
+  const over = {...draft,hero:[{src:'portfolio-images/'+'a'.repeat(40)+'-100000001.jpg'}]};
+  assert.equal((await cloud.measurePublishedImages(over)).bytes,100_000_001);
+  const sync = harness([auth,{body:contents()}]);
+  await sync.cloud.connect('test-token');
+  await assert.rejects(sync.cloud.save(over),e=>e.code==='size');
+  assert.equal(sync.calls.length,2);
 });

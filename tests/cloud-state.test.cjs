@@ -14,6 +14,7 @@ function harness(save) {
     lang:'en',
     optimizePublishedDraft: async draft => draft,
     cloud: {connected: true, save: async value => {published.push(JSON.parse(JSON.stringify(value))); await save?.(); return {draft:value};}},
+    renderCreatorCapacity() {},
     setSaveStatus: value => status.push(value),
     setCloudError: error => errors.push(error.code || 'network'),
     scheduleCloudPublish: () => scheduled.push(true),

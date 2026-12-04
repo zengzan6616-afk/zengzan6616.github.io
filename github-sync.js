@@ -13,6 +13,7 @@
     ['avif','avif'], ['bmp','bmp'], ['apng','apng'], ['x-icon','ico'], ['vnd.microsoft.icon','ico']
   ]);
   let token = '', sha = null, connected = false, publishedAssets = new Set();
+  let publishedDraft = null, publishedMeasurement = null;
   const stagedBlobs = new Set();
   let lastMutationAt = 0;
 
@@ -74,6 +75,11 @@
   function readPublishedAssets(draft) {
     return new Set(imagesIn(draft).map(card => card?.src).filter(source => assetPath.test(source)));
   }
+  function rememberPublished(draft) {
+    publishedDraft = draft;
+    publishedMeasurement = null;
+    publishedAssets = readPublishedAssets(draft);
+  }
   function checkRead(response, message) {
     if (response.rateLimited) throw problem('rate', 'GitHub temporarily limited requests');
     if (response.status === 401 || response.status === 403) throw problem('auth', 'Check repository access and token expiration');
@@ -107,7 +113,7 @@
     token = credential;
     sha = result.sha;
     connected = true;
-    publishedAssets = readPublishedAssets(result.draft);
+    rememberPublished(result.draft);
     return result.draft;
   }
   async function refresh(options = {}) {
@@ -115,15 +121,15 @@
     const result = await loadForEditor(token, options);
     if (options.signal?.aborted) throw problem('cancelled', 'Connection cancelled');
     sha = result.sha;
-    publishedAssets = readPublishedAssets(result.draft);
+    rememberPublished(result.draft);
     return result.draft;
   }
-  async function prepareImages(draft) {
+  async function prepareImages(draft, {measureOnly = false} = {}) {
     const used = new Set(), assets = new Map();
     let total = 0;
     function countBytes(bytes) {
       total += bytes;
-      if (total > imageBudget) throw problem('size', 'Portfolio images exceed 100 MB');
+      if (!measureOnly && total > imageBudget) throw problem('size', 'Portfolio images exceed 100 MB');
     }
     function countAsset(source, bytes) {
       if (used.has(source)) return;
@@ -143,7 +149,7 @@
       const padding = content.endsWith('==') ? 2 : content.endsWith('=') ? 1 : 0;
       const bytes = content.length * .75 - padding;
       if (bytes <= 0 || bytes % 1 !== 0) throw problem('format', 'Invalid image data');
-      if (bytes > imageBudget) throw problem('size', 'Portfolio images exceed 100 MB');
+      if (!measureOnly && bytes > imageBudget) throw problem('size', 'Portfolio images exceed 100 MB');
       const extension = imageTypes.get(mediaType.toLowerCase());
       if (!extension) {
         // Keep legacy formats embedded so they do not become active documents on the public site.
@@ -153,7 +159,7 @@
       const blob = await hashBlob(base64Bytes(content));
       const source = `portfolio-images/${blob}-${bytes}.${extension}`;
       countAsset(source, bytes);
-      if (!publishedAssets.has(source)) assets.set(source, {blob, content});
+      if (!measureOnly && !publishedAssets.has(source)) assets.set(source, {blob, content});
       return {...card, src: source};
     }
     const output = {...draft, hero: [], tiles: [], brands: []};
@@ -161,7 +167,7 @@
     for (const card of draft.tiles) output.tiles.push(await prepareCard(card));
     for (const brand of draft.brands) output.brands.push({...brand, logo: await prepareCard(brand.logo)});
     if (Object.hasOwn(draft, 'avatar')) output.avatar = await prepareCard(draft.avatar);
-    return {draft: output, assets};
+    return {draft: output, assets, total};
   }
   async function writeGit(route, method, body) {
     const delay = 1000 - (Date.now() - lastMutationAt);
@@ -218,14 +224,22 @@
     const commit = await writeGit('/git/commits', 'POST', {message: 'Update portfolio content', tree: nextTree.sha, parents: [parent]});
     await writeGit(`/git/refs/heads/${branch}`, 'PATCH', {sha: commit.sha, force: false});
     sha = nextSHA;
-    publishedAssets = readPublishedAssets(prepared.draft);
+    rememberPublished(prepared.draft);
+    publishedMeasurement = Promise.resolve({bytes: prepared.total, limit: imageBudget});
     stagedBlobs.clear();
     return {commit: commit.sha, draft: prepared.draft};
   }
+  async function measurePublishedImages(draft = publishedDraft) {
+    if (!validDraft(draft)) return null;
+    const measure = () => prepareImages(draft, {measureOnly: true})
+      .then(({total}) => ({bytes: total, limit: imageBudget}));
+    if (draft !== publishedDraft) return measure();
+    return publishedMeasurement ??= measure();
+  }
   root.PortfolioCloud = Object.freeze({
-    connect, save, refresh, hashBlob,
+    connect, save, refresh, hashBlob, measurePublishedImages,
     isPublishedImage(source) { return assetPath.test(source); },
-    disconnect() { token = ''; sha = null; connected = false; publishedAssets.clear(); stagedBlobs.clear(); },
+    disconnect() { token = ''; sha = null; connected = false; rememberPublished(null); stagedBlobs.clear(); },
     get connected() { return connected; }
   });
 })(globalThis);

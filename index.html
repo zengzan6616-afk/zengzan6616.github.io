@@ -501,6 +501,16 @@ body:not(.edit) .bc .contact-row{grid-template-columns:90px minmax(0,1fr) 44px;g
 .edit .contact-copy{display:none}body:not(.edit) .contact-row .ed{cursor:pointer}
 #contact{isolation:isolate;overflow:hidden}
 .contact-stars{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#creatorSettings{display:none}
+.edit #creatorSettings:not([hidden]){display:inline-flex;align-items:center;min-height:44px}
+.creator-settings{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);margin:auto;padding:20px;border:1px solid #efd8bd50;border-radius:20px;background:#17181d;color:#efdfcc}
+.creator-settings::backdrop{background:#08080acc}
+.creator-settings header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.creator-settings h2{font:600 18px/1.3 system-ui,sans-serif}
+.creator-settings p{margin:8px 0;font:14px/1.45 system-ui,sans-serif}
+.creator-settings progress{width:100%;height:8px;accent-color:var(--or)}
+.creator-settings [data-over-limit=true]{color:#ffb18e}
+.settings-close{min-width:44px;min-height:44px;border:1px solid #efd8bd40;border-radius:12px}
 .save-status{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;display:none;max-width:calc(100vw - 32px);padding:9px 14px;border:1px solid #efd8bd30;border-radius:20px;background:#14151cde;color:#cfc3b4;font-size:12px;line-height:1.5;pointer-events:none}.edit .save-status{display:block}.save-status[data-state="error"]{color:#ffc7a6;border-color:#c9784e88}
 .gbox .cloud-help{font:12px/1.7 var(--sans);color:#d5b18b;letter-spacing:0;text-align:center;text-decoration:underline;text-underline-offset:4px}.gbox p{max-width:300px;text-align:center;line-height:1.7}.sync-choice{display:grid;gap:10px;width:100%}.sync-choice[hidden]{display:none}.sync-choice button{padding:12px;border:1px solid #e9c8a14d;border-radius:16px;font-size:13px;line-height:1.6}.gbox input{font-size:14px;letter-spacing:.03em;width:290px;max-width:100%}.gbox button:disabled{opacity:.5;pointer-events:none}
 #contact>small{position:relative;z-index:1}.contact-stage{z-index:1}
@@ -798,7 +808,7 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
   <div id="wall"></div>
   <div class="sec-h">
     <div class="work-heading"><h2><span class="ed" data-en="Selected">精选</span><em class="ed" data-en=" Works"> 作品</em></h2><span class="work-total" id="workTotal" hidden></span></div>
-    <div class="chip-strip"><div class="chips" id="chips"></div><span class="chip-track" id="chipTrack" aria-hidden="true" hidden><i></i></span></div><button class="addbtn" id="uploadWorks" type="button">+ <span data-en="Upload images">上传图片</span></button><button class="addbtn" id="addTile" type="button">+ <span data-en="Add sample">添加示例</span></button>
+    <div class="chip-strip"><div class="chips" id="chips"></div><span class="chip-track" id="chipTrack" aria-hidden="true" hidden><i></i></span></div><button class="addbtn" id="uploadWorks" type="button">+ <span data-en="Upload images">上传图片</span></button><button class="addbtn" id="addTile" type="button">+ <span data-en="Add sample">添加示例</span></button><button type="button" id="creatorSettings" class="addbtn" aria-haspopup="dialog" data-en="Settings" hidden>设置</button>
   </div>
   <div class="grid" id="grid"></div>
 </div></div>
@@ -858,6 +868,13 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 </section>
 <div class="gate" id="gate"><div class="gbox" id="gbox"><small data-en="CREATOR MODE">创作者模式</small><p data-en="Authorize this repository to edit and sync across devices.">授权此仓库，即可编辑并同步到其他设备。</p><p id="creatorConnectionStatus" role="status" hidden></p><input id="pw" type="password" autocomplete="off" spellcheck="false" placeholder="GitHub fine-grained token" aria-label="GitHub repository token"><a class="cloud-help" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer" data-en="Get authorization · Only this repository · Contents: Read and write">获取授权 · 仅此仓库 · Contents 读写权限</a><div class="sync-choice" id="syncChoice" hidden><p data-en="This device has unpublished edits and the cloud has changed. Choose which version to keep.">本机有未同步修改，云端也有新版本，请选择保留哪一份。</p><button type="button" id="useCloud" data-en="Use cloud version (back up this device’s draft)">使用云端版本（备份本机草稿）</button><button type="button" id="useLocal" data-en="Publish this device’s version (replace cloud)">发布本机版本（替换云端）</button></div><button type="button" id="downloadDraft" class="cloud-help" data-en="Download local draft backup">下载本机草稿备份</button><div class="gbtns"><button class="addbtn" id="pwNo"><span data-en="Cancel">取消</span></button><button class="addbtn" id="pwGo"><span data-en="Connect">连接</span></button></div></div></div>
 <div class="toast" id="toast"></div>
+<dialog class="creator-settings" id="creatorSettingsDialog" aria-labelledby="creatorSettingsTitle">
+ <header><h2 id="creatorSettingsTitle" data-en="Creator settings">创作者设置</h2><form method="dialog"><button class="settings-close" data-en="Close" autofocus>关闭</button></form></header>
+ <p id="creatorCapacityLabel" data-en="Published image storage">已发布图片容量</p>
+ <p id="creatorCapacityValue" role="status"></p>
+ <progress id="creatorCapacityProgress" aria-labelledby="creatorCapacityLabel" hidden></progress>
+ <p id="creatorCapacityDraft" hidden></p>
+</dialog>
 <div class="save-status" id="saveStatus" role="status" aria-live="polite">Auto-save is on</div>
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="workFiles" accept="image/*" multiple hidden>
@@ -880,7 +897,7 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 </div>
 <div class="cur" id="cur"></div><div class="ring" id="ring"></div>
 
-<script src="github-sync.js?v=artwork-display"></script>
+<script src="github-sync.js?v=creator-capacity"></script>
 <script src="touch-gestures.js"></script>
 <script>
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],cl=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -2426,18 +2443,50 @@ $('#lang').onclick=()=>{
  $$('[data-en]').forEach(el=>el.innerHTML=lang==='en'?el.dataset.en:el.dataset.zh);
  if(galOpen)renderGallery();
  if(!workTotal.hidden)syncWorkTotal();
+ renderCreatorCapacity();
  ced();
  setTimeout(()=>{moveSl();moveMk()},50);
 };
 
 /* ---- creator / preview mode ---- */
 const gate=$('#gate'),pw=$('#pw'),mk=$('#mk'),mbtn=$$('#modes button');
+const creatorSettings=$('#creatorSettings'),creatorSettingsDialog=$('#creatorSettingsDialog');
+let capacityRender=0;
+async function renderCreatorCapacity(){
+ if(!creatorSettingsDialog.open)return;
+ const revision=++capacityRender;
+ const value=$('#creatorCapacityValue'),progress=$('#creatorCapacityProgress'),draft=$('#creatorCapacityDraft');
+ draft.hidden=!cloudPending;
+ draft.textContent=lang==='en'?'Unpublished changes may include images. Storage reflects the last publication.':'本机有未同步改动，可能包含图片。容量以最近一次发布为准。';
+ let usage;
+ try{usage=await cloud?.measurePublishedImages()}catch{}
+ if(revision!==capacityRender||!creatorSettingsDialog.open)return;
+ progress.hidden=!usage;
+ value.dataset.overLimit=String(!!usage&&usage.bytes>usage.limit);
+ if(!usage){value.textContent=lang==='en'?'Published usage unavailable':'暂无法读取已发布容量';return}
+ const {bytes,limit}=usage;
+ const mb=n=>(n/1_000_000).toFixed(2);
+ const percent=(100*bytes/limit).toFixed(1)+'%';
+ const remaining=mb(Math.max(0,limit-bytes))+' MB';
+ const summary=mb(bytes)+' MB / '+(limit/1_000_000)+' MB · '+percent;
+ value.textContent=lang==='en'?summary+' · '+remaining+' remaining':summary+' · 剩余 '+remaining;
+ if(bytes>limit)value.textContent+=lang==='en'?' · Over limit':' · 已超限';
+ progress.max=limit;progress.value=Math.min(bytes,limit);
+}
+creatorSettings.onclick=()=>{
+ if(!edit||!cloud?.connected)return;
+ $('#creatorCapacityValue').textContent=lang==='en'?'Calculating…':'正在计算…';
+ $('#creatorCapacityProgress').hidden=true;
+ creatorSettingsDialog.showModal();renderCreatorCapacity();
+};
 function moveMk(){const b=mbtn.find(x=>x.classList.contains('on'));if(!b)return;const inset=parseFloat(getComputedStyle(mk).left)||0;mk.style.width=b.offsetWidth+'px';mk.style.transform=`translateX(${b.offsetLeft-inset}px)`}
 function setMode(v){
  heroTouch.cancel();projectTouch.cancel();cancelProjectDrag(true);
  cancelHeroDrag(true);
  if(!v)flushSave();
  edit=v;
+ creatorSettings.hidden=!v||!cloud?.connected;
+ if(!v&&creatorSettingsDialog.open)creatorSettingsDialog.close();
  if(document.activeElement)document.activeElement.blur();
  document.body.classList.toggle('edit',v);mbtn.forEach(b=>b.classList.toggle('on',(b.dataset.m==='edit')===v));hov=-1;lay();size();moveMk();ced();applyProjectVisibility();bc.style.transform='';
  setContactOpen(v);
@@ -2683,6 +2732,7 @@ async function writeStoredDraft(draft,key=draftKey){
  catch{localStorage.setItem(key,JSON.stringify(draft))}
 }
 function setSaveStatus(state){
+ renderCreatorCapacity();
  saveStatus.dataset.state=state;
  saveStatus.textContent=state==='saving'?(lang==='en'?'Saving…':'正在自动保存…'):state==='syncing'?(lang==='en'?'Saved here · syncing to GitHub…':'本机已保存 · 正在同步到 GitHub…'):state==='saved'?(cloudPending?(lang==='en'?'Saved here · waiting for cloud sync':'本机已保存 · 等待云端同步'):(cloudBaseId?(lang==='en'?'Synced across devices':'已同步，可在其他设备查看'):(lang==='en'?'Saved on this device':'已保存到当前设备'))):state==='error'?(lang==='en'?'Save failed — browser storage unavailable or full':'保存失败：浏览器存储不可用或已满'):(lang==='en'?'Auto-save is on':'自动保存已开启');
 }
@@ -2753,7 +2803,7 @@ async function publishCloud(){
   const result=await cloud.save(prepared,{onProgress:(uploaded,total)=>{
    saveStatus.textContent=lang==='en'?`Uploading images to GitHub · ${uploaded}/${total}`:`正在向 GitHub 上传图片 · ${uploaded}/${total}`;
   }});
-  cloudBaseId=draft._syncId;publicDraftId=draft._syncId;
+  cloudBaseId=draft._syncId;publicDraftId=draft._syncId;renderCreatorCapacity();
   if(latestCloudDraft===draft&&savedRevision===saveRevision){cloudPending=false;latestCloudDraft=null;await writeStoredDraft({...result.draft,_cloudPending:false,_cloudBaseId:cloudBaseId}).catch(()=>{});setSaveStatus('saved')}
   else{if(latestCloudDraft){latestCloudDraft._cloudBaseId=cloudBaseId;if(savedRevision===saveRevision)await writeStoredDraft(latestCloudDraft)}scheduleCloudPublish()}
  }catch(error){if(error.code==='conflict')cloudConflict=true;setCloudError(error)}
