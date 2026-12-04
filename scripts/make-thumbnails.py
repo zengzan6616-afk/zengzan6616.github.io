@@ -25,8 +25,6 @@ def variants(src):
     with Image.open(source) as image:
         frame = image.convert("RGB")
         for width in WIDTHS:
-            if frame.width <= width:
-                continue
             height = max(1, round(frame.height * width / frame.width))
             copy = frame.resize((width, height), Image.LANCZOS)
             OUT.mkdir(exist_ok=True)

@@ -1693,7 +1693,7 @@ function openLinkedWork(){
  if(typeof edit!=='undefined'&&edit)return;
  if(typeof location==='undefined')return;
  const match=/^#work=([^&]+)/.exec(location.hash);if(!match)return;
- const id=decodeURIComponent(match[1]);
+ let id;try{id=decodeURIComponent(match[1])}catch{return}
  const card=[...document.querySelectorAll('#heroFix .w .card:not(.empty),#grid .tile:not(.empty)')].find(el=>workIdFromCard(el)===id);
  if(!card||!card.querySelector('img,.art'))return;
  if(card.closest('#grid'))card.scrollIntoView?.({behavior:'auto',block:'center'});
@@ -1795,7 +1795,15 @@ function lightbox(c,srcEl){
  clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
  clone.querySelectorAll('[contenteditable]').forEach(n=>n.setAttribute('contenteditable','false'));
  clone.querySelectorAll('.del,.hero-image-action,.bx').forEach(n=>n.remove());
- clone.querySelectorAll('img').forEach(image=>{const full=image.dataset?.full||image.getAttribute?.('data-full');if(full){image.removeAttribute?.('srcset');image.removeAttribute?.('sizes');image.src=full}image.loading='eager';image.decoding='async';image.draggable=false});
+ clone.querySelectorAll('img').forEach(image=>{
+  image.loading='eager';image.decoding='async';image.draggable=false;
+  const full=image.dataset?.full||image.getAttribute?.('data-full');if(!full)return;
+  // 先显示已加载的缩略图，高清加载完成后再替换；“电磁阀 A+”大图保留署名版本。
+  const large=full===signedWorkSource?signedWorkDisplay:full;
+  const hires=document.createElement('img');hires.decoding='async';
+  hires.onload=()=>{if(!image.isConnected)return;image.removeAttribute?.('srcset');image.removeAttribute?.('sizes');image.src=large};
+  hires.src=large;
+ });
  const capSrc=srcEl?.querySelector('.gcap')||c.querySelector('.cap'),capClone=clone.querySelector('.cap');
  if(srcEl&&capSrc&&capClone)capClone.replaceWith(capSrc.cloneNode(true));
  else if(capSrc&&capClone){capClone.style.setProperty('opacity','1','important');capClone.style.setProperty('transform','none','important')}
@@ -1809,13 +1817,15 @@ function lightbox(c,srcEl){
    p.append(label,document.createTextNode(note));p.addEventListener('click',event=>event.stopPropagation());capHost.appendChild(p);
   }
  }
- share=document.createElement('button');share.type='button';share.className='lb-share';share.textContent=lang==='en'?'Copy link to this work':'复制此作品链接';
- share.addEventListener('click',async event=>{
-  event.stopPropagation();
-  const url=new URL(location.href);url.hash='work='+encodeURIComponent(workId);
-  const copied=await copyPlainText(url.href);
-  toast(copied?(lang==='en'?'Work link copied':'作品链接已复制'):(lang==='en'?'Copy unavailable':'复制失败，请手动复制地址'));
- });
+ if(workId){
+  share=document.createElement('button');share.type='button';share.className='lb-share';share.textContent=lang==='en'?'Copy link to this work':'复制此作品链接';
+  share.addEventListener('click',async event=>{
+   event.stopPropagation();
+   const url=new URL(location.href);url.hash='work='+encodeURIComponent(workId);
+   const copied=await copyPlainText(url.href);
+   toast(copied?(lang==='en'?'Work link copied':'作品链接已复制'):(lang==='en'?'Copy unavailable':'复制失败，请手动复制地址'));
+  });
+ }
  box.appendChild(clone);l.appendChild(box);
  const dismiss=document.createElement('button');dismiss.className='lb-close';dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label',lang==='en'?'Close image':'关闭图片');l.appendChild(dismiss);
  if(share)l.appendChild(share);
@@ -2474,9 +2484,6 @@ function setMode(v){
  cancelHeroDrag(true);
  if(!v)flushSave();
  edit=v;
- for(const image of document.querySelectorAll('img.pic')){
-  if(image.getAttribute('src')===signedWorkSource){if(edit)image.removeAttribute('srcset');else image.srcset=signedWorkDisplay}
- }
  if(document.activeElement)document.activeElement.blur();
  document.body.classList.toggle('edit',v);mbtn.forEach(b=>b.classList.toggle('on',(b.dataset.m==='edit')===v));hov=-1;lay();size();moveMk();ced();applyProjectVisibility();bc.style.transform='';
  setContactOpen(v);
@@ -2582,7 +2589,7 @@ function applyCaptionTag(card,value){
 function readDraftCard(card){
  const illustration=card.querySelector('.art'),image=card.querySelector('.pic');
  const caption=readDraftText(card.querySelector('.cap small'));
- return {empty:card.classList.contains('empty'),src:image?.getAttribute('src')||'',art:illustration?Object.fromEntries(['a','b','r','h'].map(key=>[key,illustration.style.getPropertyValue('--'+key)])):null,title:readDraftText(card.querySelector('.cap .ed')),tag:caption.zh,tagEn:caption.en,ratio:card.dataset.ar||'1',category:card.dataset.cat||'main'};
+ return {empty:card.classList.contains('empty'),src:image?.dataset?.full||image?.getAttribute?.('data-full')||image?.getAttribute('src')||'',art:illustration?Object.fromEntries(['a','b','r','h'].map(key=>[key,illustration.style.getPropertyValue('--'+key)])):null,title:readDraftText(card.querySelector('.cap .ed')),tag:caption.zh,tagEn:caption.en,ratio:card.dataset.ar||'1',category:card.dataset.cat||'main'};
 }
 // Keep the editable asset reference intact while showing this signed edition to visitors.
 const signedWorkSource='portfolio-images/e5ce28c07cbcc83b51cb9d9cfecc0d962fe0bed8-265228.jpg';
@@ -2607,7 +2614,6 @@ function applyDraftCard(card,value){
    image.src=large;
    image.addEventListener?.('error',()=>{if(image.getAttribute?.('srcset')){image.removeAttribute('srcset');image.removeAttribute('sizes');image.src=full}},{once:true});
   }else image.src=full;
-  if(!edit&&value.src===signedWorkSource)image.srcset=signedWorkDisplay;
   card.prepend(image);
  }
  else if(value.art){const artwork=document.createElement('div');artwork.className='art';for(const key of ['a','b','r','h'])artwork.style.setProperty('--'+key,String(value.art[key]||''));card.prepend(artwork)}
