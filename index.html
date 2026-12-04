@@ -226,6 +226,8 @@ html.intro-loading .cur,html.intro-loading .ring{display:none}
 .lb.in::before{opacity:1}
 .lb.out::before{transition-duration:.58s}
 .lb.out{z-index:40;pointer-events:none;touch-action:auto}
+/* A closing home preview belongs below the next page, not over its artwork. */
+.lb.hero-return.out{z-index:1}
 .lb.gallery-view{inset:0 24px 0 0;width:auto;overflow:hidden;contain:paint}
 .lb.gallery-view .lbc{max-width:100%;max-height:100%}
 .lb.out .lbc{transition-property:filter,border-radius;transition-duration:.58s;transition-timing-function:cubic-bezier(.22,.68,.2,1)}
@@ -1865,12 +1867,19 @@ function lightbox(c,srcEl){
   const returnLayout=box.getBoundingClientRect();
   box.style.transform=cardViewPose(startCorners,returnLayout,returnLayout);
   void box.offsetWidth;box.style.transition='';
+  const nextPage=!srcEl&&c.closest?.('#heroFix')?document.getElementById('sheetIn'):null;
+  const clipHeroReturn=()=>{
+   const visibleHeight=cl(Math.floor(nextPage.getBoundingClientRect().top),0,viewHeight);
+   l.style.clipPath=visibleHeight<viewHeight?'inset(0 0 '+(viewHeight-visibleHeight)+'px 0)':'';
+  };
+  if(nextPage){l.classList.add('hero-return');clipHeroReturn()}
   l.classList.add('out');l.classList.remove('in');
   box.style.borderRadius=sourceRadius;box.style.filter=sourceFilter;
   returnProbe=createCardViewProbe(origin);
   let started=null,lastTarget=returnProbe.sample();
   const returnFrame=time=>{
    if(finished)return;
+   if(nextPage)clipHeroReturn();
    if(started===null)started=time;
    const progress=Math.min(1,(time-started)/580),ease=1-Math.pow(1-progress,3);
    const r=origin.getBoundingClientRect(),available=origin.isConnected&&r.width>0&&r.height>0;
