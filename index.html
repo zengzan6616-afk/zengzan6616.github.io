@@ -508,6 +508,14 @@ body:not(.edit) .bc .contact-row{grid-template-columns:90px minmax(0,1fr) 44px;g
 .edit #creatorSettings:not([hidden]){display:inline-flex;align-items:center;min-height:44px}
 .creator-settings{box-sizing:border-box;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);margin:auto;padding:20px;border:1px solid #efd8bd50;border-radius:20px;background:#17181d;color:#efdfcc}
 .creator-settings::backdrop{background:#08080acc}
+/* Native modal dialogs sit above all document layers, including the custom cursor. */
+@media (hover:hover){
+ html:has(#creatorSettingsDialog[open]){cursor:default}
+ body:has(#creatorSettingsDialog[open]) :is(.cur,.ring){display:none}
+ #creatorSettingsDialog[open],#creatorSettingsDialog[open] *{cursor:default!important}
+ #creatorSettingsDialog[open] button:not(:disabled){cursor:pointer!important}
+ #creatorSettingsDialog[open]::backdrop{cursor:default}
+}
 .creator-settings header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
 .creator-settings h2{font:600 18px/1.3 system-ui,sans-serif}
 .creator-settings p{margin:8px 0;font:14px/1.45 system-ui,sans-serif}
