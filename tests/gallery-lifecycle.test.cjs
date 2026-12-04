@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
-const functions=html.slice(html.indexOf('function openGallery(){'),html.indexOf('moreBtn.onclick=openGallery;'));
+const functions=html.slice(html.indexOf('function openGallery(){'),html.indexOf('galClose.onclick=closeGallery;'));
 function harness(){
  const timers=[];let focused=0;
  const gal={querySelector(){return null},classList:{add(){},remove(){}},setAttribute(){},inert:true};
