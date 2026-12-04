@@ -108,6 +108,8 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 .sheetIn{transform-origin:50% 0;background:var(--bg);border-radius:44px 44px 0 0;box-shadow:0 -40px 100px rgba(0,0,0,.9),0 -1px 0 var(--line);padding:120px 36px 100px;min-height:100vh;will-change:transform}
 .sec-h{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:34px}
 .sec-h h2{font-family:var(--serif);font-weight:300;font-size:clamp(34px,5vw,72px);letter-spacing:-.02em}
+.work-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;max-width:100%}
+.work-total{color:var(--mut);font:500 13px/1.4 system-ui,sans-serif;white-space:nowrap}
 .sec-h h2 em{color:var(--or);font-style:normal}
 .chip-strip{display:contents}
 .chip-track{display:none}
@@ -795,7 +797,7 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 <div class="sheet"><div class="sheetIn" id="sheetIn">
   <div id="wall"></div>
   <div class="sec-h">
-    <h2><span class="ed" data-en="Selected">精选</span><em class="ed" data-en=" Works"> 作品</em></h2>
+    <div class="work-heading"><h2><span class="ed" data-en="Selected">精选</span><em class="ed" data-en=" Works"> 作品</em></h2><span class="work-total" id="workTotal" hidden></span></div>
     <div class="chip-strip"><div class="chips" id="chips"></div><span class="chip-track" id="chipTrack" aria-hidden="true" hidden><i></i></span></div><button class="addbtn" id="uploadWorks" type="button">+ <span data-en="Upload images">上传图片</span></button><button class="addbtn" id="addTile" type="button">+ <span data-en="Add sample">添加示例</span></button>
   </div>
   <div class="grid" id="grid"></div>
@@ -1191,6 +1193,13 @@ function matchesCategory(tile){
  return activeCat==='all'||tile.dataset.cat===activeCat;
 }
 function workTiles(){return $$('.tile').filter(t=>!t.classList.contains('empty')&&t.dataset.removing!=='true'&&(t.querySelector('.pic')||t.querySelector('.art'))&&!t.classList.contains('hide-removed'))}
+const workTotal=$('#workTotal');
+function syncWorkTotal(){
+ const count=[...grid.querySelectorAll('.tile:not(.empty):not(.hide-removed):not([data-removing="true"])')]
+  .filter(tile=>tile.querySelector('img.pic[src]')).length;
+ workTotal.textContent=lang==='zh'?count+' 件作品':count+(count===1?' work':' works');
+ workTotal.hidden=false;
+}
 function applyProjectVisibility(){
  $$('.tile').forEach(tile=>{
   tile.classList.toggle('hide',!matchesCategory(tile)||(!edit&&tile.classList.contains('empty')));
@@ -1501,6 +1510,7 @@ function setCardImage(card,source){
  card.prepend(image);
  card.classList.add('has');
  card.classList.remove('empty');
+ if(card.classList.contains('tile'))syncWorkTotal();
 }
 const workFiles=$('#workFiles'),uploadWorks=$('#uploadWorks');
 uploadWorks.onclick=()=>{if(edit)workFiles.click()};
@@ -1558,7 +1568,7 @@ function rmCard(c){
  const i=H.findIndex(h=>h.card===c);
  if(i>=0){if(H.length<2)return toast(lang==='en'?'Keep at least one':'至少保留一张');H[i].w.remove();H.splice(i,1);hov=-1;lay();size();scheduleSave();return}
  if(c.classList.contains('tile'))io.unobserve(c);
- c.dataset.removing='true';c.style.opacity=0;c.style.transform='scale(.8)';scheduleSave();setTimeout(()=>c.remove(),450)}
+ c.dataset.removing='true';if(c.classList.contains('tile'))syncWorkTotal();c.style.opacity=0;c.style.transform='scale(.8)';scheduleSave();setTimeout(()=>c.remove(),450)}
 document.addEventListener('click',e=>{
  if(e.target.closest('.lb'))return;
  if(!edit&&e.target.closest('.del,.bx'))return;
@@ -2415,6 +2425,7 @@ $('#lang').onclick=()=>{
  updateHeroPagingLabels();
  $$('[data-en]').forEach(el=>el.innerHTML=lang==='en'?el.dataset.en:el.dataset.zh);
  if(galOpen)renderGallery();
+ if(!workTotal.hidden)syncWorkTotal();
  ced();
  setTimeout(()=>{moveSl();moveMk()},50);
 };
@@ -2641,7 +2652,7 @@ function restoreDraft(draft){
  for(const value of draft.tiles){const category=/^[a-z0-9-]+$/i.test(value.category)?value.category:'main';const tile=mkTile(category,'1');applyDraftCard(tile,value);io.observe(tile)}
  $('#brands').replaceChildren();for(const value of draft.brands){mkBrand('','');const brand=$('#brands').lastElementChild;applyDraftText(brand.querySelector('.ed'),value.title);applyDraftCard(brand.querySelector('.blogo'),value.logo)}
  if(draft.avatar)applyDraftCard($('.av'),draft.avatar);
- hov=-1;lay();size();ced();applyProjectVisibility();
+ hov=-1;lay();size();ced();applyProjectVisibility();syncWorkTotal();
 }
 function openDraftDatabase(){
  if(!draftDatabase)draftDatabase=new Promise((resolve,reject)=>{
