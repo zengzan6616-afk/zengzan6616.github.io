@@ -253,8 +253,10 @@ html.intro-loading .cur,html.intro-loading .ring{display:none}
 .lb.out .lbc{transition-property:filter,border-radius;transition-duration:.58s;transition-timing-function:cubic-bezier(.22,.68,.2,1)}
 .lbc{position:relative;z-index:1;width:min(78vh,88vw);aspect-ratio:var(--ar,1);border-radius:20px;overflow:hidden;transform:scale(.6) translateY(80px);transition:transform .75s cubic-bezier(.2,.8,.2,1),filter .75s cubic-bezier(.2,.8,.2,1),border-radius .75s cubic-bezier(.2,.8,.2,1);will-change:transform;box-shadow:0 60px 120px #000}
 .lb.in .lbc{transform:none}
-.work-view .lbc[role=button],.work-view .lbc[role=button] *{cursor:zoom-in}
-.work-view .lbc[aria-pressed=true],.work-view .lbc[aria-pressed=true] *{cursor:zoom-out}
+@media(hover:hover){
+ body:has(.lb.work-view),body:has(.lb.work-view) *{cursor:none!important}
+}
+body:has(.lb.work-view) .ring.v{width:60px;height:60px;margin:-30px;background:rgba(28,25,23,.66);border-color:rgba(255,222,188,.38);color:#fff2df;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:11px;letter-spacing:0;text-align:center}
 .work-view .lbc[role=button]:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 .lb.work-view .lbc>.card{transform:scale(var(--detail-scale,1))!important;transform-origin:var(--detail-x,50%) var(--detail-y,50%);transition:transform .2s ease-out!important}
 .lb.work-view .lbc[role=button]{touch-action:none}
