@@ -201,3 +201,18 @@ test('gallery image clicks toggle detail zoom without dismissing the viewer',()=
  box.click(event);assert.equal(attrs['aria-pressed'],'false');assert.equal(attrs['aria-label'],'Zoom in');
  assert.equal(h.context.activeLightbox,overlay);
 });
+test('touch detail requires a double tap and pinching consumes the tap sequence',()=>{
+ const h=harness(false,{gallery:true,touch:true}),layer=h.open(),box=layer.children[0];
+ box.setPointerCapture=()=>{};
+ const at=(id,x,time)=>({pointerType:'touch',pointerId:id,clientX:x,clientY:160,timeStamp:time});
+ function tap(t){
+  box.pointerdown(at(1,500,t));box.pointerup({...at(1,500,t+50),type:'pointerup'});
+  box.click({detail:1,pointerType:'touch',stopPropagation(){}});
+ }
+ tap(100);assert.equal(box.style['--detail-scale'],1);
+ tap(250);assert.equal(box.style['--detail-scale'],2);
+ box.pointerdown(at(1,400,420));box.pointerdown(at(2,600,430));box.pointermove(at(2,480,480));
+ assert.equal(box.style['--detail-scale'],1);
+ box.pointerup({...at(2,480,490),type:'pointerup'});box.pointerup({...at(1,400,510),type:'pointerup'});
+ tap(550);assert.equal(box.style['--detail-scale'],1);assert.equal(h.context.activeLightbox,layer);
+});

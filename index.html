@@ -257,7 +257,9 @@ html.intro-loading .cur,html.intro-loading .ring{display:none}
 .work-view .lbc[aria-pressed=true],.work-view .lbc[aria-pressed=true] *{cursor:zoom-out}
 .work-view .lbc[role=button]:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 .lb.work-view .lbc>.card{transform:scale(var(--detail-scale,1))!important;transform-origin:var(--detail-x,50%) var(--detail-y,50%);transition:transform .2s ease-out!important}
-.lb.work-view:not(.out) .lbc[aria-pressed=true]{--detail-scale:2}
+.lb.work-view .lbc[role=button]{touch-action:none}
+.lb.work-view .lbc.detail-pinching>.card{transition:none!important}
+.lb.work-view.out .lbc>.card{transform:none!important}
 @media(prefers-reduced-motion:reduce){.lb.work-view .lbc>.card{transition:none!important}}
 .lbc>.card{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:1!important;transform:none!important;filter:none!important;animation:none!important;transition:none!important;border-radius:inherit;box-shadow:none;cursor:default}
 .lb .pic,.lb .art{animation:none!important;transform:none!important;filter:none!important;transition:none!important}
@@ -1666,7 +1668,8 @@ function cardViewPose(points,dst,rect){
  return `matrix3d(${(p[1].x-p[0].x+g*p[1].x)/dst.width},${(p[1].y-p[0].y+g*p[1].y)/dst.width},0,${g/dst.width},${(p[3].x-p[0].x+h*p[3].x)/dst.height},${(p[3].y-p[0].y+h*p[3].y)/dst.height},0,${h/dst.height},0,0,1,0,${p[0].x},${p[0].y},0,1)`;
 }
 function enableDetailZoom(box,layer){
- let zoomed=false,x=.5,y=.5,drag=null,ignoreTap=false;
+ let scale=1,x=.5,y=.5,lastTap=null,pinch=null,touchClick=false,moved=false;
+ const fingers=new Map();
  function position(nextX,nextY){
   x=Math.max(0,Math.min(1,nextX));y=Math.max(0,Math.min(1,nextY));
   box.style.setProperty('--detail-x',x*100+'%');box.style.setProperty('--detail-y',y*100+'%');
@@ -1674,43 +1677,63 @@ function enableDetailZoom(box,layer){
  function point(event){
   const r=box.getBoundingClientRect();position((event.clientX-r.left)/r.width,(event.clientY-r.top)/r.height);
  }
- function label(){
-  const action=lang==='en'?(zoomed?'Zoom out':'Zoom in'):(zoomed?'缩小图片':'放大图片');
-  box.setAttribute('aria-label',action);box.setAttribute('aria-pressed',String(zoomed));
+ function setScale(value){
+  scale=Math.max(1,Math.min(4,value));
+  box.style.setProperty('--detail-scale',scale);
+  const action=lang==='en'?(scale>1?'Zoom out':'Zoom in'):(scale>1?'缩小图片':'放大图片');
+  box.setAttribute('aria-label',action);box.setAttribute('aria-pressed',String(scale>1));
   if(box.matches(':hover'))ring.textContent=action;
  }
- function toggle(){zoomed=!zoomed;label()}
- box.tabIndex=0;box.setAttribute('role','button');label();
- layer.addEventListener('pointerdown',event=>{if(event.isPrimary)ignoreTap=false},true);
+ function toggle(){setScale(scale>1?1:2)}
+ function span(){
+  const [a,b]=fingers.values();return Math.hypot(a.x-b.x,a.y-b.y);
+ }
+ box.tabIndex=0;box.setAttribute('role','button');setScale(1);
+ layer.addEventListener('pointerdown',event=>{touchClick=event.pointerType==='touch'},true);
  box.addEventListener('pointerdown',event=>{
-  if(event.pointerType==='touch'&&event.isPrimary&&zoomed)drag={id:event.pointerId,left:event.clientX,top:event.clientY,x,y};
- });
- box.addEventListener('pointermove',event=>{
-  if(!zoomed)return;
-  if(event.pointerType==='mouse'){point(event);return}
-  if(!drag||drag.id!==event.pointerId)return;
-  const dx=event.clientX-drag.left,dy=event.clientY-drag.top;
-  if(Math.hypot(dx,dy)>6){
-   ignoreTap=true;const r=box.getBoundingClientRect();position(drag.x-dx/r.width,drag.y-dy/r.height);
+  if(event.pointerType!=='touch'){lastTap=null;return}
+  box.setPointerCapture(event.pointerId);
+  fingers.set(event.pointerId,{x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,time:event.timeStamp});
+  if(fingers.size===1)moved=false;
+  else if(fingers.size===2){
+   lastTap=null;moved=true;
+   const [a,b]=fingers.values();
+   if(scale===1)point({clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2});
+   pinch={span:Math.max(1,span()),scale};box.classList.add('detail-pinching');
   }
  });
- for(const type of ['pointerup','pointercancel'])layer.addEventListener(type,()=>{drag=null});
- layer.addEventListener('touchstart',event=>{
-  ignoreTap=event.touches.length>1;
-  if(ignoreTap)drag=null;
- },{passive:true});
- layer.addEventListener('click',event=>{
-  if(ignoreTap&&event.detail){event.stopImmediatePropagation();ignoreTap=false}
- },true);
+ box.addEventListener('pointermove',event=>{
+  if(event.pointerType==='mouse'){if(scale>1)point(event);return}
+  const finger=fingers.get(event.pointerId);if(!finger)return;
+  const dx=event.clientX-finger.x,dy=event.clientY-finger.y;
+  finger.x=event.clientX;finger.y=event.clientY;
+  if(pinch&&fingers.size===2){setScale(pinch.scale*span()/pinch.span);return}
+  if(Math.hypot(finger.x-finger.startX,finger.y-finger.startY)>8){moved=true;lastTap=null}
+  if(moved&&scale>1&&fingers.size===1){
+   const r=box.getBoundingClientRect();position(x-dx/(r.width*(scale-1)),y-dy/(r.height*(scale-1)));
+  }
+ });
+ function lift(event){
+  const finger=fingers.get(event.pointerId);if(!finger)return;
+  fingers.delete(event.pointerId);
+  if(event.type==='pointerup'&&!moved&&event.timeStamp-finger.time<350){
+   if(lastTap&&event.timeStamp-lastTap.time<340&&Math.hypot(event.clientX-lastTap.x,event.clientY-lastTap.y)<28){
+    if(scale===1)point(event);toggle();lastTap=null;
+   }else lastTap={time:event.timeStamp,x:event.clientX,y:event.clientY};
+  }else lastTap=null;
+  if(fingers.size<2){pinch=null;box.classList.remove('detail-pinching')}
+ }
+ box.addEventListener('pointerup',lift);box.addEventListener('pointercancel',lift);
  box.addEventListener('click',event=>{
   event.stopPropagation();
-  if(!zoomed){if(event.detail)point(event);else position(.5,.5)}
+  if(event.detail&&(touchClick||event.pointerType==='touch'))return;
+  if(scale===1){if(event.detail)point(event);else position(.5,.5)}
   toggle();
  });
  box.addEventListener('keydown',event=>{
   if(event.key==='Enter'||event.key===' '){
    event.preventDefault();event.stopPropagation();if(!event.repeat){position(.5,.5);toggle()}
-  }else if(zoomed&&event.key.startsWith('Arrow')){
+  }else if(scale>1&&event.key.startsWith('Arrow')){
    const steps={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]};
    const [dx,dy]=steps[event.key];event.preventDefault();position(x+dx,y+dy);
   }
