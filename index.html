@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noimageindex, noarchive">
 <title>Zengzan · Amazon Visual Design</title>
 <link rel="icon" type="image/svg+xml" sizes="any" href="./assets/favicon.svg?v=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500&family=Noto+Serif+SC:wght@300;500&family=Inter:wght@200;300;400&display=swap">
@@ -674,9 +675,16 @@ body:not(.edit) :is(#heroFix .w .card,#grid .tile,.gmedia,.work-view .lbc) img{p
 .work-pulse,.work-notice{position:fixed;z-index:99999;pointer-events:none}
 .work-pulse{width:22px;height:22px;margin:-11px;border:1px solid #ffd090b3;border-radius:50%;background:#ffb56622;animation:work-pulse .38s ease-out both}
 .work-pulse.context{width:32px;height:32px;margin:-16px}
-.work-notice{padding:5px 10px;border:1px solid #ffffff26;border-radius:12px;background:#201d1bef;color:#f3e8d9;font:12px/1.5 system-ui,sans-serif}
+.work-notice{padding:6px 12px;border:1px solid #ffffff26;border-radius:12px;background:#201d1bef;color:#f3e8d9;font:13px/1.5 system-ui,sans-serif;transition:opacity .28s ease,transform .28s ease}
+.work-notice.out{opacity:0;transform:translateY(4px)}
+.work-modal{position:fixed;left:50%;top:50%;z-index:99999;padding:14px 26px;border:1px solid #ffffff26;border-radius:16px;background:#201d1bf2;color:#f3e8d9;font:14px/1.5 system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 18px 60px #00000080;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.96);transition:opacity .25s ease,transform .25s ease}
+.work-modal.in{opacity:1;transform:translate(-50%,-50%) scale(1)}
 @keyframes work-pulse{from{transform:scale(.55);opacity:.9}to{transform:scale(1.45);opacity:0}}
-@media(prefers-reduced-motion:reduce){.work-pulse{display:none}}
+@media(prefers-reduced-motion:reduce){.work-pulse{display:none}.work-notice{transition:none}.work-modal{transition:none}}
+@media print{
+ body:not(.edit) :is(#heroFix .w .card img,#grid .tile img,.gmedia img,.lb img,.lb .art,#brands img){visibility:hidden!important}
+ body:not(.edit)::after{content:"© ZENGZAN · 作品仅供展示，请勿保存";display:block;padding:18px 0;font:16px/1.6 system-ui,sans-serif;color:#111;text-align:center}
+}
 </style>
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
 </head>
@@ -1770,29 +1778,68 @@ function visitorArtwork(target){
  const surface=target.closest('#heroFix .w .card:not(.empty),#grid .tile:not(.empty),.gmedia,.work-view .lbc');
  return surface&&surface.querySelector('img,.art');
 }
+function dismissWorkNotice(notice){
+ if(!notice||notice.dataset.hiding)return;
+ notice.dataset.hiding='1';
+ clearTimeout(Number(notice.dataset.timer)||0);
+ notice.cleanup?.();
+ notice.classList.add('out');
+ setTimeout(()=>notice.remove(),300);
+}
 function showWorkFeedback(event,context){
  document.querySelector('.work-pulse')?.remove();
  const pulse=document.createElement('span');pulse.className=context?'work-pulse context':'work-pulse';
  pulse.style.left=event.clientX+'px';pulse.style.top=event.clientY+'px';pulse.setAttribute('aria-hidden','true');
  document.body.append(pulse);setTimeout(()=>pulse.remove(),400);
  if(!context)return;
- document.querySelector('.work-notice')?.remove();
+ const previous=document.querySelector('.work-notice');
+ if(previous){previous.cleanup?.();clearTimeout(Number(previous.dataset.timer)||0);previous.remove()}
  const notice=document.createElement('span');notice.className='work-notice';notice.setAttribute('role','status');
  notice.textContent=lang==='en'?'Artwork for display only':'作品仅供展示';
  document.body.append(notice);
  notice.style.left=Math.max(6,Math.min(event.clientX+12,innerWidth-notice.offsetWidth-6))+'px';
  notice.style.top=Math.max(6,Math.min(event.clientY+14,innerHeight-notice.offsetHeight-6))+'px';
- setTimeout(()=>notice.remove(),1200);
+ const controller=new AbortController();
+ const close=()=>dismissWorkNotice(notice);
+ const startX=event.clientX??0,startY=event.clientY??0;
+ const moved=moveEvent=>{if(Math.hypot(moveEvent.clientX-startX,moveEvent.clientY-startY)>10)close()};
+ const options={passive:true,signal:controller.signal};
+ addEventListener('pointermove',moved,options);
+ addEventListener('wheel',close,options);
+ addEventListener('touchmove',close,options);
+ addEventListener('pointerdown',close,options);
+ document.addEventListener('scroll',close,{passive:true,capture:true,signal:controller.signal});
+ notice.cleanup=()=>controller.abort();
+ notice.dataset.timer=String(setTimeout(close,2600));
+}
+let workModalToken=0;
+function showWorkModal(){
+ const token=++workModalToken;
+ document.querySelector('.work-modal')?.remove();
+ const modal=document.createElement('div');
+ modal.className='work-modal';modal.setAttribute('role','status');modal.setAttribute('aria-live','polite');
+ modal.textContent=lang==='en'?'Artwork for reference only':'作品仅供参考';
+ document.body.append(modal);
+ modal.classList.add('in');
+ setTimeout(()=>{
+  if(token!==workModalToken)return;
+  modal.classList.remove('in');
+  setTimeout(()=>{if(token===workModalToken)modal.remove()},300);
+ },1600);
 }
 let workHold=null,heldSurface=null;
 function clearWorkHold(){
  if(workHold)clearTimeout(workHold.timer);
  workHold=null;
 }
+const EDGE_MENU=8;
 document.addEventListener('contextmenu',event=>{
- if(!visitorArtwork(event.target))return;
+ if(edit)return;
+ if(event.target.closest?.('input,textarea,[contenteditable="true"]'))return;
+ const edge=event.clientX<=EDGE_MENU||event.clientY<=EDGE_MENU||event.clientX>=innerWidth-EDGE_MENU||event.clientY>=innerHeight-EDGE_MENU;
+ if(edge)return;
  event.preventDefault();
- if(!heldSurface)showWorkFeedback(event,true);
+ if(visitorArtwork(event.target)&&!heldSurface)showWorkFeedback(event,true);
 });
 document.addEventListener('dragstart',event=>{if(visitorArtwork(event.target))event.preventDefault()});
 document.addEventListener('pointerdown',event=>{
@@ -1814,6 +1861,14 @@ document.addEventListener('click',event=>{
  if(heldSurface&&event.detail&&heldSurface.contains(event.target)){
   event.preventDefault();event.stopImmediatePropagation();heldSurface=null;
  }
+},true);
+document.addEventListener('keydown',event=>{
+ if(edit)return;
+ const key=event.key.toLowerCase(),command=event.ctrlKey||event.metaKey;
+ const devtools=event.key==='F12'||(command&&event.shiftKey&&['i','j','c'].includes(key));
+ if(!(command&&['s','p','u'].includes(key))&&!devtools)return;
+ event.preventDefault();event.stopPropagation();
+ showWorkModal();
 },true);
 const ring=$('#ring');
 document.addEventListener('mouseover',e=>{
