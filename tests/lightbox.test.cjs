@@ -7,7 +7,7 @@ function harness(reduce=false,options={}){
  function node(){const classes=new Set();return {style:{removeProperty(name){delete this[name]},setProperty(name,value){this[name]=value}},children:[],isConnected:true,clientWidth:900,clientHeight:700,offsetWidth:300,offsetHeight:300,
   classList:{add:(...names)=>names.forEach(x=>classes.add(x)),remove:(...names)=>names.forEach(x=>classes.delete(x)),contains:x=>classes.has(x)},
   matches(){return false},getAnimations(){return []},setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []},
-  appendChild(n){this.children.push(n)},addEventListener(name,fn){this[name]=fn},focus(){},remove(){this.isConnected=false},
+  appendChild(n){this.children.push(n)},addEventListener(name,fn){this[name]=fn},removeEventListener(name,fn){if(this[name]===fn)delete this[name]},focus(){},remove(){this.isConnected=false},
   getBoundingClientRect(){return {left:400,top:100,width:720,height:720}},cloneNode(){const n=node();classes.forEach(x=>n.classList.add(x));n.style.filter='blur(2.4px) brightness(0.5)';n.style.transform='translateY(12px)';return n}}}
  const source=node();source.getBoundingClientRect=()=>({left:40,top:220,width:180,height:200});
  const gallery=node(),media=node();gallery.querySelector=selector=>selector==='.gmedia'?media:null;
@@ -17,7 +17,7 @@ function harness(reduce=false,options={}){
  const host=node();
  const context=vm.createContext({galScroll:{parentElement:host},activeLightbox:null,document,lang:'en',window:{visualViewport:options.viewport},navigator:{maxTouchPoints:options.touch?1:0},scrollY:0,innerWidth:1200,innerHeight:900,
   getComputedStyle:()=>({filter:'blur(2.4px) brightness(0.5)'}),matchMedia:()=>({matches:reduce}),
-  requestAnimationFrame:fn=>{frames.set(++serial,fn);return serial},cancelAnimationFrame:id=>frames.delete(id),setTimeout:fn=>timers.push(fn)});
+  requestAnimationFrame:fn=>{frames.set(++serial,fn);return serial},cancelAnimationFrame:id=>frames.delete(id),setTimeout:fn=>{timers.push(fn);return timers.length},clearTimeout:id=>{if(id>0)timers[id-1]=null}});
  vm.runInContext(fn,context);
  let now=0;
  const step=()=>{now+=16;const batch=[...frames.values()];frames.clear();batch.forEach(f=>f(now))};
@@ -215,4 +215,21 @@ test('touch detail requires a double tap and pinching consumes the tap sequence'
  assert.equal(box.style['--detail-scale'],1);
  box.pointerup({...at(2,480,490),type:'pointerup'});box.pointerup({...at(1,400,510),type:'pointerup'});
  tap(550);assert.equal(box.style['--detail-scale'],1);assert.equal(h.context.activeLightbox,layer);
+});
+
+test('compact lightbox ends its opening promotion and cancels its fallback on close',()=>{
+ const h=harness(false,{touch:true,viewport:{width:390,height:740,offsetTop:0}});
+ const overlay=h.open();h.flush();
+ assert.equal(overlay.classList.contains('motion-opening'),true);
+ overlay.transitionend({target:{},propertyName:'opacity'});
+ assert.equal(overlay.classList.contains('motion-opening'),true);
+ overlay.transitionend({target:overlay,propertyName:'opacity'});
+ assert.equal(overlay.classList.contains('motion-opening'),false);
+ assert.equal(h.timers[0],null);
+ overlay.requestClose();
+ const reopened=h.open();h.flush();
+ assert.equal(typeof h.timers[1],'function');
+ reopened.requestClose();
+ assert.equal(h.timers[1],null);
+ assert.equal(reopened.transitionend,undefined);
 });
