@@ -256,6 +256,9 @@ body:has(.lb.work-view) .ring.v{width:60px;height:60px;margin:-30px;background:r
 .lb-share:hover,.lb-share:focus-visible{border-color:var(--or);color:var(--or)}
 .lb.touch-preview{opacity:0;transition:opacity .36s ease-in-out}
 .lb.touch-preview.in{opacity:1}
+.lb.touch-preview.motion-opening,.lb.touch-preview.out{will-change:opacity}
+/* Keep the existing blurred background still while the compact viewer is present. */
+body:has(.lb.touch-preview) .blob{animation-play-state:paused}
 .lb.touch-preview.out{z-index:80}
 .lb.touch-preview::before{opacity:1;transition:none}
 .lb.touch-preview .lbc{transform:scale(.78);transition:transform .36s ease-in-out}
@@ -1754,6 +1757,10 @@ function lightbox(c,srcEl){
  const viewport=window.visualViewport;
  const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
+ const compact=touch||viewWidth<=980;
+ const deferRefinement=compact&&!reduce,refinements=[];
+ let refinementTimer=0,dst=null,frame1=0,frame2=0,closing=false,finished=false;
  const l=document.createElement('div');l.className='lb';
  if(srcEl||c.closest?.('#heroFix .w,#grid'))l.classList.add('work-view');
  if(srcEl)l.classList.add('gallery-view');
@@ -1777,20 +1784,24 @@ function lightbox(c,srcEl){
   // 缩略图保持可见，高清图叠在上层；解码并绘制完成后再淡入，随后淡出缩略图。
   // “电磁阀 A+”大图保留署名版本；高清失败则什么都不做，继续显示缩略图。
   const large=full===signedWorkSource?signedWorkDisplay:full;
+  const refine=()=>{
+  if(deferRefinement&&(!image.isConnected||closing||finished))return;
   const hires=document.createElement('img');hires.alt='';hires.decoding='async';hires.draggable=false;hires.setAttribute('aria-hidden','true');
   hires.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease;z-index:0;pointer-events:none';
   const reveal=()=>{
-   if(!image.isConnected||!hires.isConnected)return;
+   if(!image.isConnected||!hires.isConnected||(compact&&(closing||finished)))return;
    requestAnimationFrame(()=>{
-    if(!image.isConnected||!hires.isConnected)return;
+    if(!image.isConnected||!hires.isConnected||(compact&&(closing||finished)))return;
     hires.style.opacity='1';
-    setTimeout(()=>{if(image.isConnected){image.style.setProperty('transition','opacity .25s ease','important');image.style.opacity='0'}},240);
+    setTimeout(()=>{if(image.isConnected&&(!compact||(!closing&&!finished))){image.style.setProperty('transition','opacity .25s ease','important');image.style.opacity='0'}},240);
    });
   };
   hires.addEventListener('load',()=>{hires.decode?hires.decode().then(reveal,reveal):reveal()},{once:true});
   hires.addEventListener('error',()=>hires.remove(),{once:true});
   image.parentNode?.insertBefore(hires,image.nextSibling);
   hires.src=large;
+  };
+  if(deferRefinement)refinements.push(refine);else refine();
  });
  const capSrc=srcEl?.querySelector('.gcap')||c.querySelector('.cap'),capClone=clone.querySelector('.cap');
  if(srcEl&&capSrc&&capClone)capClone.replaceWith(capSrc.cloneNode(true));
@@ -1817,8 +1828,6 @@ function lightbox(c,srcEl){
  box.appendChild(clone);l.appendChild(box);
  const dismiss=document.createElement('button');dismiss.className='lb-close';dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label',lang==='en'?'Close image':'关闭图片');l.appendChild(dismiss);
  if(share)l.appendChild(share);
- const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
- const compact=touch||viewWidth<=980;
  if(compact)l.classList.add('touch-preview');
  const host=srcEl?galScroll.parentElement:document.body;
  host.appendChild(l);
@@ -1838,9 +1847,16 @@ function lightbox(c,srcEl){
  l.setAttribute('role','dialog');l.setAttribute('aria-modal','true');l.setAttribute('aria-label',c.querySelector('.cap .ed')?.textContent||(lang==='en'?'Image viewer':'图片查看'));l.tabIndex=-1;if(!openingImage)l.focus({preventScroll:true});
  l.addEventListener('touchmove',e=>{if(!closing&&(!e.touches||e.touches.length<2)){e.preventDefault();e.stopPropagation()}},{passive:false});
  l.addEventListener('wheel',e=>{if(!closing){e.preventDefault();e.stopPropagation()}},{passive:false});
- let dst=null,frame1=0,frame2=0,closing=false;
  const sourceRadius=(parseFloat(getComputedStyle(srcEl?clicked:origin).borderTopLeftRadius)||0)*w/(origin.offsetWidth||w)+'px';
  const canFlip=!compact&&!reduce&&src.width>0&&src.height>0;
+ const finishCompactOpening=()=>{
+  clearTimeout(refinementTimer);refinementTimer=0;
+  l.removeEventListener('transitionend',onCompactOpeningEnd);
+  l.classList.remove('motion-opening');
+  const work=refinements.splice(0);
+  if(!closing&&!finished&&l.isConnected)work.forEach(run=>run());
+ };
+ const onCompactOpeningEnd=event=>{if(event.target===l&&event.propertyName==='opacity')finishCompactOpening()};
  const startOpening=()=>{
  if(closing||!l.isConnected)return;
  if(openingImage){l.classList.remove('pending-home-image');if(!compact)clicked.classList.add('lb-source-hidden');l.focus({preventScroll:true})}
@@ -1856,12 +1872,17 @@ function lightbox(c,srcEl){
  }else{
   if(compact&&!reduce){void l.offsetWidth}
   else{box.style.transition='none';box.style.transform='none'}
-  frame1=requestAnimationFrame(()=>{if(!closing)l.classList.add('in')});
+  if(deferRefinement)l.classList.add('motion-opening');
+  frame1=requestAnimationFrame(()=>{
+   if(closing)return;
+   if(deferRefinement){l.addEventListener('transitionend',onCompactOpeningEnd);refinementTimer=setTimeout(finishCompactOpening,430)}
+   l.classList.add('in');
+  });
  }
  };
- let finished=false,returnProbe=null;
+ let returnProbe=null;
  const finish=(animateExit=false)=>{
-  if(finished)return;finished=true;
+  if(finished)return;finished=true;finishCompactOpening();
   cancelAnimationFrame(frame1);cancelAnimationFrame(frame2);returnProbe?.dispose();
   const focused=document.activeElement,restoreFocus=!focused||focused===document.body||l.contains?.(focused);
   clicked.classList.remove('lb-source-hidden');activeLightbox=null;
