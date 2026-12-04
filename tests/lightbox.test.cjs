@@ -6,7 +6,7 @@ function harness(reduce=false,options={}){
  const frames=new Map(),timers=[],events={};let serial=0;
  function node(){const classes=new Set();return {style:{removeProperty(name){delete this[name]},setProperty(name,value){this[name]=value}},children:[],isConnected:true,clientWidth:900,clientHeight:700,offsetWidth:300,offsetHeight:300,
   classList:{add:(...names)=>names.forEach(x=>classes.add(x)),remove:(...names)=>names.forEach(x=>classes.delete(x)),contains:x=>classes.has(x)},
-  getAnimations(){return []},setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []},
+  matches(){return false},getAnimations(){return []},setAttribute(){},removeAttribute(){},querySelector(){return null},querySelectorAll(){return []},
   appendChild(n){this.children.push(n)},addEventListener(name,fn){this[name]=fn},focus(){},remove(){this.isConnected=false},
   getBoundingClientRect(){return {left:400,top:100,width:720,height:720}},cloneNode(){const n=node();classes.forEach(x=>n.classList.add(x));n.style.filter='blur(2.4px) brightness(0.5)';n.style.transform='translateY(12px)';return n}}}
  const source=node();source.getBoundingClientRect=()=>({left:40,top:220,width:180,height:200});
@@ -192,4 +192,27 @@ test('a gallery thumbnail scrolled above the viewport fades during return',()=>{
  h.media.getBoundingClientRect=()=>({left:40,right:100,top:-200,bottom:-80,width:60,height:120});
  h.step();assert.ok(Number(box.style.opacity)<1);h.flush();
  assert.equal(overlay.isConnected,false);assert.equal(h.context.activeLightbox,null);
+});
+test('gallery image clicks toggle detail zoom without dismissing the viewer',()=>{
+ const h=harness(false,{gallery:true}),overlay=h.open(),box=overlay.children[0],attrs={};
+ box.setAttribute=(key,value)=>attrs[key]=value;
+ const event={detail:1,clientX:500,clientY:200,stopPropagation(){}};
+ box.click(event);assert.equal(attrs['aria-pressed'],'true');assert.equal(attrs['aria-label'],'Zoom out');
+ box.click(event);assert.equal(attrs['aria-pressed'],'false');assert.equal(attrs['aria-label'],'Zoom in');
+ assert.equal(h.context.activeLightbox,overlay);
+});
+test('touch detail requires a double tap and pinching consumes the tap sequence',()=>{
+ const h=harness(false,{gallery:true,touch:true}),layer=h.open(),box=layer.children[0];
+ box.setPointerCapture=()=>{};
+ const at=(id,x,time)=>({pointerType:'touch',pointerId:id,clientX:x,clientY:160,timeStamp:time});
+ function tap(t){
+  box.pointerdown(at(1,500,t));box.pointerup({...at(1,500,t+50),type:'pointerup'});
+  box.click({detail:1,pointerType:'touch',stopPropagation(){}});
+ }
+ tap(100);assert.equal(box.style['--detail-scale'],1);
+ tap(250);assert.equal(box.style['--detail-scale'],2);
+ box.pointerdown(at(1,400,420));box.pointerdown(at(2,600,430));box.pointermove(at(2,480,480));
+ assert.equal(box.style['--detail-scale'],1);
+ box.pointerup({...at(2,480,490),type:'pointerup'});box.pointerup({...at(1,400,510),type:'pointerup'});
+ tap(550);assert.equal(box.style['--detail-scale'],1);assert.equal(h.context.activeLightbox,layer);
 });
