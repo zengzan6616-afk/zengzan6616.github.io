@@ -228,6 +228,7 @@ html.intro-loading .cur,html.intro-loading .ring{display:none}
 .lb.out{z-index:40;pointer-events:none;touch-action:auto}
 /* A closing home preview belongs below the next page, not over its artwork. */
 .lb.hero-return.out{z-index:1}
+.lb.pending-home-image{visibility:hidden}
 .lb.gallery-view{inset:0 24px 0 0;width:auto;overflow:hidden;contain:paint}
 .lb.gallery-view .lbc{max-width:100%;max-height:100%}
 .lb.out .lbc{transition-property:filter,border-radius;transition-duration:.58s;transition-timing-function:cubic-bezier(.22,.68,.2,1)}
@@ -1733,6 +1734,7 @@ function lightbox(c,srcEl){
  if(activeLightbox)return;
  document.querySelector('.touch-preview.out')?.remove();
  const clicked=srcEl||c;
+ const homeSource=!srcEl&&c.closest?.('#heroFix')?c.querySelector('img.pic'):null;
  const workId=workIdFromCard(c);
  if(workId&&(typeof edit==='undefined'||!edit)&&typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'','#work='+encodeURIComponent(workId));
  const origin=srcEl?(clicked.querySelector('.gmedia')||clicked):clicked;
@@ -1748,6 +1750,8 @@ function lightbox(c,srcEl){
  if(srcEl)l.classList.add('gallery-view');
  const box=document.createElement('div');box.className='lbc';
  const clone=c.cloneNode(true);
+ const openingImage=homeSource?clone.querySelector('img.pic'):null;
+ if(openingImage)l.classList.add('pending-home-image');
  clone.classList.remove('lb-source-hidden','hide','is-sorting','reveal-reset');clone.removeAttribute('id');clone.removeAttribute('hidden');clone.style.display='block';
  clone.style.removeProperty('filter');clone.style.removeProperty('transform');
  clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
@@ -1758,6 +1762,9 @@ function lightbox(c,srcEl){
   const full=image.dataset?.full||image.getAttribute?.('data-full');if(!full)return;
   // 没有缩略图时 src 已是高清原图，无需叠层；避免换图瞬间出现空帧。
   if(!image.getAttribute?.('srcset'))return;
+  if(image===openingImage&&homeSource.complete&&homeSource.naturalWidth&&homeSource.currentSrc){
+   image.removeAttribute('srcset');image.removeAttribute('sizes');image.src=homeSource.currentSrc;
+  }
   // 缩略图保持可见，高清图叠在上层；解码并绘制完成后再淡入，随后淡出缩略图。
   // “电磁阀 A+”大图保留署名版本；高清失败则什么都不做，继续显示缩略图。
   const large=full===signedWorkSource?signedWorkDisplay:full;
@@ -1818,13 +1825,16 @@ function lightbox(c,srcEl){
   const bottom=(l.clientHeight+box.offsetHeight)/2;
   share.style.top=Math.min(bottom+10,l.clientHeight-34)+'px';
  }
- activeLightbox=l;if(!compact)clicked.classList.add('lb-source-hidden');
- l.setAttribute('role','dialog');l.setAttribute('aria-modal','true');l.setAttribute('aria-label',c.querySelector('.cap .ed')?.textContent||(lang==='en'?'Image viewer':'图片查看'));l.tabIndex=-1;l.focus({preventScroll:true});
+ activeLightbox=l;if(!compact&&!openingImage)clicked.classList.add('lb-source-hidden');
+ l.setAttribute('role','dialog');l.setAttribute('aria-modal','true');l.setAttribute('aria-label',c.querySelector('.cap .ed')?.textContent||(lang==='en'?'Image viewer':'图片查看'));l.tabIndex=-1;if(!openingImage)l.focus({preventScroll:true});
  l.addEventListener('touchmove',e=>{if(!closing&&(!e.touches||e.touches.length<2)){e.preventDefault();e.stopPropagation()}},{passive:false});
  l.addEventListener('wheel',e=>{if(!closing){e.preventDefault();e.stopPropagation()}},{passive:false});
  let dst=null,frame1=0,frame2=0,closing=false;
  const sourceRadius=(parseFloat(getComputedStyle(srcEl?clicked:origin).borderTopLeftRadius)||0)*w/(origin.offsetWidth||w)+'px';
  const canFlip=!compact&&!reduce&&src.width>0&&src.height>0;
+ const startOpening=()=>{
+ if(closing||!l.isConnected)return;
+ if(openingImage){l.classList.remove('pending-home-image');if(!compact)clicked.classList.add('lb-source-hidden');l.focus({preventScroll:true})}
  if(canFlip){
   box.style.transition='none';box.style.transform='none';box.style.transformOrigin='0 0';box.style.filter=sourceFilter;
   dst=box.getBoundingClientRect();
@@ -1839,6 +1849,7 @@ function lightbox(c,srcEl){
   else{box.style.transition='none';box.style.transform='none'}
   frame1=requestAnimationFrame(()=>{if(!closing)l.classList.add('in')});
  }
+ };
  let finished=false,returnProbe=null;
  const finish=(animateExit=false)=>{
   if(finished)return;finished=true;
@@ -1859,6 +1870,7 @@ function lightbox(c,srcEl){
  const close=()=>{
   if(closing)return;closing=true;
   cancelAnimationFrame(frame1);cancelAnimationFrame(frame2);
+  if(l.classList.contains('pending-home-image')){finish();return}
   if(!canFlip){finish(compact&&!reduce);return}
   const startCorners=cardViewCorners(box);
   document.removeEventListener('keydown',onKey,true);
@@ -1899,6 +1911,13 @@ function lightbox(c,srcEl){
  const focusables=[detail?box:null,share,dismiss].filter(Boolean);
  const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();const index=focusables.indexOf(document.activeElement);focusables[(index+1)%focusables.length].focus()}else if(!(detail&&document.activeElement===box)&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
  document.addEventListener('keydown',onKey,true);l.onclick=close;l.requestClose=close;
+ if(!openingImage)startOpening();
+ else{
+  const failed=()=>{if(!closing){close();toast(lang==='en'?'Image could not load':'图片加载失败')}};
+  const ready=()=>{if(closing)return;openingImage.decode?openingImage.decode().then(startOpening,failed):startOpening()};
+  if(openingImage.complete){if(openingImage.naturalWidth)ready();else failed()}
+  else{openingImage.addEventListener('load',ready,{once:true});openingImage.addEventListener('error',failed,{once:true})}
+ }
 }
 document.addEventListener('keydown',event=>{
  if(edit||(event.key!=='Enter'&&event.key!==' '))return;
