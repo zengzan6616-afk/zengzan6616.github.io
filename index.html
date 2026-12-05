@@ -565,7 +565,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
  .site-header .mk{left:3px;top:3px;bottom:3px}
  .site-header .tools .lang{display:flex;align-items:center;justify-content:center;gap:4px;min-width:62px;min-height:44px;padding:7px 8px;font-size:12px;line-height:1.2;letter-spacing:0;white-space:nowrap}
  #spacer{display:none}
- #heroFix{--mobile-card-size:clamp(136px,min(74vw,42svh),350px);position:relative;inset:auto;display:grid;grid-template:"copy copy" auto "stage stage" auto "swipe count" auto / minmax(0,1fr) auto;align-items:center;gap:10px 8px;min-width:0;padding:clamp(15px,3.6vh,28px) 0 calc(18px + env(safe-area-inset-bottom,0px));overflow:hidden}
+ #heroFix{--mobile-card-size:74vw;position:relative;inset:auto;display:grid;grid-template:"copy copy" auto "stage stage" auto "swipe count" auto / minmax(0,1fr) auto;align-items:center;gap:10px 8px;min-width:0;padding:clamp(15px,3.6vh,28px) 0 calc(18px + env(safe-area-inset-bottom,0px));overflow:hidden}
+ /* Keep the carousel sized on engines without small viewport units. */
+ @supports (width:clamp(136px,min(74vw,42vh),350px)){#heroFix{--mobile-card-size:clamp(136px,min(74vw,42vh),350px)}}
+ @supports (width:clamp(136px,min(74vw,42svh),350px)){#heroFix{--mobile-card-size:clamp(136px,min(74vw,42svh),350px)}}
+ body:not(.edit) #heroFix .w .card{height:100%}
  #heroFix .big{top:52%;font-size:min(20vw,192px);-webkit-text-stroke-color:#ffffff12}
  #heroFix .copy{grid-area:copy;position:relative;inset:auto;width:min(100%,590px);max-width:none;justify-self:center;padding-inline:var(--mobile-edge);text-align:center;overflow-wrap:anywhere}
  #heroFix .copy small{font-size:10px;letter-spacing:.19em}
