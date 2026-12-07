@@ -142,13 +142,22 @@ body[data-preview-skin=magician]:not(.edit){
 @media(max-width:980px){
  body[data-preview-skin=magician]:not(.edit) #heroFix{padding:14px 0 24px;min-height:calc(100svh - 120px)}
 }
-@media(prefers-reduced-motion:no-preference){
+@media(min-width:981px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ /* Bob independently of orbit state. Keep the selected source stable for the lightbox. */
  body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items .hero-motion,
- body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items .w::after{animation:mag-bob 5.6s ease-in-out var(--bob-delay,0s) infinite alternate paused}
- body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items[data-orbiting] .hero-motion,
- body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items[data-orbiting] .w::after{animation-play-state:running}
+ body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items .w::after{
+  animation:mag-bob 4.8s ease-in-out var(--bob-delay,0s) infinite
+ }
+ body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items:is([data-held],[data-presenting]) [data-ring-front] .hero-motion,
+ body[data-preview-skin=magician]:not(.edit):has(.lb) #heroFix .hero-items [data-ring-front] .hero-motion{
+  animation-play-state:paused
+ }
 }
-@keyframes mag-bob{from{translate:0 -3px}to{translate:0 3px}}
+@keyframes mag-bob{
+ 0%,100%{translate:0 3px}
+ 43%{translate:0 -9px}
+ 72%{translate:0 0}
+}
 .mag-ring-burst{position:fixed;z-index:95;pointer-events:none;width:0;height:0}
 .mag-ring-burst i{position:absolute;width:4px;height:1px;background:#ba935c;animation:mag-spark .36s ease-out both}
 @keyframes mag-spark{to{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(.4)}}
