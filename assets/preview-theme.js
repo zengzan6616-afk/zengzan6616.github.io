@@ -311,3 +311,91 @@
  mode.observe(gate, {attributes:true,attributeFilter:['class']});
  syncPreview();
 })();
+
+
+/* Magician 2.0 — pointer light, shuffle control and the first-touch hint. */
+(() => {
+ const body = document.body;
+ const hero = document.getElementById('heroFix');
+ if (!hero) return;
+ const deck = hero.querySelector('.hero-items');
+ const controls = hero.querySelector('.mag-deck-controls');
+ const fine = matchMedia('(hover:hover) and (pointer:fine)');
+ const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+ const active = () => body.dataset.previewSkin === 'magician';
+
+ let frame = 0, lastX = 0, lastY = 0;
+ hero.addEventListener('pointermove', event => {
+  if (!active() || !fine.matches || event.pointerType !== 'mouse') return;
+  const bounds = hero.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  lastX = event.clientX - bounds.left;
+  lastY = event.clientY - bounds.top;
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+   frame = 0;
+   hero.style.setProperty('--mag-mx', lastX.toFixed(1) + 'px');
+   hero.style.setProperty('--mag-my', lastY.toFixed(1) + 'px');
+   hero.dataset.pointer = '';
+  });
+ }, {passive:true});
+ const dim = () => {
+  if (frame) cancelAnimationFrame(frame);
+  frame = 0;
+  hero.style.removeProperty('--mag-mx');
+  hero.style.removeProperty('--mag-my');
+  delete hero.dataset.pointer;
+ };
+ hero.addEventListener('pointerleave', dim, {passive:true});
+ window.addEventListener('blur', dim);
+
+ if (controls) {
+  const nextButton = controls.lastElementChild;
+  const shuffle = document.createElement('button');
+  shuffle.type = 'button';
+  shuffle.className = 'mag-shuffle';
+  shuffle.setAttribute('aria-label', '洗牌 / Shuffle');
+  shuffle.innerHTML = '<span aria-hidden="true">✦</span>';
+  shuffle.addEventListener('click', () => {
+   if (!active()) return;
+   if (!reduced.matches) {
+    hero.dataset.shuffling = '';
+    clearTimeout(shuffle.timer);
+    shuffle.timer = setTimeout(() => delete hero.dataset.shuffling, 980);
+   }
+   if (nextButton?.isConnected) nextButton.click();
+  });
+  controls.append(shuffle);
+ }
+
+ if (deck) {
+  deck.addEventListener('pointerdown', () => { hero.dataset.touched = ''; }, {passive:true, once:true});
+ }
+
+ const hint = document.createElement('p');
+ hint.className = 'mag-hint';
+ hint.setAttribute('aria-hidden', 'true');
+ hint.innerHTML = '<span data-en="Drag to spin · Click to draw">拖动转牌 · 点击抽牌</span>';
+ hero.append(hint);
+
+ const contact = document.getElementById('contact');
+ if (contact) {
+  const head = document.createElement('div');
+  head.className = 'mag-contact-head';
+  head.innerHTML = '<small data-en="GET IN TOUCH">GET IN TOUCH</small>' +
+   '<h2>联系我<span data-en=" · Contact"></span></h2>' +
+   '<p data-en="Draw a card and take my contact details.">抽一张牌，带走我的联系方式</p>';
+  contact.prepend(head);
+
+  const foot = document.createElement('p');
+  foot.className = 'mag-contact-foot';
+  foot.innerHTML = '<i></i><span data-en="zengzan · Amazon Visual Designer">zengzan · 亚马逊视觉设计师</span><i></i>';
+  contact.append(foot);
+  [head, foot, hint].forEach(root => {
+   root.querySelectorAll('[data-en]').forEach(label => {
+    label.dataset.zh = label.innerHTML;
+    if (lang === 'en') label.innerHTML = label.dataset.en;
+   });
+  });
+ }
+})();

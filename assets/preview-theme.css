@@ -332,3 +332,471 @@ body[data-preview-skin=magician]:not(.edit) #contact .bc{transition:border-color
  body[data-preview-skin=magician]:not(.edit) #about :is(.stat>span,.step p){color:#64615b}
  body[data-preview-skin=magician]:not(.edit) #contact{color-scheme:only light}
 }
+
+/* Magician: the gallery side rail becomes a gilded card-back column with a card-shaped thumb. */
+body[data-preview-skin=magician]:not(.edit) .gal-rail{
+ width:22px;
+ border-radius:9px
+}
+body[data-preview-skin=magician]:not(.edit) .gal-rail::before{
+ inset:0;
+ border-radius:9px;
+ background:
+  repeating-linear-gradient(45deg,#b58a4436 0 1px,transparent 1px 6px),
+  repeating-linear-gradient(-45deg,#b58a4436 0 1px,transparent 1px 6px),
+  linear-gradient(180deg,#fffaf0,#f4e6c7 55%,#e9d3a6);
+ border:1px solid #b89457a8;
+ -webkit-backdrop-filter:none;
+ backdrop-filter:none;
+ box-shadow:inset 0 1px 0 #fffdf6,inset 0 0 0 3px #ffffff5c,inset 0 0 10px #b8945726,0 8px 22px -12px #6b5432a6
+}
+body[data-preview-skin=magician]:not(.edit) .gal-rail::after{
+ content:"\2660 \2665 \2666 \2663 \2660 \2665 \2666 \2663";
+ position:absolute;
+ left:50%;
+ top:10px;
+ bottom:10px;
+ width:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:space-between;
+ transform:translateX(-50%);
+ color:#a3762f57;
+ font:9px/1 var(--serif);
+ pointer-events:none
+}
+body[data-preview-skin=magician]:not(.edit) .gal-thumb{
+ height:72px;
+ border-radius:7px;
+ background:linear-gradient(160deg,#fffdf6,#fff4dc 48%,#f0dcb2);
+ border:1px solid #b89457;
+ -webkit-backdrop-filter:none;
+ backdrop-filter:none;
+ box-shadow:inset 0 1px 0 #fff,inset 0 0 0 2px #ffffff8c,0 6px 16px -6px #6b54328c,0 0 18px #ffb3473d
+}
+body[data-preview-skin=magician]:not(.edit) .gal-thumb::before{
+ content:"\2665";
+ position:absolute;
+ left:50%;
+ top:5px;
+ transform:translateX(-50%);
+ color:#ac405199;
+ font:7px/1 var(--serif);
+ pointer-events:none
+}
+body[data-preview-skin=magician]:not(.edit) .gal-thumb::after{
+ content:"\2660";
+ left:50%;
+ top:50%;
+ width:auto;
+ height:auto;
+ transform:translate(-50%,-50%);
+ border-radius:0;
+ background:none;
+ opacity:.92;
+ color:#8c6122;
+ font:15px/1 var(--serif)
+}
+body[data-preview-skin=magician]:not(.edit) .gal-thumb:hover,
+body[data-preview-skin=magician]:not(.edit) .gal-thumb.dragging{
+ background:linear-gradient(160deg,#fffef9,#fff0cf 48%,#f5dfae);
+ border-color:#a3762f;
+ box-shadow:inset 0 1px 0 #fff,inset 0 0 0 2px #ffffffb3,0 8px 20px -8px #6b543299,0 0 24px #ffa93c66
+}
+@media(max-width:900px){
+ body[data-preview-skin=magician]:not(.edit) .gal-rail{width:18px;border-radius:8px}
+ body[data-preview-skin=magician]:not(.edit) .gal-thumb{height:60px;border-radius:6px}
+ body[data-preview-skin=magician]:not(.edit) .gal-thumb::after{font-size:13px}
+}
+
+/* Magician: the page scrollbar wears the theme's gold-on-paper palette and a card-back thumb. */
+html:has(body[data-preview-skin=magician]:not(.edit)){
+ scrollbar-width:auto;
+ scrollbar-color:auto;
+ color-scheme:only light
+}
+html:has(body[data-preview-skin=magician]:not(.edit))::-webkit-scrollbar{width:12px;height:12px}
+html:has(body[data-preview-skin=magician]:not(.edit))::-webkit-scrollbar-track{
+ background:linear-gradient(180deg,#fbf4e6,#f3e6ca);
+ box-shadow:inset 1px 0 0 #ddc8a0
+}
+html:has(body[data-preview-skin=magician]:not(.edit))::-webkit-scrollbar-thumb{
+ border:3px solid transparent;
+ border-radius:99px;
+ background-color:#d8b47c;
+ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ctext x='6' y='9' font-size='7' text-anchor='middle' fill='%23fffdf3' fill-opacity='.6' font-family='Georgia,serif'%3E%E2%99%A0%3C/text%3E%3C/svg%3E"),
+  linear-gradient(180deg,#f0d9ad,#cba463);
+ background-clip:padding-box,border-box,border-box;
+ box-shadow:inset 0 1px 0 #fff8e2c4
+}
+html:has(body[data-preview-skin=magician]:not(.edit))::-webkit-scrollbar-thumb:hover{
+ background-color:#e0bd85;
+ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12'%3E%3Ctext x='6' y='9' font-size='7' text-anchor='middle' fill='%23fffdf3' fill-opacity='.85' font-family='Georgia,serif'%3E%E2%99%A0%3C/text%3E%3C/svg%3E"),
+  linear-gradient(180deg,#f7e3bd,#d5ad6f)
+}
+
+
+
+
+
+
+
+/* ==========================================================================
+   Magician 2.0 — hero stage, card-table scenery, playful interactions.
+   Appended after the original theme so these rules win by source order.
+   ========================================================================== */
+
+body[data-preview-skin=magician]:not(.edit){
+ --mag-gold:#c9a35f;
+ --mag-gold-deep:#a3762f;
+ --mag-suit:#b08236;
+}
+
+/* Keep the outside of the page in paper tone instead of the dark default. */
+html:has(body[data-preview-skin=magician]:not(.edit)){background:#f8efdc}
+
+/* ---- header metrics on desktop: identical to the default theme ---- */
+@media(min-width:981px){
+ body[data-preview-skin=magician]:not(.edit) .logo{
+  left:36px;
+  gap:10px;
+  font-size:18px;
+  letter-spacing:.08em;
+ }
+ body[data-preview-skin=magician]:not(.edit) .logo .brand-mark{display:block;width:38px;height:36px}
+ body[data-preview-skin=magician]:not(.edit) .logo::before{content:none}
+ body[data-preview-skin=magician]:not(.edit) .nav{padding:6px}
+ body[data-preview-skin=magician]:not(.edit) .nav a{padding:10px 22px;font-size:14px;letter-spacing:.12em}
+ body[data-preview-skin=magician]:not(.edit) .tools{right:36px}
+}
+
+/* ---- hero: pointer light ---- */
+body[data-preview-skin=magician]:not(.edit) #heroFix{isolation:isolate}
+body[data-preview-skin=magician]:not(.edit) #heroFix::after{
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:0;
+ pointer-events:none;
+ opacity:0;
+ transition:opacity .55s ease;
+ background:radial-gradient(560px 560px at var(--mag-mx,50%) var(--mag-my,42%),#ffe3a355,transparent 68%);
+}
+body[data-preview-skin=magician]:not(.edit) #heroFix[data-pointer]::after{opacity:1}
+body[data-preview-skin=magician]:not(.edit) #heroFix .stage,
+body[data-preview-skin=magician]:not(.edit) #heroFix .copy,
+body[data-preview-skin=magician]:not(.edit) #heroFix .mag-deck-controls{z-index:1}
+
+/* ---- the magic circle under the deck ---- */
+body[data-preview-skin=magician]:not(.edit) #heroFix .stage::before{
+ content:"";
+ position:absolute;
+ left:50%;
+ top:47%;
+ width:min(88vw,980px);
+ aspect-ratio:1;
+ translate:-50% -50%;
+ border-radius:50%;
+ z-index:0;
+ pointer-events:none;
+ opacity:.55;
+ background:repeating-conic-gradient(from 0deg,#b98f4a2e 0 1.2deg,transparent 1.2deg 5.4deg);
+ -webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 0 43.5%,#000 44% 44.7%,transparent 45.3%,transparent 47.4%,#000 47.9% 48.9%,transparent 49.5%,transparent 51.2%,#000 51.7% 52.2%,transparent 52.8%);
+ mask-image:radial-gradient(circle at 50% 50%,transparent 0 43.5%,#000 44% 44.7%,transparent 45.3%,transparent 47.4%,#000 47.9% 48.9%,transparent 49.5%,transparent 51.2%,#000 51.7% 52.2%,transparent 52.8%);
+ animation:mag-circle-spin 140s linear infinite;
+}
+body[data-preview-skin=magician]:not(.edit) #heroFix .stage::after{
+ content:"";
+ position:absolute;
+ left:50%;
+ top:47%;
+ width:min(78vw,860px);
+ aspect-ratio:1;
+ translate:-50% -50%;
+ border-radius:50%;
+ z-index:0;
+ pointer-events:none;
+ border:1px solid #c9a35f2e;
+ box-shadow:inset 0 0 70px #fffdf5a6,0 0 0 1px #fffdf580;
+}
+@keyframes mag-circle-spin{to{rotate:1turn}}
+
+/* ---- the table: a lit paper ellipse the deck stands on ---- */
+body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items::before{
+ left:50%;
+ top:62%;
+ width:min(70%,780px);
+ height:auto;
+ aspect-ratio:3.1/1;
+ transform:none;
+ translate:-50% -50%;
+ border-radius:50%;
+ background:radial-gradient(ellipse at 50% 56%,#fffdf6 0 40%,#f9edd49e 70%,#f4e4c266 100%);
+ box-shadow:0 30px 60px -46px #8a663299,inset 0 0 0 1px #c9a35f33;
+ z-index:0;
+}
+body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items::after{
+ content:"";
+ position:absolute;
+ left:50%;
+ top:62%;
+ width:min(70%,780px);
+ aspect-ratio:3.1/1;
+ translate:-50% -50%;
+ border-radius:50%;
+ pointer-events:none;
+ border:1px solid #c9a35f2e;
+ box-shadow:inset 0 0 0 8px #fffdf614;
+ z-index:0;
+}
+
+/* ---- card backs: a proper gilded deck back ---- */
+body[data-preview-skin=magician]:not(.edit) #heroFix .w::after{
+ background:
+  repeating-linear-gradient(45deg,#c9a35f2e 0 1px,transparent 1px 10px),
+  repeating-linear-gradient(-45deg,#c9a35f2e 0 1px,transparent 1px 10px),
+  radial-gradient(circle at 50% 42%,#fffef9 0 40%,#f7e7c4 100%);
+ border:1px solid #e6d3a8;
+ box-shadow:inset 0 0 0 6px #fff8e6,inset 0 0 0 7px #dcc188,0 20px 36px -24px #8a66327a;
+ color:#b9924c;
+ font-size:34px;
+}
+
+/* ---- floating suit cards around the stage ---- */
+body[data-preview-skin=magician]:not(.edit) .magician-art i{
+ display:grid;
+ place-items:center;
+ width:clamp(36px,4vw,54px);
+ height:auto;
+ aspect-ratio:5/7;
+ border-radius:7px;
+ opacity:.72;
+ filter:none;
+ background:linear-gradient(150deg,#fffef9,#f7e8c9);
+ border:1px solid #c9a35f7a;
+ box-shadow:0 14px 26px -18px #8a66328c,inset 0 0 0 3px #fffdf580;
+ color:var(--mag-suit);
+ font:18px/1 var(--serif);
+ animation:mag-float 11s ease-in-out infinite;
+}
+body[data-preview-skin=magician]:not(.edit) .magician-art i::before{content:"♠"}
+body[data-preview-skin=magician]:not(.edit) .magician-art i:nth-child(1){left:6%;top:20%;rotate:-12deg;background:linear-gradient(150deg,#fffef9,#f7e8c9)}
+body[data-preview-skin=magician]:not(.edit) .magician-art i:nth-child(2){right:5%;top:26%;rotate:9deg;animation-delay:-3s;background:linear-gradient(150deg,#fffdf8,#f8ebd0)}
+body[data-preview-skin=magician]:not(.edit) .magician-art i:nth-child(3){left:10%;bottom:16%;rotate:7deg;animation-delay:-6s;background:linear-gradient(150deg,#fffef9,#f6e7c7)}
+body[data-preview-skin=magician]:not(.edit) .magician-art i:nth-child(4){right:9%;bottom:20%;rotate:-8deg;animation-delay:-8.5s;background:linear-gradient(150deg,#fffdf8,#f8ebd0)}
+body[data-preview-skin=magician]:not(.edit) .magician-art i:nth-child(2)::before{content:"♥";color:#ad5b62}
+body[data-preview-skin=magician]:not(.edit) .magician-art i:nth-child(3)::before{content:"♦";color:#ad5b62}
+body[data-preview-skin=magician]:not(.edit) .magician-art i:nth-child(4)::before{content:"♣"}
+@keyframes mag-float{
+ 0%,100%{translate:0 0}
+ 50%{translate:0 -14px}
+}
+
+/* ---- cards: crisper paper edges, warm shadow, halo behind the front card ---- */
+body[data-preview-skin=magician]:not(.edit) #heroFix .w .card{
+ box-shadow:0 26px 48px -28px #6f4f228c,0 0 0 1px #ffffffcc inset,0 0 0 2px #fff inset;
+}
+body[data-preview-skin=magician]:not(.edit) #heroFix .w[data-ring-front] .card{
+ box-shadow:0 26px 48px -28px #6f4f228c,0 18px 50px -18px #ffbe6333,0 0 0 1px #ffffffcc inset,0 0 0 2px #fff inset;
+ filter:none!important;
+}
+
+/* ---- deck proportions on desktop: a little more depth, a little less overlap ---- */
+@media(min-width:981px) and (hover:hover) and (pointer:fine){
+ body[data-preview-skin=magician]:not(.edit) #heroFix{
+  --ring-size:clamp(104px,min(18vw,21svh),212px);
+  --ring-radius:clamp(150px,min(34vw,44svh),520px);
+  --front-gain:.26;
+ }
+}
+
+/* ---- deal-in when the skin activates ---- */
+@media(prefers-reduced-motion:no-preference){
+ body[data-preview-skin=magician]:not(.edit) #heroFix .w .card{
+  animation:mag-deal .62s cubic-bezier(.2,.9,.3,1) both;
+  animation-delay:calc(var(--bob-delay,0s) * -.045);
+ }
+ @keyframes mag-deal{
+  from{opacity:0}
+  to{opacity:1}
+ }
+}
+
+/* ---- shuffle control + hint ---- */
+.mag-shuffle{display:none}
+body[data-preview-skin=magician]:not(.edit) .mag-shuffle{
+ display:grid;
+ place-items:center;
+ width:34px;
+ height:34px;
+ flex:none;
+ border-radius:50%;
+ border:1px solid #c9a35f66;
+ background:#fffdf7d9;
+ color:#8a6a33;
+ font:15px/1 var(--serif);
+ cursor:pointer;
+ transition:background .3s,border-color .3s,transform .45s cubic-bezier(.34,1.6,.5,1);
+}
+body[data-preview-skin=magician]:not(.edit) .mag-shuffle:hover{
+ background:#fff5df;
+ border-color:#a3762f;
+ transform:rotate(-14deg) scale(1.06);
+}
+body[data-preview-skin=magician]:not(.edit) .mag-shuffle:focus-visible{outline:2px solid #a3762f;outline-offset:3px}
+.mag-hint{display:none}
+body[data-preview-skin=magician]:not(.edit) .mag-hint{
+ display:block;
+ position:absolute;
+ left:50%;
+ bottom:120px;
+ translate:-50% 0;
+ margin:0;
+ font:10px/1 var(--sans);
+ letter-spacing:.3em;
+ color:#9a7a44;
+ text-transform:uppercase;
+ pointer-events:none;
+ opacity:.8;
+ transition:opacity .5s ease;
+ z-index:1;
+}
+body[data-preview-skin=magician]:not(.edit) #heroFix[data-touched] .mag-hint{opacity:0}
+
+/* ---- shuffle whirl ---- */
+body[data-preview-skin=magician]:not(.edit) #heroFix[data-shuffling] .hero-items{
+ animation:mag-whirl .95s cubic-bezier(.32,.72,.2,1);
+}
+@keyframes mag-whirl{
+ 0%{rotate:0deg;scale:1}
+ 42%{rotate:15deg;scale:.972}
+ 100%{rotate:0deg;scale:1}
+}
+body[data-preview-skin=magician]:not(.edit) #heroFix[data-shuffling] .stage::after{
+ animation:mag-flash .95s ease-out;
+}
+@keyframes mag-flash{
+ 0%{box-shadow:inset 0 0 70px #fffdf5a6,0 0 0 1px #fffdf580}
+ 35%{box-shadow:inset 0 0 120px #ffe8b0e0,0 0 40px 6px #ffd98a66}
+ 100%{box-shadow:inset 0 0 70px #fffdf5a6,0 0 0 1px #fffdf580}
+}
+
+/* ---- mobile: keep the scene light ---- */
+@media(max-width:980px),(hover:none) and (pointer:coarse){
+ body[data-preview-skin=magician]:not(.edit) #heroFix .stage::before{
+  width:min(120vw,620px);
+  opacity:.5;
+ }
+ body[data-preview-skin=magician]:not(.edit) #heroFix .stage::after{display:none}
+ body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items::before,
+ body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items::after{display:none}
+ body[data-preview-skin=magician]:not(.edit) .magician-art{display:none}
+ body[data-preview-skin=magician]:not(.edit) .mag-hint{bottom:8px}
+}
+
+/* ---- contact: tighten the page and repaint it in the theme paper ---- */
+body[data-preview-skin=magician]:not(.edit){background:#f7ecd8}
+html:has(body[data-preview-skin=magician]:not(.edit)){background:#f7ecd8}
+
+body[data-preview-skin=magician]:not(.edit) #contact{
+ min-height:0;
+ padding:clamp(34px,5svh,58px) clamp(16px,3vw,36px) clamp(18px,2.6svh,28px);
+ color:#33281a;
+ border-top:1px solid #c9a35f33;
+ background:
+  radial-gradient(ellipse at 50% 0%,#fffdf8 0,transparent 58%),
+  radial-gradient(ellipse at 10% 92%,#f0d9a966,transparent 56%),
+  linear-gradient(180deg,#fbf7ec 0%,#f8efdc 46%,#f7ecd8 100%);
+}
+body[data-preview-skin=magician]:not(.edit) #contact .contact-stage{min-height:clamp(196px,28svh,268px)}
+body[data-preview-skin=magician]:not(.edit) #contact .energy-world{
+ height:clamp(196px,28svh,268px);
+}
+body[data-preview-skin=magician]:not(.edit) #contact .energy-orb-wrap{gap:16px}
+body[data-preview-skin=magician]:not(.edit) #contact .energy-hint{color:#8a6a3a;font-size:11px;letter-spacing:.24em}
+
+/* Headline and closing line injected for this skin only. */
+.mag-contact-head,
+.mag-contact-foot{display:none}
+body[data-preview-skin=magician]:not(.edit) .mag-contact-head{
+ display:block;
+ position:relative;
+ z-index:4;
+ text-align:center;
+ padding:0 0 2px;
+}
+body[data-preview-skin=magician]:not(.edit) .mag-contact-head small{
+ display:block;
+ font:10px/1 var(--sans);
+ letter-spacing:.44em;
+ color:#a3762f;
+}
+body[data-preview-skin=magician]:not(.edit) .mag-contact-head h2{
+ margin:10px 0 6px;
+ font:300 clamp(21px,2.6vw,30px)/1.12 var(--serif);
+ letter-spacing:-.01em;
+ color:#33281a;
+}
+body[data-preview-skin=magician]:not(.edit) .mag-contact-head p{
+ margin:0;
+ font:12px/1.6 var(--sans);
+ letter-spacing:.06em;
+ color:#8a7250;
+}
+body[data-preview-skin=magician]:not(.edit) .mag-contact-foot{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:14px;
+ margin:10px 0 0;
+ font:10px/1 var(--sans);
+ letter-spacing:.3em;
+ color:#a98c58;
+}
+body[data-preview-skin=magician]:not(.edit) .mag-contact-foot i{
+ display:block;
+ width:44px;
+ height:1px;
+ background:linear-gradient(90deg,transparent,#c9a35f80,transparent);
+ font-style:normal;
+}
+
+/* Fine-tune the two decorative cards already painted on the contact section. */
+body[data-preview-skin=magician]:not(.edit) #contact::before,
+body[data-preview-skin=magician]:not(.edit) #contact::after{
+ width:clamp(28px,3.4vw,52px);
+ border-color:#b48b4e4d;
+ color:#a3762f99;
+ background:linear-gradient(145deg,#ffffffa6,#fff6e2 78%);
+ box-shadow:0 16px 30px -24px #8a663366,inset 0 0 0 3px #fffdf566;
+ font-size:16px;
+}
+
+@media(prefers-reduced-motion:reduce){
+ body[data-preview-skin=magician]:not(.edit) #heroFix .stage::before,
+ body[data-preview-skin=magician]:not(.edit) .magician-art i{animation:none}
+ body[data-preview-skin=magician]:not(.edit) #heroFix[data-shuffling] .hero-items{animation:none}
+}
+
+/* Match the warm theme's rounded panels without affecting the default theme. */
+body[data-preview-skin=magician]:not(.edit) #about .step{
+ border:1px solid rgba(151,114,61,.18);
+ border-radius:16px;
+ padding:22px clamp(14px,2vw,24px);
+}
+
+/* Keep the orb hint in the layout so it can never spill into the footer. */
+@media(max-width:980px),(hover:none) and (pointer:coarse){
+ body[data-preview-skin=magician]:not(.edit) #contact .contact-stage{display:grid;min-height:0}
+ body[data-preview-skin=magician]:not(.edit) #contact .energy-world{
+  position:relative;inset:auto;grid-area:1/1;height:auto;min-height:0;
+  padding:28px 0 18px;
+ }
+ body[data-preview-skin=magician]:not(.edit) #contact .card-reveal{grid-area:1/1;min-width:0}
+ body[data-preview-skin=magician]:not(.edit) #contact .mag-contact-foot{
+  margin-top:12px;line-height:1.5;letter-spacing:.17em;text-align:center;
+ }
+}
