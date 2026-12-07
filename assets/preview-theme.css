@@ -252,3 +252,9 @@ body[data-preview-skin=magician]:not(.edit) #contact .bc{transition:border-color
   gap:clamp(9px,1.55svh,14px);
  }
 }
+
+/* Honour the explicit Magician light palette in mobile browsers with Auto Dark Theme. */
+@media(max-width:980px),(hover:none) and (pointer:coarse){
+ html:has(body[data-preview-skin=magician]:not(.edit)),
+ body[data-preview-skin=magician]:not(.edit){color-scheme:only light}
+}
