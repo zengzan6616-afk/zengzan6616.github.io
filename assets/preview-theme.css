@@ -1,22 +1,35 @@
-/* Preview-only control: no layout or behavior changes to existing controls. */
-.preview-theme{position:fixed;z-index:55;left:max(12px,env(safe-area-inset-left,0px));top:46%;color:#f4e8da}
+/* Glass theme trigger beside Preview, with a separate anchored menu. */
+.preview-theme{position:relative;z-index:5;flex:none;color:#f9e8c9}
 .preview-theme[hidden],.preview-theme-panel[hidden]{display:none}
-#previewThemeToggle{display:grid;place-items:center;width:44px;height:44px;border:1px solid #f5dfb650;border-radius:14px;background:#211c1ef2;box-shadow:0 6px 22px #0003}
-#previewThemeToggle:hover,#previewThemeToggle[aria-expanded=true]{border-color:#dbac77}
+#previewThemeToggle{position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;width:44px;height:44px;border:1px solid #fff8;border-radius:14px;background:linear-gradient(150deg,#ffffff52,#d4d8ff1a 54%,#fff6e335);color:inherit;box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 5px #16162960,0 5px 13px #0003;backdrop-filter:blur(12px) saturate(145%);-webkit-backdrop-filter:blur(12px) saturate(145%)}
+#previewThemeToggle::before{position:absolute;content:"";inset:1px 3px auto;height:48%;border-radius:11px 11px 45% 45%;background:linear-gradient(#fff6,#fff0);pointer-events:none;z-index:-1}
+#previewThemeToggle:hover,#previewThemeToggle[aria-expanded=true]{border-color:#daba91;box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 6px #8d76593b,0 0 13px #ffc77854}
 .preview-theme-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.preview-theme-panel{position:absolute;left:calc(100% + 8px);top:0;width:176px;max-width:calc(100vw - 76px);padding:10px;display:grid;gap:4px;border:1px solid #f5dfb650;border-radius:14px;background:#211c1e;box-shadow:0 8px 32px #0004}
+.preview-theme-panel{position:absolute;top:calc(100% + 9px);left:0;width:182px;max-width:calc(100vw - 32px);padding:10px;display:grid;gap:4px;border:1px solid #f5dfb650;border-radius:15px;background:linear-gradient(156deg,#3b342fe8,#1d1d22f2);box-shadow:inset 0 1px 0 #fff2,0 8px 32px #0005;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transform-origin:22px 0}
 .preview-theme-panel p{font:11px/1.4 var(--sans);letter-spacing:.09em;color:#d9c2ae;padding:3px 6px 6px}
 .preview-theme-panel button{width:100%;min-height:44px;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid transparent;border-radius:8px;padding:6px 8px;font:14px/1.25 var(--sans)}
 .preview-theme-panel button:hover{background:#fff1}
 .preview-theme-panel button[aria-pressed=true]{border-color:#e1b58583;background:#e1b58520}
 .preview-theme-panel i{display:grid;place-items:center;width:23px;height:29px;border:1px solid #e1b58583;border-radius:4px;color:#f0c99c;font:15px/1 var(--serif)}
-
-/* The desktop deck wraps the existing artwork. Images and lightboxes keep their own geometry. */
-.magician-art,.mag-deck-controls{display:none}
-@media(max-width:980px){
- .preview-theme{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
- .preview-theme-panel{top:auto;bottom:0}
+.preview-theme-panel button span{transition:color .2s,text-shadow .2s}
+.preview-theme-panel button:is(:hover,:focus-visible) span{color:#fff2d9;text-shadow:0 0 7px #ffd284,0 0 15px #ffb6379c}
+body[data-preview-skin=magician]:not(.edit) #previewThemeToggle{color:#674c28;border-color:#c9a16b7d;background:linear-gradient(150deg,#fffc,#fff7e26b 57%,#ddc8ad55);box-shadow:inset 0 1px 1px #ffffffe0,inset 0 -2px 5px #c9a16b4a,0 5px 13px #886b4128}
+body[data-preview-skin=magician]:not(.edit) #heroFix .copy h1{transition:text-shadow .22s}
+body[data-preview-skin=magician]:not(.edit) #heroFix .copy h1:hover{text-shadow:0 0 10px #ffc35e90,0 0 22px #f7a52c62}
+@media(prefers-reduced-motion:no-preference){
+ .preview-theme-panel:not([hidden]){animation:mag-theme-appear .27s cubic-bezier(.22,.8,.36,1) both}
 }
+@keyframes mag-theme-appear{from{opacity:0;transform:translateY(-7px) scale(.94)}to{opacity:1;transform:none}}
+@media(max-width:480px){
+ #previewThemeToggle{width:36px;height:40px;border-radius:12px}
+ #previewThemeToggle svg{width:20px;height:20px}
+}
+@media(max-width:380px){
+ .site-header .logo span{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+}
+
+/* The desktop deck wraps the existing artwork. */
+.magician-art,.mag-deck-controls{display:none}
 body[data-preview-skin=magician]:not(.edit){
  & #heroFix .hero-items,& #heroFix .w .card{touch-action:pan-y pinch-zoom;user-select:none}
  & #heroFix .w:not([inert]) .card{cursor:grab}
@@ -149,7 +162,7 @@ body[data-preview-skin=magician]:not(.edit){
   animation:mag-bob 4.8s ease-in-out var(--bob-delay,0s) infinite
  }
  body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items:is([data-held],[data-presenting]) [data-ring-front] .hero-motion,
- body[data-preview-skin=magician]:not(.edit):has(.lb) #heroFix .hero-items [data-ring-front] .hero-motion{
+ body[data-preview-skin=magician]:not(.edit):has(.lb:not(.orbit-preview)) #heroFix .hero-items [data-ring-front] .hero-motion{
   animation-play-state:paused
  }
 }
@@ -202,5 +215,40 @@ body[data-preview-skin=magician]:not(.edit){
   & .copy p{font-size:clamp(11px,1.65svh,14px);line-height:1.5}
   & .copy small{font-size:clamp(9px,1.55svh,11px);letter-spacing:.24em}
   & .mag-deck-controls{align-self:start;margin-top:3px}
+ }
+}
+
+/* No corner-warp return is needed for the continuously moving desktop ring. */
+.lb.orbit-preview{opacity:0}
+.lb.orbit-preview.in{opacity:1}
+.lb.orbit-preview::before{opacity:1;background:rgba(26,20,15,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+@media(prefers-reduced-motion:no-preference){
+ .lb.orbit-preview{transition:opacity .34s ease}
+ .lb.orbit-preview .lbc{transform:translateY(4px) scale(.985);transition:transform .34s ease}
+ .lb.orbit-preview.in .lbc{transform:none}
+ .lb.orbit-preview.motion-opening,.lb.orbit-preview.out{will-change:opacity}
+}
+
+/* Animated contact scenery belongs to this theme, not to the card contents. */
+body[data-preview-skin=magician]:not(.edit) #contact .bc{transition:border-color .35s,box-shadow .35s}
+@media(prefers-reduced-motion:no-preference){
+ body[data-preview-skin=magician]:not(.edit) #contact::before{animation:mag-contact-drift 13s ease-in-out -4s infinite alternate}
+ body[data-preview-skin=magician]:not(.edit) #contact::after{animation:mag-contact-drift 18s ease-in-out -2s infinite alternate-reverse}
+}
+@keyframes mag-contact-drift{0%{transform:translate3d(0,-8px,0) rotate(-4deg)}100%{transform:translate3d(18px,14px,0) rotate(6deg)}}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body[data-preview-skin=magician]:not(.edit) #contact .energy-vignette::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle at var(--contact-light-x,50%) var(--contact-light-y,45%),#fffdeaed 0,#fff5c460 17%,transparent 46%)}
+ body[data-preview-skin=magician]:not(.edit) #contact[data-magician-glow] .energy-vignette::after{opacity:.72}
+ body[data-preview-skin=magician]:not(.edit) #contact .bc:hover{border-color:#bc8b4d90;box-shadow:inset 0 1px 0 #fff,0 22px 54px -28px #8c5c3080}
+}
+
+/* Start the mobile showcase just below the sticky header, not at mid-screen. */
+@media(max-width:980px),(hover:none) and (pointer:coarse){
+ body[data-preview-skin=magician]:not(.edit) #heroFix{
+  align-content:start;
+  min-height:0;
+  padding-top:clamp(7px,1.6svh,14px);
+  padding-bottom:28px;
+  gap:clamp(9px,1.55svh,14px);
  }
 }

@@ -793,7 +793,18 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 <div class="blob b1"></div><div class="blob b2"></div>
 <header class="site-header">
 <a class="logo" href="#" data-go="0"><img class="brand-mark" src="./assets/zengzan-logo.svg" width="38" height="36" alt="" aria-hidden="true"><span>Zengzan</span></a>
-<div class="tools"><div class="modes" id="modes"><i class="mk" id="mk"></i><button class="on" data-m="view" data-en="Preview">预览</button><button data-m="edit" data-en="Creator">创作者</button></div><button class="lang" id="lang">中 / <b>EN</b></button></div>
+<div class="tools"><aside class="preview-theme" id="previewTheme" hidden>
+  <button type="button" id="previewThemeToggle" aria-expanded="false" aria-controls="previewThemePanel">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><rect x="4" y="4" width="11" height="16" rx="2" transform="rotate(-14 9.5 12)"/><rect x="10" y="3" width="11" height="17" rx="2" transform="rotate(10 15.5 11.5)"/><path d="m15.5 8 2.4 3.5-2.4 3.5-2.4-3.5z"/></svg>
+    <span class="preview-theme-sr" data-en="Choose theme">选择主题</span>
+  </button>
+  <div class="preview-theme-panel" id="previewThemePanel" role="group" aria-labelledby="previewThemeTitle" hidden>
+    <p id="previewThemeTitle" data-en="Preview theme">预览主题</p>
+    <button type="button" data-preview-choice="default" aria-pressed="true"><i aria-hidden="true">✦</i><span data-en="Default">默认</span></button>
+    <button type="button" data-preview-choice="magician" aria-pressed="false"><i aria-hidden="true">♠</i><span data-en="Magician">魔术师</span></button>
+  </div>
+</aside>
+<div class="modes" id="modes"><i class="mk" id="mk"></i><button class="on" data-m="view" data-en="Preview">预览</button><button data-m="edit" data-en="Creator">创作者</button></div><button class="lang" id="lang">中 / <b>EN</b></button></div>
 <div class="top"><nav class="nav" id="nav">
   <span class="sl" id="sl"></span>
   <a href="#" data-go="hero" data-en="Work">作品</a>
@@ -916,17 +927,6 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
     </div>
   </div>
 </div>
-<aside class="preview-theme" id="previewTheme" hidden>
-  <button type="button" id="previewThemeToggle" aria-expanded="false" aria-controls="previewThemePanel">
-    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><rect x="4" y="4" width="11" height="16" rx="2" transform="rotate(-14 9.5 12)"/><rect x="10" y="3" width="11" height="17" rx="2" transform="rotate(10 15.5 11.5)"/><path d="m15.5 8 2.4 3.5-2.4 3.5-2.4-3.5z"/></svg>
-    <span class="preview-theme-sr" data-en="Choose theme">选择主题</span>
-  </button>
-  <div class="preview-theme-panel" id="previewThemePanel" role="group" aria-labelledby="previewThemeTitle" hidden>
-    <p id="previewThemeTitle" data-en="Preview theme">预览主题</p>
-    <button type="button" data-preview-choice="default" aria-pressed="true"><i aria-hidden="true">✦</i><span data-en="Default">默认</span></button>
-    <button type="button" data-preview-choice="magician" aria-pressed="false"><i aria-hidden="true">♠</i><span data-en="Magician">魔术师</span></button>
-  </div>
-</aside>
 <div class="cur" id="cur"></div><div class="ring" id="ring"></div>
 
 <script src="github-sync.js?v=creator-capacity"></script>
@@ -1762,7 +1762,7 @@ function enableDetailZoom(box,layer){
 }
 function lightbox(c,srcEl){
  if(activeLightbox)return;
- document.querySelector('.touch-preview.out')?.remove();
+ document.querySelector('.touch-preview.out,.orbit-preview.out')?.remove();
  const clicked=srcEl||c;
  const homeSource=!srcEl&&c.closest?.('#heroFix')?c.querySelector('img.pic'):null;
  const workId=workIdFromCard(c);
@@ -1776,7 +1776,9 @@ function lightbox(c,srcEl){
  const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
- const compact=touch||viewWidth<=980;
+ const magicianSource=!srcEl&&document.body?.dataset?.previewSkin==='magician'?c.closest?.('#heroFix .w'):null;
+ const orbitPreview=!!magicianSource&&viewWidth>980&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+ const compact=touch||viewWidth<=980||orbitPreview;
  const deferRefinement=compact&&!reduce,refinements=[];
  let refinementTimer=0,dst=null,frame1=0,frame2=0,closing=false,finished=false;
  const l=document.createElement('div');l.className='lb';
@@ -1846,7 +1848,7 @@ function lightbox(c,srcEl){
  box.appendChild(clone);l.appendChild(box);
  const dismiss=document.createElement('button');dismiss.className='lb-close';dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label',lang==='en'?'Close image':'关闭图片');l.appendChild(dismiss);
  if(share)l.appendChild(share);
- if(compact)l.classList.add('touch-preview');
+ if(compact)l.classList.add(orbitPreview?'orbit-preview':'touch-preview');
  const host=srcEl?galScroll.parentElement:document.body;
  host.appendChild(l);
  const ar=origin.offsetWidth&&origin.offsetHeight?origin.offsetWidth/origin.offsetHeight:1;
@@ -1912,7 +1914,7 @@ function lightbox(c,srcEl){
   if(touch)document.documentElement.style.overflow=prevOverflow;
   if(typeof location!=='undefined'&&location.hash.startsWith('#work=')&&typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'',location.pathname+location.search);
   document.removeEventListener('keydown',onKey,true);
-  if(restoreFocus&&clicked.isConnected&&!clicked.closest?.('[inert],.gal:not(.in)'))clicked.focus({preventScroll:true});
+  if(restoreFocus&&clicked.isConnected&&!clicked.closest?.('[inert],.gal:not(.in)'))(magicianSource||clicked).focus({preventScroll:true});
  };
  if(srcEl)l.disposeGalleryView=finish;
  const close=()=>{
@@ -1957,7 +1959,7 @@ function lightbox(c,srcEl){
  const detail=l.classList.contains('work-view');
  if(detail){clone.removeAttribute('tabindex');enableDetailZoom(box,l)}
  const focusables=[detail?box:null,share,dismiss].filter(Boolean);
- const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();const index=focusables.indexOf(document.activeElement);focusables[(index+1)%focusables.length].focus()}else if(!(detail&&document.activeElement===box)&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();const index=focusables.indexOf(document.activeElement);focusables[magicianSource&&e.shiftKey?(index<0?focusables.length-1:(index+focusables.length-1)%focusables.length):(index+1)%focusables.length].focus()}else if(!(detail&&document.activeElement===box)&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
  document.addEventListener('keydown',onKey,true);l.onclick=close;l.requestClose=close;
  if(!openingImage)startOpening();
  else{

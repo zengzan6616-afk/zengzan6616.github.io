@@ -80,8 +80,10 @@
    if (t===1) finishMove(move);
    else {position=move.from+(move.to-move.from)*(1-(1-t)**3);renderRing()}
   } else {
-   const idle=!compactStage.matches && !reduced.matches && cards.length>1 && !gesture && !hero.querySelector(':focus-visible') &&
-    !document.querySelector('.lb,.gate.in,.gal.in') && panel.hidden && now>=resumeAt;
+   const inOrbitView=!!document.querySelector('.orbit-preview');
+   const idle=!compactStage.matches && !reduced.matches && cards.length>1 && !gesture &&
+    (inOrbitView || (!hero.querySelector(':focus-visible') && now>=resumeAt)) &&
+    !document.querySelector('.lb:not(.orbit-preview),.gate.in,.gal.in') && panel.hidden;
    deck.toggleAttribute('data-orbiting',idle);
    if (idle) {position+=dt/13500;renderRing()}
   }
@@ -108,7 +110,7 @@
  hero.addEventListener('focusin',rest);
  hero.addEventListener('focusout',rest);
  const overlays=new MutationObserver(changes=>{
-  if (active() && changes.some(change=>[...change.removedNodes].some(n=>n.classList?.contains('lb')))) rest();
+  if (active() && changes.some(change=>[...change.removedNodes].some(n=>n.classList?.contains('lb')&&!n.classList.contains('orbit-preview')))) rest();
  });
  overlays.observe(body,{childList:true});
  controls.firstElementChild.onclick=()=>moveTo(Math.round(travel?.to??position)-1);
@@ -225,10 +227,19 @@
    cancelAnimationFrame(orbitFrame); orbitFrame=0; delete deck.dataset.orbiting;
    delete body.dataset.previewSkin;
    deck.querySelectorAll('[data-ring-front]').forEach(card => card.removeAttribute('data-ring-front'));
-   resetArt();
+   resetArt();clearContactGlow();
   }
  }
- toggle.addEventListener('click', () => showPanel(panel.hidden));
+ toggle.addEventListener('click', () => {
+  showPanel(panel.hidden);
+  if (reduced.matches || !toggle.animate) return;
+  toggle.getAnimations().filter(a=>a.id==='theme-jelly').forEach(a=>a.cancel());
+  const ripple=toggle.animate([
+   {transform:'scale(1)'},{transform:'scale(.86,.93)',offset:.20},
+   {transform:'scale(1.12,.91)',offset:.45},{transform:'scale(.97,1.06)',offset:.69},{transform:'scale(1)'}
+  ],{duration:480,easing:'ease-out'});
+  ripple.id='theme-jelly';
+ });
  choices.forEach(choice => choice.addEventListener('click', () => {
   selected = choice.dataset.previewChoice;
   choices.forEach(option => option.setAttribute('aria-pressed', String(option === choice)));
@@ -241,6 +252,10 @@
    event.stopPropagation();
    showPanel(false, true);
   }
+ });
+ root.addEventListener('focusout',event=>{
+  const target=event.relatedTarget;
+  if (!panel.hidden && target && !root.contains(target) && !target.closest?.('.gate:not(.in)')) showPanel(false);
  });
  document.addEventListener('pointerdown', event => {
   if (!panel.hidden && !root.contains(event.target)) showPanel(false);
@@ -268,6 +283,29 @@
  window.addEventListener('blur', resetArt);
  if (parallax.addEventListener) parallax.addEventListener('change', resetArt);
  else if (parallax.addListener) parallax.addListener(resetArt);
+ const contact=document.getElementById('contact');
+ let contactFrame=0, contactLightX='50%', contactLightY='45%';
+ const clearContactGlow=()=>{
+  if(contactFrame)cancelAnimationFrame(contactFrame);
+  contactFrame=0;
+  delete contact.dataset.magicianGlow;
+ };
+ contact.addEventListener('pointermove',e=>{
+  if(!active()||!parallax.matches||e.pointerType!=='mouse')return;
+  const bounds=contact.getBoundingClientRect();
+  if(!bounds.width||!bounds.height)return;
+  contactLightX=((e.clientX-bounds.left)/bounds.width*100).toFixed(1)+'%';
+  contactLightY=((e.clientY-bounds.top)/bounds.height*100).toFixed(1)+'%';
+  if(!contactFrame)contactFrame=requestAnimationFrame(()=>{
+   contactFrame=0;
+   contact.style.setProperty('--contact-light-x',contactLightX);
+   contact.style.setProperty('--contact-light-y',contactLightY);
+   contact.dataset.magicianGlow='';
+  });
+ },{passive:true});
+ contact.addEventListener('pointerleave',clearContactGlow,{passive:true});
+ window.addEventListener('blur',clearContactGlow);
+ if(parallax.addEventListener)parallax.addEventListener('change',clearContactGlow);
  const mode = new MutationObserver(syncPreview);
  mode.observe(body, {attributes:true,attributeFilter:['class']});
  mode.observe(gate, {attributes:true,attributeFilter:['class']});
