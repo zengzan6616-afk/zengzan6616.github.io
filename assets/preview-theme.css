@@ -134,6 +134,9 @@ body[data-preview-skin=magician]:not(.edit){
  & #heroFix .w::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transform:rotateY(180deg);backface-visibility:hidden;border:2px solid white;border-radius:16px;background:repeating-linear-gradient(45deg,#dfbd7124 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,#dfbd7124 0 1px,transparent 1px 12px),linear-gradient(125deg,#fffef8,#f5e4bc);color:#aa8442;font:36px var(--serif);box-shadow:inset 0 0 0 5px #fff6df,inset 0 0 0 6px #d9be79}
  & .magician-art i{display:none}
 }
+@media(min-width:981px){
+ body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items .w{top:34%}
+}
 @media(max-width:980px){
  body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items{height:clamp(205px,34svh,330px)}
  body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items .w{top:49%}
