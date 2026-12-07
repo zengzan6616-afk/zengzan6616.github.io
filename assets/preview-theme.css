@@ -56,7 +56,7 @@ body[data-preview-skin=magician]:not(.edit){
  & :is(.w,.tile):nth-child(4n+2){--face-mark:"♥";--face-ink:#ac4051}
  & :is(.w,.tile):nth-child(4n+3){--face-mark:"♠"}
  & :is(.w,.tile):nth-child(4n){--face-mark:"♦";--face-ink:#ac4051}
- & #about{padding:90px max(24px,calc((100% - 1152px)/2)) 20px;background:var(--paper);border-radius:0;box-shadow:none}
+ & #about{width:100%;min-height:100vh;min-height:100svh;padding:90px clamp(14px,2.5vw,36px) 60px;background:var(--paper);border-radius:0;box-shadow:none}
  & .sheetIn{width:100%;min-height:100vh;min-height:100svh;padding:90px clamp(14px,2.5vw,36px) 60px;background:var(--paper);box-shadow:none;border-radius:0}
  & .sec-h{gap:18px;align-items:center;margin-bottom:28px}
  & .sec-h h2{font-size:clamp(30px,4.4vw,52px);letter-spacing:-.01em}
