@@ -123,7 +123,7 @@ body[data-preview-skin=magician]:not(.edit){
 body[data-preview-skin=magician]:not(.edit){
  & #heroFix{--ring-size:clamp(90px,min(17vw,19svh),203px);--ring-radius:clamp(96px,min(32vw,38svh),412px);position:relative;inset:auto;display:grid;grid-template:"stage" auto "controls" auto "copy" auto / minmax(0,1fr);align-content:center;align-items:center;gap:clamp(8px,1.6svh,18px);min-height:100svh;padding:clamp(70px,9svh,94px) 0 22px;visibility:visible!important;background:radial-gradient(ellipse at 50% 42%,#fffef9 0 13%,transparent 58%),conic-gradient(from 152deg at 50% -12%,#fbf6e9,#fffdf7 17deg,#fae9c6 28deg,#fffdf7 44deg,#fbf6e9 70deg)}
  & #spacer{display:none}
- & #heroFix .stage{grid-area:stage;position:relative;inset:auto;width:100%;height:calc(var(--ring-size)*1.65 + var(--ring-radius)*.55 + 16px);perspective:none}
+ & #heroFix .stage{grid-area:stage;position:relative;inset:auto;width:100%;height:calc(var(--ring-size)*1.78 + var(--ring-radius)*.55 + 16px);perspective:none}
  & #heroFix .scene,& #heroFix .stage .hero-items{position:absolute;inset:0;height:100%;transform:none!important}
  & #heroFix .mag-deck-controls{grid-area:controls;position:relative;inset:auto;justify-self:center}
  & #heroFix .copy{grid-area:copy;position:relative;inset:auto;justify-self:center;width:min(96%,640px);translate:none;transform:none!important;opacity:1!important}
@@ -133,7 +133,9 @@ body[data-preview-skin=magician]:not(.edit){
  & #heroFix .hero-items .w{position:absolute;left:50%;top:44%;margin:0!important;width:var(--ring-size)!important;height:var(--ring-size)!important;translate:-50% -50%;transform:perspective(1200px) rotateX(-12deg) rotateY(var(--ring-angle)) translateZ(var(--ring-radius)) rotateX(12deg)!important;transform-style:preserve-3d;z-index:var(--ring-layer)!important;opacity:1!important;transition:none}
  & #heroFix .hero-items[data-dragging] .w{transition:none}
  & #heroFix .w .hero-motion{backface-visibility:hidden;animation:none}
- & #heroFix .w .card{transform:none!important}
+ & #heroFix .w .card{transform:perspective(720px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) scale(min(1.14,calc(var(--front-scale,1) + var(--hover-grow,0))))!important}
+ & #heroFix .hero-items[data-held] .card,& #heroFix .hero-items[data-presenting] .card,&:has(.lb) #heroFix .w .card{transform:none!important}
+
  & #heroFix .w::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transform:rotateY(180deg);backface-visibility:hidden;border:2px solid white;border-radius:16px;background:repeating-linear-gradient(45deg,#dfbd7124 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,#dfbd7124 0 1px,transparent 1px 12px),linear-gradient(125deg,#fffef8,#f5e4bc);color:#aa8442;font:36px var(--serif);box-shadow:inset 0 0 0 5px #fff6df,inset 0 0 0 6px #d9be79}
  & .magician-art i{display:none}
 }
@@ -151,3 +153,7 @@ body[data-preview-skin=magician]:not(.edit){
 .mag-ring-burst i{position:absolute;width:4px;height:1px;background:#ba935c;animation:mag-spark .36s ease-out both}
 @keyframes mag-spark{to{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(.4)}}
 @media(prefers-reduced-motion:reduce){.mag-ring-burst{display:none}}
+
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body[data-preview-skin=magician]:not(.edit) #heroFix .w:hover .card{--hover-grow:.065;--tilt-x:var(--face-pitch,0deg);--tilt-y:var(--face-yaw,0deg)}
+}

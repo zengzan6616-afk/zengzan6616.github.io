@@ -16,7 +16,7 @@
  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
  const output = controls.querySelector('output');
  let cards = [], position = 0, gesture = null, travel = null, suppressClick = false;
- let orbitFrame = 0, last = 0, resumeAt = 0, visible = true, hovered = false;
+ let orbitFrame = 0, last = 0, resumeAt = 0, visible = true;
  const active = () => body.dataset.previewSkin === 'magician';
  function refreshCards() {
   cards = [...deck.querySelectorAll('.w:not([hidden])')];
@@ -31,7 +31,9 @@
   cards.forEach((card,index)=>{
    const angle=(index-position)*360/count;
    card.style.setProperty('--ring-angle',angle+'deg');
-   card.style.setProperty('--ring-layer',String(Math.round(1000+999*Math.cos(angle*Math.PI/180))));
+   const depth=Math.cos(angle*Math.PI/180);
+   card.style.setProperty('--ring-layer',String(Math.round(1000+999*depth)));
+   card.style.setProperty('--front-scale',String(1+.09*Math.max(0,depth)**4));
    card.toggleAttribute('data-ring-front',index===front);
   });
   const label=[front+1,count].map(n=>String(n).padStart(2,'0')).join(' / ');
@@ -51,9 +53,11 @@
   renderRing();
   if (move.source?.isConnected && deck.contains(move.source) && !document.querySelector('.lb'))
    lightbox(move.source);
+  delete deck.dataset.presenting;
   rest();
  }
  function moveTo(to,source=null) {
+  deck.toggleAttribute('data-presenting',!!source);
   rest();
   const move={from:position,to,source,start:performance.now()};
   if (reduced.matches || Math.abs(to-position)<.001) {finishMove(move);return}
@@ -69,7 +73,7 @@
    if (t===1) finishMove(move);
    else {position=move.from+(move.to-move.from)*(1-(1-t)**3);renderRing()}
   } else {
-   const idle=!reduced.matches && cards.length>1 && !hovered && !gesture && !hero.querySelector(':focus-visible') &&
+   const idle=!reduced.matches && cards.length>1 && !gesture && !hero.querySelector(':focus-visible') &&
     !document.querySelector('.lb,.gate.in,.gal.in') && panel.hidden && now>=resumeAt;
    deck.toggleAttribute('data-orbiting',idle);
    if (idle) {position+=dt/13500;renderRing()}
@@ -78,14 +82,22 @@
  }
  new IntersectionObserver(([entry])=>{
   visible=entry.isIntersecting;
-  if (!visible) {travel=null;delete deck.dataset.orbiting;last=0}
+  if (!visible) {delete deck.dataset.presenting;travel=null;delete deck.dataset.orbiting;last=0}
   else wake();
  }).observe(deck);
- document.addEventListener('visibilitychange',()=>{if (document.hidden) {travel=null;last=0} else rest()});
- for (const zone of [deck,controls]) {
-  zone.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=true;rest()}});
-  zone.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hovered=false;rest()}});
+ document.addEventListener('visibilitychange',()=>{if (document.hidden) {delete deck.dataset.presenting;travel=null;last=0} else rest()});
+ const finePointer=matchMedia('(hover:hover) and (pointer:fine)');
+ function followPointer(e) {
+  if (!active() || !finePointer.matches || reduced.matches || e.pointerType!=='mouse' || gesture || travel?.source) return;
+  const card=e.target.closest('.w');
+  if (!card || !deck.contains(card)) return;
+  const bounds=card.getBoundingClientRect();
+  const axis=(at,start,size)=>Math.max(-1,Math.min(1,2*(at-start)/Math.max(1,size)-1));
+  card.style.setProperty('--face-yaw',5*axis(e.clientX,bounds.left,bounds.width)+'deg');
+  card.style.setProperty('--face-pitch',-4*axis(e.clientY,bounds.top,bounds.height)+'deg');
  }
+ deck.addEventListener('pointerover',followPointer);
+ deck.addEventListener('pointermove',followPointer);
  hero.addEventListener('focusin',rest);
  hero.addEventListener('focusout',rest);
  const overlays=new MutationObserver(changes=>{
@@ -96,13 +108,13 @@
  controls.lastElementChild.onclick=()=>moveTo(Math.round(travel?.to??position)+1);
  function releaseGesture() {
   if (!gesture) return;
-  const {id,drag}=gesture;gesture=null;
+  const {id,drag}=gesture;gesture=null;delete deck.dataset.held;
   if (deck.hasPointerCapture(id)) deck.releasePointerCapture(id);
   if (drag) moveTo(Math.round(position)); else rest();
  }
  deck.addEventListener('pointerdown',e=>{
   if (!active() || !e.isPrimary || e.button!==0) return;
-  suppressClick=false;travel=null;rest();
+  suppressClick=false;travel=null;delete deck.dataset.presenting;deck.dataset.held='';rest();
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,start:position,drag:false};
  });
  window.addEventListener('pointermove',e=>{
@@ -118,7 +130,7 @@
  });
  for (const name of ['pointerup','pointercancel'])
   window.addEventListener(name,e=>{if(gesture?.id===e.pointerId) releaseGesture()});
- window.addEventListener('blur',()=>{hovered=false;releaseGesture();travel=null;rest()});
+ window.addEventListener('blur',()=>{releaseGesture();travel=null;delete deck.dataset.presenting;rest()});
  function sparkle(source,e) {
   if (reduced.matches || !e.detail) return;
   const r=source.getBoundingClientRect();
@@ -155,6 +167,31 @@
  deck.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ') selectArtwork(e)},true);
  new MutationObserver(()=>{if(active()) refreshCards()})
   .observe(deck,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+ // The default layout snaps to one viewport. This layout uses the actual wall anchor.
+ let wheelDirection=0, snapStarted=0, lastWheel=0;
+ window.addEventListener('wheel',e=>{
+  if (!active() || !finePointer.matches || mobileHero.matches || e.defaultPrevented || !e.cancelable ||
+      e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || Math.abs(e.deltaX)>Math.abs(e.deltaY) ||
+      e.target.closest?.('dialog,input,textarea,select,.preview-theme') || !panel.hidden ||
+      document.querySelector('.lb,.gal.in,.gate.in,dialog[open]')) return;
+  const now=performance.now(), direction=Math.sign(e.deltaY);
+  if (!direction) return;
+  const wall=pos('wall'), y=scrollY;
+  if (wheelDirection) {
+   const atTarget=Math.abs(y-(wheelDirection>0?wall:0))<=4;
+   const continuing=direction===wheelDirection && now-lastWheel<180;
+   if (continuing || (!atTarget && now-snapStarted<1100)) {
+    e.preventDefault();lastWheel=now;return;
+   }
+   wheelDirection=0;
+  }
+  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
+  if (!(delta>8 && y<Math.min(wall,innerHeight)*.45 ||
+        delta< -8 && y>=wall-innerHeight*.10 && y<=wall+4)) return;
+  e.preventDefault();
+  wheelDirection=direction;snapStarted=lastWheel=now;
+  scrollTo({top:direction>0?wall:0,behavior:reduced.matches?'instant':'smooth'});
+ },{passive:false});
  function showPanel(open, returnFocus = false) {
   panel.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
@@ -167,7 +204,7 @@
   if (root.hidden) showPanel(false);
   if (!editing && selected === 'magician') {body.dataset.previewSkin = selected; refreshCards(); wake()}
   else if (body.dataset.previewSkin) {
-   releaseGesture(); travel=null; suppressClick=false; hovered=false; last=0;
+   releaseGesture(); travel=null; delete deck.dataset.presenting; wheelDirection=0; suppressClick=false;  last=0;
    cancelAnimationFrame(orbitFrame); orbitFrame=0; delete deck.dataset.orbiting;
    delete body.dataset.previewSkin;
    deck.querySelectorAll('[data-ring-front]').forEach(card => card.removeAttribute('data-ring-front'));
