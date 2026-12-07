@@ -13,82 +13,147 @@
 
  const controls = hero.querySelector('.mag-deck-controls');
  const deck = hero.querySelector('.hero-items');
- let position = 0, gesture = null, suppressClick = false;
  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
- function arrangeDeck() {
-  const cards = [...deck.querySelectorAll('.w:not([hidden])')];
-  const count = cards.length;
-  controls.hidden = !count;
+ const output = controls.querySelector('output');
+ let cards = [], position = 0, gesture = null, travel = null, suppressClick = false;
+ let orbitFrame = 0, last = 0, resumeAt = 0, visible = true, hovered = false;
+ const active = () => body.dataset.previewSkin === 'magician';
+ function refreshCards() {
+  cards = [...deck.querySelectorAll('.w:not([hidden])')];
+  cards.forEach((card,index)=>card.style.setProperty('--bob-delay',(-index*.85)+'s'));
+  controls.hidden = !cards.length;
+  renderRing();
+ }
+ function renderRing() {
+  const count=cards.length;
   if (!count) return;
-  const front = ((Math.round(position) % count) + count) % count;
-  cards.forEach((card,index) => {
-   const angle = (index-position)*360/count;
-   const depth = Math.cos(angle*Math.PI/180);
+  const front=((Math.round(position)%count)+count)%count;
+  cards.forEach((card,index)=>{
+   const angle=(index-position)*360/count;
    card.style.setProperty('--ring-angle',angle+'deg');
-   card.style.setProperty('--ring-layer',String(Math.round(1000+depth*999)));
+   card.style.setProperty('--ring-layer',String(Math.round(1000+999*Math.cos(angle*Math.PI/180))));
    card.toggleAttribute('data-ring-front',index===front);
   });
-  controls.querySelector('output').textContent = [front+1,count].map(n=>String(n).padStart(2,'0')).join(' / ');
+  const label=[front+1,count].map(n=>String(n).padStart(2,'0')).join(' / ');
+  if (output.textContent!==label) output.textContent=label;
  }
- function turn(step) {position=Math.round(position)+step; arrangeDeck()}
- controls.firstElementChild.onclick = () => turn(-1);
- controls.lastElementChild.onclick = () => turn(1);
+ function wake() {
+  if (!orbitFrame && active() && !document.hidden && visible) orbitFrame=requestAnimationFrame(tick);
+ }
+ function rest() {
+  resumeAt=performance.now()+1050;
+  delete deck.dataset.orbiting;
+  wake();
+ }
+ function finishMove(move) {
+  position=move.to;
+  travel=null;
+  renderRing();
+  if (move.source?.isConnected && deck.contains(move.source) && !document.querySelector('.lb'))
+   lightbox(move.source);
+  rest();
+ }
+ function moveTo(to,source=null) {
+  rest();
+  const move={from:position,to,source,start:performance.now()};
+  if (reduced.matches || Math.abs(to-position)<.001) {finishMove(move);return}
+  travel=move;
+  wake();
+ }
+ function tick(now) {
+  orbitFrame=0;
+  if (!active() || document.hidden || !visible) {last=0;return}
+  const dt=last?Math.min(now-last,64):0;last=now;
+  if (travel) {
+   const move=travel, t=reduced.matches?1:Math.min(1,(now-move.start)/380);
+   if (t===1) finishMove(move);
+   else {position=move.from+(move.to-move.from)*(1-(1-t)**3);renderRing()}
+  } else {
+   const idle=!reduced.matches && cards.length>1 && !hovered && !gesture && !hero.querySelector(':focus-visible') &&
+    !document.querySelector('.lb,.gate.in,.gal.in') && panel.hidden && now>=resumeAt;
+   deck.toggleAttribute('data-orbiting',idle);
+   if (idle) {position+=dt/13500;renderRing()}
+  }
+  wake();
+ }
+ new IntersectionObserver(([entry])=>{
+  visible=entry.isIntersecting;
+  if (!visible) {travel=null;delete deck.dataset.orbiting;last=0}
+  else wake();
+ }).observe(deck);
+ document.addEventListener('visibilitychange',()=>{if (document.hidden) {travel=null;last=0} else rest()});
+ for (const zone of [deck,controls]) {
+  zone.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=true;rest()}});
+  zone.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){hovered=false;rest()}});
+ }
+ hero.addEventListener('focusin',rest);
+ hero.addEventListener('focusout',rest);
+ const overlays=new MutationObserver(changes=>{
+  if (active() && changes.some(change=>[...change.removedNodes].some(n=>n.classList?.contains('lb')))) rest();
+ });
+ overlays.observe(body,{childList:true});
+ controls.firstElementChild.onclick=()=>moveTo(Math.round(travel?.to??position)-1);
+ controls.lastElementChild.onclick=()=>moveTo(Math.round(travel?.to??position)+1);
  function releaseGesture() {
   if (!gesture) return;
-  const {id} = gesture;
-  gesture = null;
-  delete deck.dataset.dragging;
+  const {id,drag}=gesture;gesture=null;
   if (deck.hasPointerCapture(id)) deck.releasePointerCapture(id);
-  turn(0);
+  if (drag) moveTo(Math.round(position)); else rest();
  }
- deck.addEventListener('pointerdown', e => {
-  if (body.dataset.previewSkin !== 'magician' || !e.isPrimary || e.button !== 0) return;
-  suppressClick = false;
-  gesture = {id:e.pointerId,x:e.clientX,y:e.clientY,start:position,drag:false};
+ deck.addEventListener('pointerdown',e=>{
+  if (!active() || !e.isPrimary || e.button!==0) return;
+  suppressClick=false;travel=null;rest();
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,start:position,drag:false};
  });
- window.addEventListener('pointermove', e => {
-  if (!gesture || gesture.id !== e.pointerId) return;
-  const dx=e.clientX-gesture.x, dy=e.clientY-gesture.y;
+ window.addEventListener('pointermove',e=>{
+  if (gesture?.id!==e.pointerId) return;
+  const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
   if (!gesture.drag) {
    if (Math.max(Math.abs(dx),Math.abs(dy))<9) return;
    suppressClick=true;
-   if (Math.abs(dy)>=Math.abs(dx)) {releaseGesture(); return}
-   gesture.drag=true;
-   deck.dataset.dragging='';
-   deck.setPointerCapture(e.pointerId);
+   if (Math.abs(dy)>=Math.abs(dx)) {releaseGesture();return}
+   gesture.drag=true;deck.setPointerCapture(e.pointerId);
   }
-  position=gesture.start-dx/Math.max(72,Math.min(innerWidth*.24,158));
-  arrangeDeck();
+  position=gesture.start-dx/Math.max(72,Math.min(innerWidth*.24,158));renderRing();
  });
- window.addEventListener('pointerup', e => {if (gesture?.id===e.pointerId) releaseGesture()});
- window.addEventListener('pointercancel', e => {if (gesture?.id===e.pointerId) releaseGesture()});
- window.addEventListener('blur',releaseGesture);
- deck.addEventListener('click', e => {
-  if (body.dataset.previewSkin==='magician' && suppressClick && e.detail) {
-   e.preventDefault(); e.stopImmediatePropagation();
-   return;
-  }
-  // A back-facing tile can hit its wrapper instead of the artwork face.
-  if (body.dataset.previewSkin==='magician' && e.target.matches('.w,.hero-motion'))
-   e.target.closest('.w').querySelector('.card')?.click();
- },true);
- hero.addEventListener('click', e => {
-  if (body.dataset.previewSkin!=='magician' || reduced.matches || !e.detail) return;
+ for (const name of ['pointerup','pointercancel'])
+  window.addEventListener(name,e=>{if(gesture?.id===e.pointerId) releaseGesture()});
+ window.addEventListener('blur',()=>{hovered=false;releaseGesture();travel=null;rest()});
+ function sparkle(source,e) {
+  if (reduced.matches || !e.detail) return;
+  const r=source.getBoundingClientRect();
+  const x=Math.max(r.left,Math.min(e.clientX,r.right)), y=Math.max(r.top,Math.min(e.clientY,r.bottom));
+  const distances=[x-r.left,r.right-x,y-r.top,r.bottom-y];
+  const side=distances.indexOf(Math.min(...distances));
   const burst=document.createElement('span');
-  burst.className='mag-ring-burst';
-  burst.setAttribute('aria-hidden','true');
-  burst.style.left=e.clientX+'px'; burst.style.top=e.clientY+'px';
-  for (let i=0;i<8;i++) {
-   const spark=document.createElement('i');
-   const angle=i*Math.PI/4;
-   spark.style.setProperty('--spark-x',Math.cos(angle)*(25+i%3*10)+'px');
-   spark.style.setProperty('--spark-y',Math.sin(angle)*(25+i%3*10)+'px');
-   burst.append(spark);
+  burst.className='mag-ring-burst';burst.setAttribute('aria-hidden','true');
+  burst.style.left=(side===0?r.left:side===1?r.right:x)+'px';
+  burst.style.top=(side===2?r.top:side===3?r.bottom:y)+'px';
+  for(let i=0;i<5;i++){
+   const spark=document.createElement('i'),a=i*2*Math.PI/5;
+   spark.style.setProperty('--spark-x',Math.cos(a)*16+'px');
+   spark.style.setProperty('--spark-y',Math.sin(a)*16+'px');burst.append(spark);
   }
-  body.append(burst);
-  setTimeout(()=>burst.remove(),520);
- });
- new MutationObserver(() => {if(body.dataset.previewSkin === 'magician') arrangeDeck()})
+  body.append(burst);setTimeout(()=>burst.remove(),380);
+ }
+ function selectArtwork(e) {
+  if (!active()) return;
+  const wrapper=e.target.closest('.w');
+  if (!wrapper && !(suppressClick && e.detail)) return;
+  e.preventDefault();e.stopPropagation();
+  if (suppressClick && e.detail) return;
+  const index=cards.indexOf(wrapper);
+  if(index<0) return;
+  const source=wrapper.querySelector('.card'),count=cards.length;
+  const target=index+Math.round((position-index)/count)*count;
+  sparkle(source,e);
+  // The nearest card is already presented to the viewer. Square it up synchronously.
+  if(Math.round(position)===target) position=target;
+  moveTo(target,source);
+ }
+ deck.addEventListener('click',selectArtwork,true);
+ deck.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ') selectArtwork(e)},true);
+ new MutationObserver(()=>{if(active()) refreshCards()})
   .observe(deck,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  function showPanel(open, returnFocus = false) {
   panel.hidden = !open;
@@ -100,9 +165,10 @@
   const editing = body.classList.contains('edit');
   root.hidden = body.classList.contains('starting') || editing || gate.classList.contains('in');
   if (root.hidden) showPanel(false);
-  if (!editing && selected === 'magician') {body.dataset.previewSkin = selected; arrangeDeck()}
+  if (!editing && selected === 'magician') {body.dataset.previewSkin = selected; refreshCards(); wake()}
   else if (body.dataset.previewSkin) {
-   releaseGesture(); suppressClick = false;
+   releaseGesture(); travel=null; suppressClick=false; hovered=false; last=0;
+   cancelAnimationFrame(orbitFrame); orbitFrame=0; delete deck.dataset.orbiting;
    delete body.dataset.previewSkin;
    deck.querySelectorAll('[data-ring-front]').forEach(card => card.removeAttribute('data-ring-front'));
    resetArt();

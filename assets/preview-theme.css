@@ -101,9 +101,8 @@ body[data-preview-skin=magician]:not(.edit){
   & .tools{right:24px}
   & .hero-motion .sh{display:none}
   & .w .card{filter:none!important}
-  & .mag-deck-controls:not([hidden]){display:flex;gap:14px;align-items:center;justify-content:center;position:absolute;top:69%;left:50%;translate:-50% 0;z-index:4;color:var(--sub);font-size:13px;letter-spacing:.18em}
+  & .mag-deck-controls:not([hidden]){display:flex;gap:14px;align-items:center;justify-content:center;z-index:4;color:var(--sub);font-size:13px;letter-spacing:.18em}
   & .mag-deck-controls button{width:44px;height:44px;border-radius:50%;font-size:20px}
-  & #heroFix .copy{top:calc(69% + 60px);bottom:auto;left:50%;translate:-50% 0;width:96%}
   & #heroFix :is(.count,.hint){display:none}
  }
 }
@@ -116,38 +115,39 @@ body[data-preview-skin=magician]:not(.edit){
   & #heroFix :is(.count,.mobile-swipe-label){display:none}
   & .mag-deck-controls:not([hidden]){grid-area:controls;display:flex;gap:14px;align-items:center;justify-content:center}
   & .mag-deck-controls button{width:44px;height:44px;border-radius:50%;font-size:20px}
-  & #heroFix{--mobile-card-size:clamp(138px,min(60vw,34svh),270px);grid-template-areas:"stage stage" "controls controls" "copy copy";min-height:calc(100svh - 120px);align-content:center;gap:15px 8px}
   & .stats{grid-template-columns:1fr}
   & :is(.sheetIn,#about){padding-top:70px}
  }
 }
 
 body[data-preview-skin=magician]:not(.edit){
- & #heroFix{--ring-size:clamp(106px,min(16vw,26svh),214px);--ring-radius:clamp(105px,32vw,440px);background:radial-gradient(ellipse at 50% 42%,#fffef9 0 13%,transparent 58%),conic-gradient(from 152deg at 50% -12%,#fbf6e9,#fffdf7 17deg,#fae9c6 28deg,#fffdf7 44deg,#fbf6e9 70deg)}
- & #heroFix .scene{transform:none!important}
+ & #heroFix{--ring-size:clamp(90px,min(17vw,19svh),203px);--ring-radius:clamp(96px,min(32vw,38svh),412px);position:relative;inset:auto;display:grid;grid-template:"stage" auto "controls" auto "copy" auto / minmax(0,1fr);align-content:center;align-items:center;gap:clamp(8px,1.6svh,18px);min-height:100svh;padding:clamp(70px,9svh,94px) 0 22px;visibility:visible!important;background:radial-gradient(ellipse at 50% 42%,#fffef9 0 13%,transparent 58%),conic-gradient(from 152deg at 50% -12%,#fbf6e9,#fffdf7 17deg,#fae9c6 28deg,#fffdf7 44deg,#fbf6e9 70deg)}
+ & #spacer{display:none}
+ & #heroFix .stage{grid-area:stage;position:relative;inset:auto;width:100%;height:calc(var(--ring-size)*1.65 + var(--ring-radius)*.55 + 16px);perspective:none}
+ & #heroFix .scene,& #heroFix .stage .hero-items{position:absolute;inset:0;height:100%;transform:none!important}
+ & #heroFix .mag-deck-controls{grid-area:controls;position:relative;inset:auto;justify-self:center}
+ & #heroFix .copy{grid-area:copy;position:relative;inset:auto;justify-self:center;width:min(96%,640px);translate:none;transform:none!important;opacity:1!important}
+
  & #heroFix .hero-items{isolation:auto;touch-action:pan-y pinch-zoom}
  & #heroFix .hero-items::before{content:"";position:absolute;pointer-events:none;left:50%;top:50%;width:min(85%,980px);height:15%;transform:translate(-50%,-25%);border-radius:50%;background:radial-gradient(ellipse,#ddbd7680,transparent 70%)}
- & #heroFix .hero-items .w{position:absolute;left:50%;top:40%;margin:0!important;width:var(--ring-size)!important;height:var(--ring-size)!important;translate:-50% -50%;transform:perspective(1200px) rotateX(-12deg) rotateY(var(--ring-angle)) translateZ(var(--ring-radius))!important;transform-style:preserve-3d;z-index:var(--ring-layer)!important;transition:transform .42s ease-out}
+ & #heroFix .hero-items .w{position:absolute;left:50%;top:44%;margin:0!important;width:var(--ring-size)!important;height:var(--ring-size)!important;translate:-50% -50%;transform:perspective(1200px) rotateX(-12deg) rotateY(var(--ring-angle)) translateZ(var(--ring-radius)) rotateX(12deg)!important;transform-style:preserve-3d;z-index:var(--ring-layer)!important;opacity:1!important;transition:none}
  & #heroFix .hero-items[data-dragging] .w{transition:none}
  & #heroFix .w .hero-motion{backface-visibility:hidden;animation:none}
  & #heroFix .w .card{transform:none!important}
  & #heroFix .w::after{content:"✦";position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;transform:rotateY(180deg);backface-visibility:hidden;border:2px solid white;border-radius:16px;background:repeating-linear-gradient(45deg,#dfbd7124 0 1px,transparent 1px 12px),repeating-linear-gradient(-45deg,#dfbd7124 0 1px,transparent 1px 12px),linear-gradient(125deg,#fffef8,#f5e4bc);color:#aa8442;font:36px var(--serif);box-shadow:inset 0 0 0 5px #fff6df,inset 0 0 0 6px #d9be79}
  & .magician-art i{display:none}
 }
-@media(min-width:981px){
- body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items .w{top:34%}
-}
 @media(max-width:980px){
- body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items{height:clamp(205px,34svh,330px)}
- body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items .w{top:49%}
+ body[data-preview-skin=magician]:not(.edit) #heroFix{padding:14px 0 24px;min-height:calc(100svh - 120px)}
 }
+@media(prefers-reduced-motion:no-preference){
+ body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items .hero-motion,
+ body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items .w::after{animation:mag-bob 5.6s ease-in-out var(--bob-delay,0s) infinite alternate paused}
+ body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items[data-orbiting] .hero-motion,
+ body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items[data-orbiting] .w::after{animation-play-state:running}
+}
+@keyframes mag-bob{from{translate:0 -3px}to{translate:0 3px}}
 .mag-ring-burst{position:fixed;z-index:95;pointer-events:none;width:0;height:0}
-.mag-ring-burst::before,.mag-ring-burst i{content:"";position:absolute;pointer-events:none}
-.mag-ring-burst::before{inset:-15px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fff 5%,#ffd892ac 24%,transparent 72%);animation:mag-flash .28s ease-out both}
-.mag-ring-burst i{width:8px;height:8px;background:#dba64a;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);animation:mag-spark .48s ease-out both}
-@keyframes mag-flash{to{opacity:0;transform:scale(2.4)}}
-@keyframes mag-spark{to{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(.3)}}
-@media(prefers-reduced-motion:reduce){
- body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items .w{transition:none}
- .mag-ring-burst{display:none}
-}
+.mag-ring-burst i{position:absolute;width:4px;height:1px;background:#ba935c;animation:mag-spark .36s ease-out both}
+@keyframes mag-spark{to{opacity:0;transform:translate(var(--spark-x),var(--spark-y)) scale(.4)}}
+@media(prefers-reduced-motion:reduce){.mag-ring-burst{display:none}}
