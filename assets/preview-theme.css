@@ -443,6 +443,7 @@ html:has(body[data-preview-skin=magician]:not(.edit))::-webkit-scrollbar-thumb:h
 
 
 
+
 /* ==========================================================================
    Magician 2.0 — hero stage, card-table scenery, playful interactions.
    Appended after the original theme so these rules win by source order.
@@ -600,6 +601,7 @@ body[data-preview-skin=magician]:not(.edit) #heroFix .w .card{
 }
 body[data-preview-skin=magician]:not(.edit) #heroFix .w[data-ring-front] .card{
  box-shadow:0 26px 48px -28px #6f4f228c,0 18px 50px -18px #ffbe6333,0 0 0 1px #ffffffcc inset,0 0 0 2px #fff inset;
+ filter:none!important;
 }
 
 /* ---- deck proportions on desktop: a little more depth, a little less overlap ---- */
