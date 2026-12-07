@@ -75,7 +75,7 @@ body[data-preview-skin=magician]:not(.edit){
  & .brand{color:var(--ink)}
  & .brand .blogo{background:linear-gradient(145deg,#fff,#f0ede8);border:1px solid #dedad4;box-shadow:0 8px 20px -14px #675c70}
  & .blogo .pic{background:transparent;filter:drop-shadow(0 1px 1px #443a4d70)}
- & #contact{margin-top:90px;min-height:92svh;isolation:isolate;background:radial-gradient(ellipse at 50% 105%,#79503a 0,transparent 49%),radial-gradient(ellipse at 12% 20%,#38264c,transparent 52%),linear-gradient(140deg,#141421,#1b2035 66%,#292036)}
+ & #contact{margin-top:0;min-height:92svh;isolation:isolate;background:radial-gradient(ellipse at 50% 105%,#79503a 0,transparent 49%),radial-gradient(ellipse at 12% 20%,#38264c,transparent 52%),linear-gradient(140deg,#141421,#1b2035 66%,#292036)}
  & #contact::before,& #contact::after{content:"✦";position:absolute;pointer-events:none;left:3%;top:16%;width:clamp(34px,7vw,96px);aspect-ratio:5/7;display:grid;place-items:center;border:1px solid #ead4ac55;border-radius:12%;color:#f1dcbd85;background:linear-gradient(145deg,#9e83be30,#fff0);rotate:-17deg}
  & #contact::after{content:"♢";left:auto;top:auto;right:4%;bottom:17%;rotate:14deg}
  & #contact .energy-orb{width:132px;height:132px}
