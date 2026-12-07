@@ -565,7 +565,11 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--or);outline-offset:
  .site-header .mk{left:3px;top:3px;bottom:3px}
  .site-header .tools .lang{display:flex;align-items:center;justify-content:center;gap:4px;min-width:62px;min-height:44px;padding:7px 8px;font-size:12px;line-height:1.2;letter-spacing:0;white-space:nowrap}
  #spacer{display:none}
- #heroFix{--mobile-card-size:clamp(136px,min(74vw,42svh),350px);position:relative;inset:auto;display:grid;grid-template:"copy copy" auto "stage stage" auto "swipe count" auto / minmax(0,1fr) auto;align-items:center;gap:10px 8px;min-width:0;padding:clamp(15px,3.6vh,28px) 0 calc(18px + env(safe-area-inset-bottom,0px));overflow:hidden}
+ #heroFix{--mobile-card-size:74vw;position:relative;inset:auto;display:grid;grid-template:"copy copy" auto "stage stage" auto "swipe count" auto / minmax(0,1fr) auto;align-items:center;gap:10px 8px;min-width:0;padding:clamp(15px,3.6vh,28px) 0 calc(18px + env(safe-area-inset-bottom,0px));overflow:hidden}
+ /* Keep the carousel sized on engines without small viewport units. */
+ @supports (width:clamp(136px,min(74vw,42vh),350px)){#heroFix{--mobile-card-size:clamp(136px,min(74vw,42vh),350px)}}
+ @supports (width:clamp(136px,min(74vw,42svh),350px)){#heroFix{--mobile-card-size:clamp(136px,min(74vw,42svh),350px)}}
+ body:not(.edit) #heroFix .w .card{height:100%}
  #heroFix .big{top:52%;font-size:min(20vw,192px);-webkit-text-stroke-color:#ffffff12}
  #heroFix .copy{grid-area:copy;position:relative;inset:auto;width:min(100%,590px);max-width:none;justify-self:center;padding-inline:var(--mobile-edge);text-align:center;overflow-wrap:anywhere}
  #heroFix .copy small{font-size:10px;letter-spacing:.19em}
@@ -705,6 +709,7 @@ body:not(.edit) :is(#heroFix .w .card,#grid .tile,.gmedia,.work-view .lbc) img{p
 }
 </style>
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
+<link rel="stylesheet" href="./assets/preview-theme.css">
 </head>
 <body class="starting">
 <div id="startup"><i class="intro-panel intro-panel-top"></i><i class="intro-panel intro-panel-bottom"></i><i class="intro-flash"></i>
@@ -788,7 +793,18 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 <div class="blob b1"></div><div class="blob b2"></div>
 <header class="site-header">
 <a class="logo" href="#" data-go="0"><img class="brand-mark" src="./assets/zengzan-logo.svg" width="38" height="36" alt="" aria-hidden="true"><span>Zengzan</span></a>
-<div class="tools"><div class="modes" id="modes"><i class="mk" id="mk"></i><button class="on" data-m="view" data-en="Preview">预览</button><button data-m="edit" data-en="Creator">创作者</button></div><button class="lang" id="lang">中 / <b>EN</b></button></div>
+<div class="tools"><aside class="preview-theme" id="previewTheme" hidden>
+  <button type="button" id="previewThemeToggle" aria-expanded="false" aria-controls="previewThemePanel">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><rect x="4" y="4" width="11" height="16" rx="2" transform="rotate(-14 9.5 12)"/><rect x="10" y="3" width="11" height="17" rx="2" transform="rotate(10 15.5 11.5)"/><path d="m15.5 8 2.4 3.5-2.4 3.5-2.4-3.5z"/></svg>
+    <span class="preview-theme-sr" data-en="Choose theme">选择主题</span>
+  </button>
+  <div class="preview-theme-panel" id="previewThemePanel" role="group" aria-labelledby="previewThemeTitle" hidden>
+    <p id="previewThemeTitle" data-en="Preview theme">预览主题</p>
+    <button type="button" data-preview-choice="default" aria-pressed="true"><i aria-hidden="true">✦</i><span data-en="Default">默认</span></button>
+    <button type="button" data-preview-choice="magician" aria-pressed="false"><i aria-hidden="true">♠</i><span data-en="Magician">魔术师</span></button>
+  </div>
+</aside>
+<div class="modes" id="modes"><i class="mk" id="mk"></i><button class="on" data-m="view" data-en="Preview">预览</button><button data-m="edit" data-en="Creator">创作者</button></div><button class="lang" id="lang">中 / <b>EN</b></button></div>
 <div class="top"><nav class="nav" id="nav">
   <span class="sl" id="sl"></span>
   <a href="#" data-go="hero" data-en="Work">作品</a>
@@ -799,8 +815,10 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 </header>
 
 <section id="heroFix">
+  <div class="magician-art" id="magicianArt" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="big" id="big">VISUAL<br>DESIGN</div>
   <div class="stage"><div class="scene" id="scene"></div></div>
+  <div class="mag-deck-controls"><button type="button" aria-label="上一张 / Previous">‹</button><output aria-live="polite"></output><button type="button" aria-label="下一张 / Next">›</button></div>
   <div class="copy" id="copy">
     <small>AMAZON VISUAL DESIGNER</small>
     <h1 class="ed multi" data-en="Visual storytelling,<br>made for Amazon products">为亚马逊商品而生的<br>视觉叙事</h1>
@@ -1744,7 +1762,7 @@ function enableDetailZoom(box,layer){
 }
 function lightbox(c,srcEl){
  if(activeLightbox)return;
- document.querySelector('.touch-preview.out')?.remove();
+ document.querySelector('.touch-preview.out,.orbit-preview.out')?.remove();
  const clicked=srcEl||c;
  const homeSource=!srcEl&&c.closest?.('#heroFix')?c.querySelector('img.pic'):null;
  const workId=workIdFromCard(c);
@@ -1758,7 +1776,9 @@ function lightbox(c,srcEl){
  const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
- const compact=touch||viewWidth<=980;
+ const magicianSource=!srcEl&&document.body?.dataset?.previewSkin==='magician'?c.closest?.('#heroFix .w'):null;
+ const orbitPreview=!!magicianSource&&viewWidth>980&&matchMedia('(hover:hover) and (pointer:fine)').matches;
+ const compact=touch||viewWidth<=980||orbitPreview;
  const deferRefinement=compact&&!reduce,refinements=[];
  let refinementTimer=0,dst=null,frame1=0,frame2=0,closing=false,finished=false;
  const l=document.createElement('div');l.className='lb';
@@ -1828,7 +1848,7 @@ function lightbox(c,srcEl){
  box.appendChild(clone);l.appendChild(box);
  const dismiss=document.createElement('button');dismiss.className='lb-close';dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label',lang==='en'?'Close image':'关闭图片');l.appendChild(dismiss);
  if(share)l.appendChild(share);
- if(compact)l.classList.add('touch-preview');
+ if(compact)l.classList.add(orbitPreview?'orbit-preview':'touch-preview');
  const host=srcEl?galScroll.parentElement:document.body;
  host.appendChild(l);
  const ar=origin.offsetWidth&&origin.offsetHeight?origin.offsetWidth/origin.offsetHeight:1;
@@ -1894,7 +1914,7 @@ function lightbox(c,srcEl){
   if(touch)document.documentElement.style.overflow=prevOverflow;
   if(typeof location!=='undefined'&&location.hash.startsWith('#work=')&&typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'',location.pathname+location.search);
   document.removeEventListener('keydown',onKey,true);
-  if(restoreFocus&&clicked.isConnected&&!clicked.closest?.('[inert],.gal:not(.in)'))clicked.focus({preventScroll:true});
+  if(restoreFocus&&clicked.isConnected&&!clicked.closest?.('[inert],.gal:not(.in)'))(magicianSource||clicked).focus({preventScroll:true});
  };
  if(srcEl)l.disposeGalleryView=finish;
  const close=()=>{
@@ -1939,7 +1959,7 @@ function lightbox(c,srcEl){
  const detail=l.classList.contains('work-view');
  if(detail){clone.removeAttribute('tabindex');enableDetailZoom(box,l)}
  const focusables=[detail?box:null,share,dismiss].filter(Boolean);
- const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();const index=focusables.indexOf(document.activeElement);focusables[(index+1)%focusables.length].focus()}else if(!(detail&&document.activeElement===box)&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();const index=focusables.indexOf(document.activeElement);focusables[magicianSource&&e.shiftKey?(index<0?focusables.length-1:(index+focusables.length-1)%focusables.length):(index+1)%focusables.length].focus()}else if(!(detail&&document.activeElement===box)&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
  document.addEventListener('keydown',onKey,true);l.onclick=close;l.requestClose=close;
  if(!openingImage)startOpening();
  else{
@@ -2086,7 +2106,10 @@ links[0].classList.add('on');setTimeout(moveSl,100);document.fonts&&document.fon
 function pos(id){
  if(id==='hero')return 0;
  const target=$('#'+id);
- if(!mobileHero.matches)return id==='wall'?innerHeight:target.offsetTop;
+ if(!mobileHero.matches){
+  if(id==='wall')return document.body.dataset.previewSkin==='magician'?$('#heroFix').offsetHeight:innerHeight;
+  return target.offsetTop;
+ }
  const header=$('.site-header').getBoundingClientRect();
  return Math.max(0,scrollY+target.getBoundingClientRect().top-header.height-8);
 }
@@ -2105,7 +2128,7 @@ addEventListener('scroll',()=>{
 /* wheel takeover between hero and wall */
 let lock=false;
 addEventListener('wheel',e=>{
- if(activeLightbox||mobileHero.matches||lock||document.querySelector('.gate.in'))return;const y=scrollY,h=innerHeight;
+ if(document.body.dataset.previewSkin==='magician'||activeLightbox||mobileHero.matches||lock||document.querySelector('.gate.in'))return;const y=scrollY,h=innerHeight;
  if(y<h*.45&&e.deltaY>8){e.preventDefault();lock=true;scrollTo({top:h,behavior:'smooth'});setTimeout(()=>lock=false,1100)}
  else if(y>h*.9&&y<h*1.08&&e.deltaY<-8){e.preventDefault();lock=true;scrollTo({top:0,behavior:'smooth'});setTimeout(()=>lock=false,1100)}
 },{passive:false});
@@ -2952,5 +2975,6 @@ draftReady=(async()=>{
  }
 })();
 </script>
+<script src="./assets/preview-theme.js"></script>
 </body>
 </html>
