@@ -709,6 +709,7 @@ body:not(.edit) :is(#heroFix .w .card,#grid .tile,.gmedia,.work-view .lbc) img{p
 }
 </style>
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
+<link rel="stylesheet" href="./assets/preview-theme.css">
 </head>
 <body class="starting">
 <div id="startup"><i class="intro-panel intro-panel-top"></i><i class="intro-panel intro-panel-bottom"></i><i class="intro-flash"></i>
@@ -803,6 +804,7 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 </header>
 
 <section id="heroFix">
+  <div class="magician-art" id="magicianArt" aria-hidden="true"></div>
   <div class="big" id="big">VISUAL<br>DESIGN</div>
   <div class="stage"><div class="scene" id="scene"></div></div>
   <div class="copy" id="copy">
@@ -913,6 +915,17 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
     </div>
   </div>
 </div>
+<aside class="preview-theme" id="previewTheme" hidden>
+  <button type="button" id="previewThemeToggle" aria-expanded="false" aria-controls="previewThemePanel">
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><rect x="4" y="4" width="11" height="16" rx="2" transform="rotate(-14 9.5 12)"/><rect x="10" y="3" width="11" height="17" rx="2" transform="rotate(10 15.5 11.5)"/><path d="m15.5 8 2.4 3.5-2.4 3.5-2.4-3.5z"/></svg>
+    <span class="preview-theme-sr" data-en="Choose theme">选择主题</span>
+  </button>
+  <div class="preview-theme-panel" id="previewThemePanel" role="group" aria-labelledby="previewThemeTitle" hidden>
+    <p id="previewThemeTitle" data-en="Preview theme">预览主题</p>
+    <button type="button" data-preview-choice="default" aria-pressed="true"><i aria-hidden="true">✦</i><span data-en="Default">默认</span></button>
+    <button type="button" data-preview-choice="magician" aria-pressed="false"><i aria-hidden="true">♠</i><span data-en="Magician">魔术师</span></button>
+  </div>
+</aside>
 <div class="cur" id="cur"></div><div class="ring" id="ring"></div>
 
 <script src="github-sync.js?v=creator-capacity"></script>
@@ -2956,5 +2969,6 @@ draftReady=(async()=>{
  }
 })();
 </script>
+<script src="./assets/preview-theme.js"></script>
 </body>
 </html>

@@ -1,0 +1,43 @@
+/* Preview-only control: no layout or behavior changes to existing controls. */
+.preview-theme{position:fixed;z-index:55;left:max(12px,env(safe-area-inset-left,0px));top:46%;color:#f4e8da}
+.preview-theme[hidden],.preview-theme-panel[hidden]{display:none}
+#previewThemeToggle{display:grid;place-items:center;width:44px;height:44px;border:1px solid #f5dfb650;border-radius:14px;background:#211c1ef2;box-shadow:0 6px 22px #0003}
+#previewThemeToggle:hover,#previewThemeToggle[aria-expanded=true]{border-color:#dbac77}
+.preview-theme-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.preview-theme-panel{position:absolute;left:calc(100% + 8px);top:0;width:176px;max-width:calc(100vw - 76px);padding:10px;display:grid;gap:4px;border:1px solid #f5dfb650;border-radius:14px;background:#211c1e;box-shadow:0 8px 32px #0004}
+.preview-theme-panel p{font:11px/1.4 var(--sans);letter-spacing:.09em;color:#d9c2ae;padding:3px 6px 6px}
+.preview-theme-panel button{width:100%;min-height:44px;display:flex;align-items:center;gap:8px;text-align:left;border:1px solid transparent;border-radius:8px;padding:6px 8px;font:14px/1.25 var(--sans)}
+.preview-theme-panel button:hover{background:#fff1}
+.preview-theme-panel button[aria-pressed=true]{border-color:#e1b58583;background:#e1b58520}
+.preview-theme-panel i{display:grid;place-items:center;width:23px;height:29px;border:1px solid #e1b58583;border-radius:4px;color:#f0c99c;font:15px/1 var(--serif)}
+
+/* Magician: paint only. No geometry, transforms, transition or animation overrides. */
+body[data-preview-skin=magician]:not(.edit){--mag-paper:#f7f2e9;--mag-ink:#282037;--mag-muted:#62536d;--mag-red:#8b3049;--mag-line:#61436646;background:var(--mag-paper);color:var(--mag-ink)}
+body[data-preview-skin=magician]:not(.edit) #heroFix{background:radial-gradient(ellipse at 55% 29%,#fffaf1d9 12%,transparent 65%),radial-gradient(ellipse at 94% 82%,#daccdfab,transparent 54%),radial-gradient(ellipse at 0 0,#eed1c5c4,transparent 55%)}
+.magician-art{display:none}
+body[data-preview-skin=magician]:not(.edit) .magician-art{display:block;position:absolute;inset:-16px;pointer-events:none;background:url("./magician-cards.svg") center center/100% 100% no-repeat}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ body[data-preview-skin=magician]:not(.edit) .magician-art{transform:translate3d(var(--mag-x,0px),var(--mag-y,0px),0);transition:transform .42s ease-out}
+}
+body[data-preview-skin=magician]:not(.edit) #heroFix .big{-webkit-text-stroke-color:#563b6940}
+body[data-preview-skin=magician]:not(.edit) :is(.copy p,.hint,.count,.mobile-swipe-label,.modes button,.nav a,.chip,.stat>span,.step p,.work-total){color:var(--mag-muted)}
+body[data-preview-skin=magician]:not(.edit) :is(.copy small,.count b,.step em,.tools .lang b,.sec-h h2 em){color:var(--mag-red)}
+body[data-preview-skin=magician]:not(.edit) :is(.nav,.modes,.tools .lang){background:#fffbf0e8;border-color:var(--mag-line)}
+body[data-preview-skin=magician]:not(.edit) .nav{box-shadow:0 10px 26px #4e2a4a18}
+body[data-preview-skin=magician]:not(.edit) :is(.nav a.on,.modes button.on){color:#432039}
+body[data-preview-skin=magician]:not(.edit) :is(.sl,.mk){background:#eedbe0;box-shadow:inset 0 0 0 1px #a660783f}
+body[data-preview-skin=magician]:not(.edit) :is(.sheetIn,#about){background:var(--mag-paper)}
+body[data-preview-skin=magician]:not(.edit) .sheetIn{box-shadow:0 -24px 70px #48234228,0 -1px 0 var(--mag-line)}
+body[data-preview-skin=magician]:not(.edit) :is(.stat,.step,.chip){border-color:var(--mag-line)}
+body[data-preview-skin=magician]:not(.edit) .chip.on{background:var(--mag-red);border-color:var(--mag-red);color:#fff9ef}
+body[data-preview-skin=magician]:not(.edit) :is(#heroFix .w .card,#grid .tile){border-color:#ab7a80}
+body[data-preview-skin=magician]:not(.edit) :is(#heroFix .w .card,#grid .tile):not(:focus-visible){outline:1px solid #fffaed9e;outline-offset:-2px}
+body[data-preview-skin=magician]:not(.edit) :is(.cap,.gcap,#contact,.gal,.lb,.gate,.toast){color:#f2eee8}
+body[data-preview-skin=magician]:not(.edit) .ring:not(.v):not(.s){border-color:#725575}
+body[data-preview-skin=magician]:not(.edit) .preview-theme{color:#f8e6d5}
+body[data-preview-skin=magician]:not(.edit) :is(#previewThemeToggle,.preview-theme-panel){background:#49263f;border-color:#a97987}
+@media(max-width:980px){
+ .preview-theme{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ .preview-theme-panel{top:auto;bottom:0}
+ body[data-preview-skin=magician]:not(.edit) .site-header{background:#f7f2e9;border-color:var(--mag-line)}
+}
