@@ -284,3 +284,18 @@ body[data-preview-skin=magician]:not(.edit) #contact .bc{transition:border-color
   transform:translate(-30%,-54%) rotate(10deg);box-shadow:1px 1px 2px #735c3a35
  }
 }
+
+/* An explicit paint fallback for mobile WebViews' filter/gallery surface. */
+@media (max-width:980px) {
+ body[data-preview-skin=magician]:not(.edit) .sheet,
+ body[data-preview-skin=magician]:not(.edit) #sheetIn {
+  color-scheme:only light;
+  color:#18181b;
+  background-color:#fafaf8;
+  background-image:linear-gradient(#fafaf8,#fafaf8);
+ }
+ body[data-preview-skin=magician]:not(.edit) #sheetIn{border-radius:0;box-shadow:none}
+ body[data-preview-skin=magician]:not(.edit) #sheetIn .work-total{color:#64615b}
+ body[data-preview-skin=magician]:not(.edit) #sheetIn .chip{color:#18181b;border-color:#dedbd3;background:#fff}
+ body[data-preview-skin=magician]:not(.edit) #sheetIn .chip.on{border-color:#ff9900;background:#fff0d8}
+}
