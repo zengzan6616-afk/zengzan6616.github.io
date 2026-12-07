@@ -14,6 +14,7 @@
  const controls = hero.querySelector('.mag-deck-controls');
  const deck = hero.querySelector('.hero-items');
  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+ const compactStage=matchMedia('(max-width:980px), (hover:none) and (pointer:coarse)');
  const output = controls.querySelector('output');
  let cards = [], position = 0, gesture = null, travel = null, suppressClick = false;
  let orbitFrame = 0, last = 0, resumeAt = 0, visible = true;
@@ -29,11 +30,17 @@
   if (!count) return;
   const front=((Math.round(position)%count)+count)%count;
   cards.forEach((card,index)=>{
-   const angle=(index-position)*360/count;
+   const delta=index-position;
+   if (compactStage.matches) {
+    const slot=delta-count*Math.round(delta/count);
+    card.style.setProperty('--slide-slot',String(slot));
+    card.toggleAttribute('data-offstage',Math.abs(slot)>1.6);
+   }
+   const angle=delta*360/count;
    card.style.setProperty('--ring-angle',angle+'deg');
    const depth=Math.cos(angle*Math.PI/180);
    card.style.setProperty('--ring-layer',String(Math.round(1000+999*depth)));
-   card.style.setProperty('--front-scale',String(1+.09*Math.max(0,depth)**4));
+   card.style.setProperty('--front-weight',String(Math.max(0,depth)**3));
    card.toggleAttribute('data-ring-front',index===front);
   });
   const label=[front+1,count].map(n=>String(n).padStart(2,'0')).join(' / ');
@@ -73,7 +80,7 @@
    if (t===1) finishMove(move);
    else {position=move.from+(move.to-move.from)*(1-(1-t)**3);renderRing()}
   } else {
-   const idle=!reduced.matches && cards.length>1 && !gesture && !hero.querySelector(':focus-visible') &&
+   const idle=!compactStage.matches && !reduced.matches && cards.length>1 && !gesture && !hero.querySelector(':focus-visible') &&
     !document.querySelector('.lb,.gate.in,.gal.in') && panel.hidden && now>=resumeAt;
    deck.toggleAttribute('data-orbiting',idle);
    if (idle) {position+=dt/13500;renderRing()}
@@ -108,14 +115,17 @@
  controls.lastElementChild.onclick=()=>moveTo(Math.round(travel?.to??position)+1);
  function releaseGesture() {
   if (!gesture) return;
-  const {id,drag}=gesture;gesture=null;delete deck.dataset.held;
+  const {id,drag,start}=gesture;gesture=null;delete deck.dataset.held;
   if (deck.hasPointerCapture(id)) deck.releasePointerCapture(id);
-  if (drag) moveTo(Math.round(position)); else rest();
+  if (!drag) {rest();return}
+  const distance=position-start;
+  const advance=compactStage.matches && Math.abs(distance)>.16;
+  moveTo(advance?Math.round(start)+Math.sign(distance):Math.round(position));
  }
  deck.addEventListener('pointerdown',e=>{
   if (!active() || !e.isPrimary || e.button!==0) return;
   suppressClick=false;travel=null;delete deck.dataset.presenting;deck.dataset.held='';rest();
-  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,start:position,drag:false};
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,start:position,stride:compactStage.matches?(cards[0]?.offsetWidth||innerWidth*.74)+12:Math.max(72,Math.min(innerWidth*.24,158)),drag:false};
  });
  window.addEventListener('pointermove',e=>{
   if (gesture?.id!==e.pointerId) return;
@@ -126,7 +136,9 @@
    if (Math.abs(dy)>=Math.abs(dx)) {releaseGesture();return}
    gesture.drag=true;deck.setPointerCapture(e.pointerId);
   }
-  position=gesture.start-dx/Math.max(72,Math.min(innerWidth*.24,158));renderRing();
+  const steps=-dx/gesture.stride;
+  position=gesture.start+(compactStage.matches?Math.max(-1,Math.min(1,steps)):steps);
+  renderRing();
  });
  for (const name of ['pointerup','pointercancel'])
   window.addEventListener(name,e=>{if(gesture?.id===e.pointerId) releaseGesture()});
@@ -165,6 +177,11 @@
  }
  deck.addEventListener('click',selectArtwork,true);
  deck.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ') selectArtwork(e)},true);
+ compactStage.addEventListener('change',()=>{
+  if (!active()) return;
+  releaseGesture();travel=null;delete deck.dataset.presenting;
+  position=Math.round(position);rest();refreshCards();
+ });
  new MutationObserver(()=>{if(active()) refreshCards()})
   .observe(deck,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  // The default layout snaps to one viewport. This layout uses the actual wall anchor.
