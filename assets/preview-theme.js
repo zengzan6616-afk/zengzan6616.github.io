@@ -11,6 +11,28 @@
  let frame = 0, offsetX = 0, offsetY = 0;
  let selected = 'default';
 
+ const controls = hero.querySelector('.mag-deck-controls');
+ const deck = hero.querySelector('.hero-items');
+ let front = 0;
+ const poses = [[0,0,-3,1],[24,10,7,.96],[-22,18,-9,.92],[20,25,11,.88],[0,31,-4,.84]];
+ function arrangeDeck(step = 0) {
+  const cards = [...deck.querySelectorAll('.w:not([hidden])')];
+  if (!cards.length) {controls.hidden = true; return}
+  controls.hidden = false;
+  front = (front + step + cards.length) % cards.length;
+  cards.forEach((card,index) => {
+   const rank = (index - front + cards.length) % cards.length;
+   const [x,y,angle,scale] = poses[Math.min(rank,poses.length-1)];
+   card.style.setProperty('--deck-pose', `translate(${x}%,${y}%) rotate(${angle}deg) scale(${scale})`);
+   card.style.setProperty('--deck-layer', String(cards.length-rank));
+   card.style.setProperty('--deck-visibility', rank < poses.length ? 'visible' : 'hidden');
+  });
+  controls.querySelector('output').textContent = [front+1,cards.length].map(n=>String(n).padStart(2,'0')).join(' / ');
+ }
+ controls.firstElementChild.onclick = () => arrangeDeck(-1);
+ controls.lastElementChild.onclick = () => arrangeDeck(1);
+ new MutationObserver(() => {if(body.dataset.previewSkin === 'magician') arrangeDeck()})
+  .observe(deck,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
  function showPanel(open, returnFocus = false) {
   panel.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
@@ -21,7 +43,7 @@
   const editing = body.classList.contains('edit');
   root.hidden = body.classList.contains('starting') || editing || gate.classList.contains('in');
   if (root.hidden) showPanel(false);
-  if (!editing && selected === 'magician') body.dataset.previewSkin = selected;
+  if (!editing && selected === 'magician') {body.dataset.previewSkin = selected; arrangeDeck()}
   else { delete body.dataset.previewSkin; resetArt(); }
  }
  toggle.addEventListener('click', () => showPanel(panel.hidden));
