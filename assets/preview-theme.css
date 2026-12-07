@@ -258,3 +258,29 @@ body[data-preview-skin=magician]:not(.edit) #contact .bc{transition:border-color
  html:has(body[data-preview-skin=magician]:not(.edit)),
  body[data-preview-skin=magician]:not(.edit){color-scheme:only light}
 }
+
+/* Magician mobile filters: card-back rail and a suit-marked progress thumb. */
+@media (max-width:980px) {
+ body[data-preview-skin=magician]:not(.edit) .chip-strip:has(> .chip-track:not([hidden])){padding-bottom:11px}
+ body[data-preview-skin=magician]:not(.edit) .chip-track:not([hidden]){
+  bottom:4px;height:6px;overflow:visible;
+  background:repeating-linear-gradient(45deg,#b58a4434 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,#b58a4434 0 1px,transparent 1px 5px),#f1e4c7;
+  box-shadow:inset 0 0 0 1px #b18d5652;
+  -webkit-backdrop-filter:none;backdrop-filter:none
+ }
+ body[data-preview-skin=magician]:not(.edit) .chip-track i{
+  position:relative;background:linear-gradient(180deg,#e3c68e,#b88b43);
+  box-shadow:inset 0 1px #fff0c9b8,0 1px 3px #604b2d30
+ }
+ body[data-preview-skin=magician]:not(.edit) .chip-track i::before,
+ body[data-preview-skin=magician]:not(.edit) .chip-track i::after{
+  content:"";position:absolute;left:50%;top:50%;width:13px;height:16px;
+  box-sizing:border-box;border:1px solid #b89457;border-radius:3px;
+  background:linear-gradient(145deg,#fffdf4,#f4e6c3)
+ }
+ body[data-preview-skin=magician]:not(.edit) .chip-track i::before{transform:translate(-62%,-48%) rotate(-15deg)}
+ body[data-preview-skin=magician]:not(.edit) .chip-track i::after{
+  content:"♠";display:grid;place-items:center;color:#745326;font:11px/1 Georgia,serif;
+  transform:translate(-30%,-54%) rotate(10deg);box-shadow:1px 1px 2px #735c3a35
+ }
+}
