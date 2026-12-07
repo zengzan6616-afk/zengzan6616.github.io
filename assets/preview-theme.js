@@ -38,9 +38,6 @@
    showPanel(false, true);
   }
  });
- root.addEventListener('focusout', event => {
-  if (event.relatedTarget && !root.contains(event.relatedTarget)) showPanel(false);
- });
  document.addEventListener('pointerdown', event => {
   if (!panel.hidden && !root.contains(event.target)) showPanel(false);
  }, {passive:true});
