@@ -186,31 +186,6 @@
  });
  new MutationObserver(()=>{if(active()) refreshCards()})
   .observe(deck,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
- // The default layout snaps to one viewport. This layout uses the actual wall anchor.
- let wheelDirection=0, snapStarted=0, lastWheel=0;
- window.addEventListener('wheel',e=>{
-  if (!active() || !finePointer.matches || mobileHero.matches || e.defaultPrevented || !e.cancelable ||
-      e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || Math.abs(e.deltaX)>Math.abs(e.deltaY) ||
-      e.target.closest?.('dialog,input,textarea,select,.preview-theme') || !panel.hidden ||
-      document.querySelector('.lb,.gal.in,.gate.in,dialog[open]')) return;
-  const now=performance.now(), direction=Math.sign(e.deltaY);
-  if (!direction) return;
-  const wall=pos('wall'), y=scrollY;
-  if (wheelDirection) {
-   const atTarget=Math.abs(y-(wheelDirection>0?wall:0))<=4;
-   const continuing=direction===wheelDirection && now-lastWheel<180;
-   if (continuing || (!atTarget && now-snapStarted<1100)) {
-    e.preventDefault();lastWheel=now;return;
-   }
-   wheelDirection=0;
-  }
-  const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);
-  if (!(delta>8 && y<Math.min(wall,innerHeight)*.45 ||
-        delta< -8 && y>=wall-innerHeight*.10 && y<=wall+4)) return;
-  e.preventDefault();
-  wheelDirection=direction;snapStarted=lastWheel=now;
-  scrollTo({top:direction>0?wall:0,behavior:reduced.matches?'instant':'smooth'});
- },{passive:false});
  function showPanel(open, returnFocus = false) {
   panel.hidden = !open;
   toggle.setAttribute('aria-expanded', String(open));
@@ -223,7 +198,7 @@
   if (root.hidden) showPanel(false);
   const skin = editing || selected === 'default' ? '' : selected;
   if (body.dataset.previewSkin === 'magician' && skin !== 'magician') {
-   releaseGesture(); travel=null; delete deck.dataset.presenting; wheelDirection=0; suppressClick=false;  last=0;
+   releaseGesture(); travel=null; delete deck.dataset.presenting; suppressClick=false;  last=0;
    cancelAnimationFrame(orbitFrame); orbitFrame=0; delete deck.dataset.orbiting;
    deck.querySelectorAll('[data-ring-front]').forEach(card => card.removeAttribute('data-ring-front'));
    resetArt();clearContactGlow();

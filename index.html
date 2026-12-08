@@ -711,6 +711,7 @@ body:not(.edit) :is(#heroFix .w .card,#grid .tile,.gmedia,.work-view .lbc) img{p
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
 <link rel="stylesheet" href="./assets/preview-theme.css">
 <link rel="stylesheet" href="./assets/halloween-theme.css?v=steady-flight">
+<link rel="stylesheet" href="./assets/preview-pointers.css">
 </head>
 <body class="starting">
 <div id="startup"><i class="intro-panel intro-panel-top"></i><i class="intro-panel intro-panel-bottom"></i><i class="intro-flash"></i>
@@ -2123,8 +2124,18 @@ const nav=$('#nav'),links=$$('.nav a'),sl=$('#sl');let cur=links[0];
 function moveSl(){sl.style.width=cur.offsetWidth+'px';sl.style.transform=`translateX(${cur.offsetLeft}px)`}
 function setActive(a){if(a===cur)return;links.forEach(l=>l.classList.toggle('on',l===a));cur=a;moveSl()}
 links[0].classList.add('on');setTimeout(moveSl,100);document.fonts&&document.fonts.ready.then(moveSl);
+const previewWheelPointer=matchMedia('(any-hover:hover) and (any-pointer:fine)');
+function previewWallTop(){
+ const sheet=$('#sheetIn');
+ const sectionTop=scrollY+sheet.parentElement.getBoundingClientRect().top;
+ const headerHeight=$('.site-header').getBoundingClientRect().height;
+ const padding=parseFloat(getComputedStyle(sheet).paddingTop)||0;
+ const overlap=Math.max(0,headerHeight+8-padding);
+ return Math.max(0,Math.round(sectionTop-overlap));
+}
 function pos(id){
  if(id==='hero')return 0;
+ if(id==='wall'&&document.body.dataset.previewSkin&&previewWheelPointer.matches)return previewWallTop();
  const target=$('#'+id);
  if(!mobileHero.matches&&document.body.dataset.previewSkin!=='halloween'){
   if(id==='wall')return document.body.dataset.previewSkin==='magician'?$('#heroFix').offsetHeight:innerHeight;
@@ -2151,6 +2162,34 @@ addEventListener('wheel',e=>{
  if(document.body.dataset.previewSkin||activeLightbox||mobileHero.matches||lock||document.querySelector('.gate.in'))return;const y=scrollY,h=innerHeight;
  if(y<h*.45&&e.deltaY>8){e.preventDefault();lock=true;scrollTo({top:h,behavior:'smooth'});setTimeout(()=>lock=false,1100)}
  else if(y>h*.9&&y<h*1.08&&e.deltaY<-8){e.preventDefault();lock=true;scrollTo({top:0,behavior:'smooth'});setTimeout(()=>lock=false,1100)}
+},{passive:false});
+
+// Theme previews use the real project boundary rather than assuming a 100vh hero.
+let previewSnapSkin='',previewSnapDirection=0,previewSnapWheelAt=-Infinity;
+addEventListener('wheel',event=>{
+ const skin=document.body.dataset.previewSkin;
+ if(previewSnapSkin!==skin){previewSnapSkin=skin;previewSnapDirection=0}
+ if(!skin||!previewWheelPointer.matches||edit||activeLightbox||event.defaultPrevented||!event.cancelable||
+    event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
+    Math.abs(event.deltaX)>=Math.abs(event.deltaY)||
+    event.target.closest?.('input,textarea,select,[contenteditable=true],.preview-theme,.lb,.gal,.gate,dialog')||
+    document.querySelector('.gal.in,.gate.in,dialog[open],#previewThemePanel:not([hidden])'))return;
+ const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
+ if(Math.abs(delta)<1)return;
+ const direction=Math.sign(delta),now=performance.now();
+ if(direction===previewSnapDirection&&now-previewSnapWheelAt<175){
+  event.preventDefault();previewSnapWheelAt=now;return;
+ }
+ previewSnapDirection=0;
+ const wall=previewWallTop(),y=scrollY,edge=Math.min(32,Math.max(14,innerHeight*.035));
+ let destination;
+ if(direction>0&&y<wall-edge)destination=wall;
+ else if(direction<0&&y<=wall+edge&&y>=wall-edge)destination=0;
+ else if(direction<0&&y>wall+edge&&y+delta<wall)destination=wall;
+ if(destination===undefined)return;
+ event.preventDefault();
+ previewSnapDirection=direction;previewSnapWheelAt=now;
+ scrollTo({top:destination,behavior:'instant'});
 },{passive:false});
 
 /* ---- reveal + counters ---- */
@@ -2995,7 +3034,7 @@ draftReady=(async()=>{
  }
 })();
 </script>
-<script src="./assets/preview-theme.js"></script>
+<script src="./assets/preview-theme.js?v=preview-snap"></script>
 <script src="./assets/halloween-theme.js?v=scene-pointer"></script>
 </body>
 </html>

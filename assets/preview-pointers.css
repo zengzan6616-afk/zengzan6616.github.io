@@ -1,0 +1,48 @@
+/* Native CSS cursors only on mouse-driven themed previews. */
+@media (any-hover:hover) and (any-pointer:fine) {
+  body[data-preview-skin=halloween]:not(.edit) {
+    --skin-pointer: url("./halloween-pointer.svg") 3 2;
+  }
+  body[data-preview-skin=magician]:not(.edit) {
+    --skin-pointer: url("./magician-pointer.svg") 3 2;
+  }
+  body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) {
+    cursor: var(--skin-pointer), auto;
+  }
+  body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) :is(a,button,.card,.gcard) {
+    cursor: var(--skin-pointer), pointer;
+  }
+
+  /* Keep the lantern as the only pointer in the Halloween home scene. */
+  body[data-preview-skin=halloween]:not(.edit) #hwn-home,
+  body[data-preview-skin=halloween]:not(.edit) #hwn-home * {
+    cursor: none;
+  }
+  body[data-preview-skin=halloween]:not(.edit) .lb.work-view,
+  body[data-preview-skin=halloween]:not(.edit) .lb.work-view * {
+    cursor: var(--skin-pointer), auto !important;
+  }
+  body[data-preview-skin=halloween]:not(.edit) .lb.work-view :is(button:not(.lbc),a) {
+    cursor: var(--skin-pointer), pointer !important;
+  }
+  body[data-preview-skin=halloween]:not(.edit) .lb.work-view .lbc[role=button],
+  body[data-preview-skin=halloween]:not(.edit) .lb.work-view .lbc[role=button] * {
+    cursor: zoom-in !important;
+  }
+  body[data-preview-skin=halloween]:not(.edit) .lb.work-view .lbc[aria-pressed=true],
+  body[data-preview-skin=halloween]:not(.edit) .lb.work-view .lbc[aria-pressed=true] * {
+    cursor: zoom-out !important;
+  }
+
+  /* The card ring retains its grab affordance and the lightbox its zoom hint. */
+  body[data-preview-skin=magician]:not(.edit) #heroFix .w:not([inert]) .card {
+    cursor: var(--skin-pointer), grab;
+  }
+  body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items[data-held] .w:not([inert]) .card {
+    cursor: grabbing;
+  }
+  body[data-preview-skin=magician]:not(.edit) #cur,
+  body[data-preview-skin=magician]:not(.edit):not(:has(.lb.work-view)) #ring {
+    display: none;
+  }
+}
