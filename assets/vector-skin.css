@@ -1,0 +1,285 @@
+/* Vector illustration preview. Keep site geometry and authoring controls intact. */
+body[data-preview-skin=vector]:not(.edit) {
+  --vec-paper:#fff6e8;
+  --vec-ink:#1d1a2b;
+  --vec-coral:#ff6b57;
+  --vec-yellow:#ffc93c;
+  --vec-mint:#4ade9f;
+  --vec-blue:#5b8def;
+  --vec-lilac:#b28dff;
+  --vec-cream:#fffdf8;
+  --vec-font:'Bricolage Grotesque','Noto Sans SC','PingFang SC',system-ui,sans-serif;
+  --vec-dots:radial-gradient(rgba(29,26,43,.12) 1.2px,transparent 1.4px);
+  --vec-edge:inset 0 0 0 2px var(--vec-ink);
+  --vec-sticker:3px 3px 0 var(--vec-ink);
+  --bg:var(--vec-paper);
+  --fg:var(--vec-ink);
+  --mut:#53445d;
+  --or:#8e3f30;
+  --line:#1d1a2b;
+  --sans:var(--vec-font);
+  --serif:var(--vec-font);
+  color-scheme:only light;
+  color:var(--vec-ink);
+  background:var(--vec-paper) var(--vec-dots) 0 0/26px 26px;
+}
+
+body[data-preview-skin=vector]:not(.edit) > .blob {display:none}
+
+body[data-preview-skin=vector]:not(.edit) .site-header {
+  color:var(--vec-ink);
+  border-color:var(--vec-ink);
+}
+body[data-preview-skin=vector]:not(.edit) .site-header :is(.nav,.modes,.tools .lang,#previewThemeToggle,#previewThemePanel) {
+  color:var(--vec-ink);
+  background:var(--vec-cream);
+  border-color:var(--vec-ink);
+  box-shadow:var(--vec-edge),var(--vec-sticker);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+body[data-preview-skin=vector]:not(.edit) .site-header :is(.nav .sl,.modes .mk) {
+  background:var(--vec-yellow);
+  box-shadow:var(--vec-edge);
+}
+body[data-preview-skin=vector]:not(.edit) .site-header :is(.logo,.nav a,.nav a.on,.modes button,.modes button.on,.tools .lang b,#previewThemePanel p,#previewThemePanel button) {
+  color:var(--vec-ink);
+  font-family:var(--vec-font);
+}
+body[data-preview-skin=vector]:not(.edit) .site-header :is(#previewThemeToggle,.tools .lang:hover) {background:var(--vec-mint)}
+body[data-preview-skin=vector]:not(.edit) #previewThemePanel button[aria-pressed=true] {
+  color:var(--vec-ink);
+  border-color:var(--vec-ink);
+  background:var(--vec-yellow);
+}
+body[data-preview-skin=vector]:not(.edit) .site-header .rip {background:rgba(29,26,43,.24)}
+body[data-preview-skin=vector]:not(.edit) #previewThemeToggle::before {display:none}
+body[data-preview-skin=vector]:not(.edit) #previewThemePanel button:is(:hover,:focus-visible) {
+  border-color:var(--vec-ink);
+  background:var(--vec-mint);
+}
+body[data-preview-skin=vector]:not(.edit) #previewThemePanel button:is(:hover,:focus-visible) span {
+  color:var(--vec-ink);
+  text-shadow:none;
+}
+body[data-preview-skin=vector]:not(.edit) #previewThemePanel i {
+  color:var(--vec-ink);
+  border-color:var(--vec-ink);
+  background:var(--vec-cream);
+}
+body[data-preview-skin=vector]:not(.edit) .logo .brand-mark {filter:drop-shadow(2px 2px 0 var(--vec-ink))}
+/* Pin desktop pill widths to the default layout; new font metrics must not resize it. */
+@media (min-width:981px) {
+  body[data-preview-skin=vector]:not(.edit) .site-header .nav a {
+    display:flex;
+    justify-content:center;
+    width:75px;
+    line-height:20px;
+  }
+  html:lang(en) body[data-preview-skin=vector]:not(.edit) .site-header .nav a {line-height:16px}
+  html:lang(en) body[data-preview-skin=vector]:not(.edit) .site-header .nav a[data-go=hero] {width:83px}
+  html:lang(en) body[data-preview-skin=vector]:not(.edit) .site-header .nav a[data-go=wall] {width:108px}
+  html:lang(en) body[data-preview-skin=vector]:not(.edit) .site-header .nav a[data-go=about] {width:89px}
+  html:lang(en) body[data-preview-skin=vector]:not(.edit) .site-header .nav a[data-go=contact] {width:104px}
+}
+@media (max-width:980px) {
+  body[data-preview-skin=vector]:not(.edit) .site-header {background:var(--vec-paper)}
+}
+
+body[data-preview-skin=vector]:not(.edit) :is(.sheetIn,#about,#contact,.gal,.lb) {
+  font-family:var(--vec-font);
+  color:var(--vec-ink);
+}
+body[data-preview-skin=vector]:not(.edit) :is(.work-total,.lb-note,.lb-share,.work-notice,.work-modal),
+body[data-preview-skin=vector]:not(.edit)::after {font-family:var(--vec-font)}
+body[data-preview-skin=vector]:not(.edit) :is(.work-notice,.work-modal) {
+  color:var(--vec-ink);
+  border-color:var(--vec-ink);
+  background:var(--vec-cream);
+  box-shadow:var(--vec-edge),var(--vec-sticker);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+body[data-preview-skin=vector]:not(.edit) .sheetIn {
+  background:var(--vec-paper) var(--vec-dots) 0 0/26px 26px;
+  box-shadow:0 -3px 0 var(--vec-ink);
+}
+body[data-preview-skin=vector]:not(.edit) #about {
+  background:#f2e8ff var(--vec-dots) 0 0/26px 26px;
+  box-shadow:inset 0 3px 0 var(--vec-ink);
+}
+body[data-preview-skin=vector]:not(.edit) #contact {
+  background:#fff0b8 var(--vec-dots) 0 0/26px 26px;
+  border-color:var(--vec-ink);
+  box-shadow:inset 0 2px 0 var(--vec-ink);
+}
+
+body[data-preview-skin=vector]:not(.edit) :is(.sheetIn,#about,#contact,.gal) :is(h2,h3,.stat b,.step em,.bc em,.gal-count b) {
+  color:var(--vec-ink);
+  font-family:var(--vec-font);
+  font-weight:800;
+}
+body[data-preview-skin=vector]:not(.edit) :is(.sheetIn,#about) h2 em {
+  color:var(--vec-ink);
+  font-style:normal;
+  background:var(--vec-yellow);
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+  border-radius:.16em;
+  box-shadow:var(--vec-edge),var(--vec-sticker);
+  padding-inline:.14em;
+}
+body[data-preview-skin=vector]:not(.edit) :is(.work-total,.gal-count) {
+  border-radius:99px;
+  color:var(--vec-ink);
+  background:var(--vec-mint);
+  box-shadow:var(--vec-edge);
+}
+body[data-preview-skin=vector]:not(.edit) :is(.chip,.contact-close,.contact-copy,.gal-close,.lb-close,.lb-share) {
+  border-color:var(--vec-ink);
+  background:var(--vec-cream);
+  color:var(--vec-ink);
+  box-shadow:var(--vec-edge),var(--vec-sticker);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+body[data-preview-skin=vector]:not(.edit) :is(.chip:hover,.chip.on,.contact-close:hover,.contact-copy:hover,.gal-close:hover,.lb-close:hover,.lb-share:hover) {
+  border-color:var(--vec-ink);
+  background:var(--vec-yellow);
+  color:var(--vec-ink);
+  box-shadow:var(--vec-edge),var(--vec-sticker);
+}
+body[data-preview-skin=vector]:not(.edit) .chip::before {display:none}
+body[data-preview-skin=vector]:not(.edit) :is(.chip-track,.gal-rail)::before,
+body[data-preview-skin=vector]:not(.edit) .chip-track {
+  background:var(--vec-cream);
+  border-color:var(--vec-ink);
+  box-shadow:inset 0 0 0 1px var(--vec-ink);
+}
+body[data-preview-skin=vector]:not(.edit) :is(.chip-track i,.gal-thumb::after) {
+  background:var(--vec-coral);
+  box-shadow:inset 0 0 0 1px var(--vec-ink);
+}
+
+/* Keep the artwork pixels unchanged. Closing/viewer transitions still use original boxes. */
+body[data-preview-skin=vector]:not(.edit) :is(#grid .tile,.gcard,#brands .blogo,#contact .av) {
+  background-color:var(--vec-cream);
+  border-color:var(--vec-ink);
+  box-shadow:0 0 0 1px var(--vec-ink),4px 4px 0 var(--vec-ink);
+}
+body[data-preview-skin=vector]:not(.edit) :is(#grid .tile,.gcard,.lbc):hover {
+  border-color:var(--vec-ink);
+  box-shadow:0 0 0 1px var(--vec-ink),4px 4px 0 var(--vec-ink);
+}
+body[data-preview-skin=vector]:not(.edit) :is(.cap,.gcap) {
+  color:white;
+  background:linear-gradient(transparent,rgba(29,26,43,.91));
+}
+body[data-preview-skin=vector]:not(.edit) :is(.cap,.gcap) small {color:var(--vec-yellow)}
+body[data-preview-skin=vector]:not(.edit) .gal-backdrop {
+  background:rgba(29,26,43,.66);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+body[data-preview-skin=vector]:not(.edit) .lb::before {
+  background:radial-gradient(ellipse at center,rgba(29,26,43,.65),rgba(29,26,43,.86));
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+body[data-preview-skin=vector]:not(.edit) .gal-panel {
+  background:var(--vec-paper) var(--vec-dots) 0 0/26px 26px;
+  border-color:var(--vec-ink);
+  box-shadow:var(--vec-edge),6px 6px 0 var(--vec-ink);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+body[data-preview-skin=vector]:not(.edit) .gal-panel::before,
+body[data-preview-skin=vector]:not(.edit) .gal-panel::after {display:none}
+body[data-preview-skin=vector]:not(.edit) .lbc {
+  box-shadow:0 0 0 2px var(--vec-ink),4px 4px 0 var(--vec-ink);
+}
+body[data-preview-skin=vector]:not(.edit) .lbc > .card {border-color:var(--vec-ink)}
+body[data-preview-skin=vector]:not(.edit) .lb-note {color:var(--vec-cream)}
+body[data-preview-skin=vector]:not(.edit) .lb-note small {color:var(--vec-yellow)}
+
+body[data-preview-skin=vector]:not(.edit) :is(#about .stat,#about .step) {
+  border:0;
+  border-radius:20px;
+  background:var(--vec-cream);
+  box-shadow:var(--vec-edge),4px 4px 0 var(--vec-ink);
+}
+body[data-preview-skin=vector]:not(.edit) #about .stat {
+  border-top:1px solid transparent;
+  padding-inline:clamp(8px,2vw,26px);
+  padding-bottom:clamp(12px,2vw,22px);
+}
+body[data-preview-skin=vector]:not(.edit) #about .stat:nth-child(1) {background:#fff1b5}
+body[data-preview-skin=vector]:not(.edit) #about .stat:nth-child(2) {background:#d6fae8}
+body[data-preview-skin=vector]:not(.edit) #about .stat:nth-child(3) {background:#ffdcd4}
+body[data-preview-skin=vector]:not(.edit) #about .stat b i {color:var(--vec-ink)}
+body[data-preview-skin=vector]:not(.edit) #about .step {
+  border:1px solid transparent;
+}
+body[data-preview-skin=vector]:not(.edit) #about .step:hover {background:#e4edff}
+body[data-preview-skin=vector]:not(.edit) #about .step em {
+  border-radius:99px;
+  padding:.2em .65em;
+  background:var(--vec-lilac);
+  box-shadow:var(--vec-edge);
+}
+
+body[data-preview-skin=vector]:not(.edit) #contact :is(.contact-stars,.energy-vignette,.energy-halo,.energy-rings),
+body[data-preview-skin=vector]:not(.edit) #contact .energy-sphere::after,
+body[data-preview-skin=vector]:not(.edit) #contact .bc::before {display:none}
+body[data-preview-skin=vector]:not(.edit) #contact :is(.energy-orb,.energy-orb-float) {animation:none}
+body[data-preview-skin=vector]:not(.edit) #contact .energy-sphere {
+  display:grid;
+  place-items:center;
+  isolation:isolate;
+  border:0;
+  background:var(--vec-coral);
+  box-shadow:inset 0 0 0 4px var(--vec-ink),7px 7px 0 var(--vec-ink);
+  color:var(--vec-ink);
+  animation:none;
+  filter:none;
+}
+body[data-preview-skin=vector]:not(.edit) #contact .energy-sphere .energy-cracks {display:none}
+body[data-preview-skin=vector]:not(.edit) #contact .energy-sphere::before {
+  content:"";
+  position:static;
+  width:51%;
+  aspect-ratio:1.45;
+  border:3px solid var(--vec-ink);
+  border-radius:12px;
+  background:linear-gradient(36deg,transparent 47%,var(--vec-ink) 48%,var(--vec-ink) 51%,transparent 52%) top left/50% 70% no-repeat,
+             linear-gradient(-36deg,transparent 47%,var(--vec-ink) 48%,var(--vec-ink) 51%,transparent 52%) top right/50% 70% no-repeat,
+             var(--vec-cream);
+  box-shadow:4px 4px 0 var(--vec-ink);
+}
+body[data-preview-skin=vector]:not(.edit) #contact .energy-orb:hover .energy-sphere {background:var(--vec-mint)}
+body[data-preview-skin=vector]:not(.edit) #contact .energy-hint {
+  color:var(--vec-ink);
+  text-shadow:none;
+}
+body[data-preview-skin=vector]:not(.edit) #contact .bc {
+  color:var(--vec-ink);
+  background:var(--vec-cream);
+  border-color:var(--vec-ink);
+  box-shadow:var(--vec-edge);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+body[data-preview-skin=vector]:not(.edit) #contact :is(.bc .row small,.bc .row span,.bc .row p) {color:var(--vec-ink)}
+body[data-preview-skin=vector]:not(.edit) #contact .bc .row {border-color:rgba(29,26,43,.35)}
+body[data-preview-skin=vector]:not(.edit) #contact .card-reveal {filter:none}
+body[data-preview-skin=vector]:not(.edit) #contact .energy-flash {background:radial-gradient(ellipse,rgba(255,253,248,.8),transparent 70%)}
+
+body[data-preview-skin=vector]:not(.edit) :is(.site-header button,.nav a,.chip,.tile,.gcard,.contact-copy,.contact-close,.gal-close,.lb-close,.lb-share):focus-visible {
+  outline:2px solid var(--vec-ink);
+  outline-offset:3px;
+}
+@media (max-width:700px) {
+  body[data-preview-skin=vector]:not(.edit) :is(#grid .tile,.gcard,#brands .blogo,#contact .av) {
+    box-shadow:0 0 0 1px var(--vec-ink),2px 3px 0 var(--vec-ink);
+  }
+}

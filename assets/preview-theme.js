@@ -20,6 +20,14 @@
  let orbitFrame = 0, last = 0, resumeAt = 0, visible = true;
  let drawAccent = null;
  const active = () => body.dataset.previewSkin === 'magician';
+ const ownsHome = skin => skin === 'halloween' || skin === 'vector';
+ function loadVectorFonts() {
+  if (document.getElementById('vector-typefaces')) return;
+  const link=document.createElement('link');link.id='vector-typefaces';link.rel='stylesheet';
+  link.href='./assets/vector-fonts.css?v=portfolio-fonts';
+  document.head.append(link);
+ }
+
  function refreshCards() {
   cards = [...deck.querySelectorAll('.w:not([hidden])')];
   cards.forEach((card,index)=>card.style.setProperty('--bob-delay',(-index*.85)+'s'));
@@ -218,7 +226,8 @@
   if (skin) {
    if (body.dataset.previewSkin !== skin) {
     // The default desktop loop hides its fixed hero below the first screen.
-    if (skin === 'halloween') hero.style.removeProperty('visibility');
+    if (ownsHome(skin)) hero.style.removeProperty('visibility');
+    if (skin === 'vector') loadVectorFonts();
     body.dataset.previewSkin = skin;
    }
    if (skin === 'magician') { refreshCards(); wake() }
@@ -237,13 +246,13 @@
  choices.forEach(choice => choice.addEventListener('click', () => {
   const wasAtHome = window.scrollY < 48;
   const next = choice.dataset.previewChoice;
-  const switchesHalloween = selected !== next && (selected === 'halloween' || next === 'halloween');
-  const wallOffset = switchesHalloween ? window.scrollY - pos('wall') : null;
+  const switchesHomeLayout = selected !== next && (ownsHome(selected) || ownsHome(next));
+  const wallOffset = switchesHomeLayout ? window.scrollY - pos('wall') : null;
   selected = next;
   choices.forEach(option => option.setAttribute('aria-pressed', String(option === choice)));
   syncPreview();
   showPanel(false, true);
-  if (switchesHalloween && (wasAtHome || wallOffset >= -4)) requestAnimationFrame(() => {
+  if (switchesHomeLayout && (wasAtHome || wallOffset >= -4)) requestAnimationFrame(() => {
    if (selected === next) window.scrollTo({top:wasAtHome ? 0 : pos('wall') + wallOffset,behavior:'instant'});
   });
  }));

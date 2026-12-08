@@ -1,0 +1,13 @@
+/* The reference's two families, self-hosted so themed text does not depend on a third party. */
+@font-face{
+ font-family:"Bricolage Grotesque";
+ src:url("./fonts/bricolage-grotesque-latin.woff2") format("woff2");
+ font-style:normal;font-weight:500 800;font-display:swap;
+ unicode-range:U+0020-024F,U+2000-206F,U+2190,U+2192,U+21BB,U+2212;
+}
+@font-face{
+ font-family:"Noto Sans SC";
+ src:url("./fonts/noto-sans-sc-portfolio.woff2") format("woff2");
+ font-style:normal;font-weight:500 800;font-display:swap;
+ unicode-range:U+2E80-9FFF,U+F900-FAFF,U+FF00-FFEF,U+00B7,U+2014,U+2026;
+}
