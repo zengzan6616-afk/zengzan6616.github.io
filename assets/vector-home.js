@@ -95,8 +95,10 @@
       thumb.alt = ''; thumb.decoding = 'async'; thumb.draggable = false;
       const fresh = works().get(slot.entry.key);
       const image = fresh?.image || slot.entry.image;
-      thumb.src = image.currentSrc || image.getAttribute('src') || slot.entry.key;
-      if (image.dataset.full && image.getAttribute('srcset') && !image.currentSrc) {
+      const shelfThumb = typeof workThumb === 'function' && workThumb(slot.entry.key, 480);
+      if (shelfThumb) thumb.addEventListener('error', () => { thumb.src = slot.entry.key; }, {once:true});
+      thumb.src = shelfThumb || image.currentSrc || image.getAttribute('src') || slot.entry.key;
+      if (!shelfThumb && image.dataset.full && image.getAttribute('srcset') && !image.currentSrc) {
         thumb.srcset = image.getAttribute('srcset');
         thumb.sizes = '85px';
       }

@@ -27,6 +27,7 @@
   root.hidden = body.classList.contains('starting') || editing || gate.classList.contains('in');
   if (root.hidden) showPanel(false);
   const skin = editing || selected === 'default' ? '' : selected;
+  document.documentElement.toggleAttribute('data-creative-light',skin==='vector');
   if (skin) {
    if (body.dataset.previewSkin !== skin) {
     // The default desktop loop hides its fixed hero below the first screen.
@@ -47,17 +48,20 @@
   ripple.id='theme-jelly';
  });
  choices.forEach(choice => choice.addEventListener('click', () => {
-  const wasAtHome = window.scrollY < pos('wall') - 2;
+  const y=window.scrollY;
+  const anchor=['contact','about','wall'].find(id=>y>=pos(id)-2)||'hero';
+  const offset=anchor==='hero'?0:y-pos(anchor);
   const next = choice.dataset.previewChoice;
   const switchesHomeLayout = selected !== next;
-  const wallOffset = switchesHomeLayout ? window.scrollY - pos('wall') : null;
   if (switchesHomeLayout) cancelSectionSnap();
   selected = next;
   choices.forEach(option => option.setAttribute('aria-pressed', String(option === choice)));
   syncPreview();
   showPanel(false, true);
-  if (switchesHomeLayout && (wasAtHome || wallOffset >= -4)) requestAnimationFrame(() => {
-   if (selected === next) window.scrollTo({top:wasAtHome ? 0 : pos('wall') + wallOffset,behavior:'instant'});
+  if (switchesHomeLayout) requestAnimationFrame(() => {
+   if (selected !== next) return;
+   window.scrollTo({top:Math.max(0,pos(anchor)+offset),behavior:'instant'});
+   moveSl();
   });
  }));
  root.addEventListener('keydown', event => {
