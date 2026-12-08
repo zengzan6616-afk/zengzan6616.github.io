@@ -221,14 +221,17 @@
   const editing = body.classList.contains('edit');
   root.hidden = body.classList.contains('starting') || editing || gate.classList.contains('in');
   if (root.hidden) showPanel(false);
-  if (!editing && selected === 'magician') {body.dataset.previewSkin = selected; refreshCards(); wake()}
-  else if (body.dataset.previewSkin) {
+  const skin = editing || selected === 'default' ? '' : selected;
+  if (body.dataset.previewSkin === 'magician' && skin !== 'magician') {
    releaseGesture(); travel=null; delete deck.dataset.presenting; wheelDirection=0; suppressClick=false;  last=0;
    cancelAnimationFrame(orbitFrame); orbitFrame=0; delete deck.dataset.orbiting;
-   delete body.dataset.previewSkin;
    deck.querySelectorAll('[data-ring-front]').forEach(card => card.removeAttribute('data-ring-front'));
    resetArt();clearContactGlow();
   }
+  if (skin) {
+   if (body.dataset.previewSkin !== skin) body.dataset.previewSkin = skin;
+   if (skin === 'magician') { refreshCards(); wake() }
+  } else if (body.dataset.previewSkin) delete body.dataset.previewSkin;
  }
  toggle.addEventListener('click', () => {
   showPanel(panel.hidden);
@@ -241,10 +244,13 @@
   ripple.id='theme-jelly';
  });
  choices.forEach(choice => choice.addEventListener('click', () => {
+  const wasAtHome = window.scrollY < 48;
+  const switchesHalloween = selected === 'halloween' || choice.dataset.previewChoice === 'halloween';
   selected = choice.dataset.previewChoice;
   choices.forEach(option => option.setAttribute('aria-pressed', String(option === choice)));
   syncPreview();
   showPanel(false, true);
+  if (wasAtHome && switchesHalloween) requestAnimationFrame(() => window.scrollTo({top:0,behavior:'instant'}));
  }));
  root.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !panel.hidden) {

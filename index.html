@@ -710,6 +710,7 @@ body:not(.edit) :is(#heroFix .w .card,#grid .tile,.gmedia,.work-view .lbc) img{p
 </style>
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
 <link rel="stylesheet" href="./assets/preview-theme.css">
+<link rel="stylesheet" href="./assets/halloween-theme.css">
 </head>
 <body class="starting">
 <div id="startup"><i class="intro-panel intro-panel-top"></i><i class="intro-panel intro-panel-bottom"></i><i class="intro-flash"></i>
@@ -802,6 +803,7 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
     <p id="previewThemeTitle" data-en="Preview theme">预览主题</p>
     <button type="button" data-preview-choice="default" aria-pressed="true"><i aria-hidden="true">✦</i><span data-en="Default">默认</span></button>
     <button type="button" data-preview-choice="magician" aria-pressed="false"><i aria-hidden="true">♠</i><span data-en="Magician">魔术师</span></button>
+    <button type="button" data-preview-choice="halloween" aria-pressed="false"><i aria-hidden="true">🎃</i><span data-en="Halloween">万圣节</span></button>
   </div>
 </aside>
 <div class="modes" id="modes"><i class="mk" id="mk"></i><button class="on" data-m="view" data-en="Preview">预览</button><button data-m="edit" data-en="Creator">创作者</button></div><button class="lang" id="lang">中 / <b>EN</b></button></div>
@@ -815,6 +817,21 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 </header>
 
 <section id="heroFix">
+<div id="hwn-home" hidden>
+  <canvas id="hwn-em" aria-hidden="true"></canvas>
+  <div class="hwn-fog hwn-f1" aria-hidden="true"></div><div class="hwn-fog hwn-f2" aria-hidden="true"></div>
+  <div class="hwn-moon"></div>
+  <i class="hwn-bat" style="--y:18%;--t:14s;--dl:-2s"></i><i class="hwn-bat" style="--y:30%;--t:19s;--dl:-9s;scale:.7"></i><i class="hwn-bat" style="--y:10%;--t:23s;--dl:-15s;scale:1.2"></i>
+  <div class="hwn-big" aria-hidden="true">HAPPY<br>HALLOWEEN</div>
+  <div class="hwn-gl" id="hwn-gl"></div>
+  <div class="hwn-lamp" id="hwn-lamp"></div>
+  <div class="hwn-copy">
+    <small>AMAZON VISUAL DESIGNER · TRICK OR TREAT</small>
+    <h1 data-zh="为亚马逊商品而生的视觉叙事" data-en="Visual storytelling, made for Amazon products">为亚马逊商品而生的视觉叙事</h1>
+    <p data-zh="主图、A+ 页面、品牌店铺——让每一个 Listing 都成为转化引擎。" data-en="Main images, A+ content and Brand Stores — turning every listing into a conversion machine.">主图、A+ 页面、品牌店铺——让每一个 Listing 都成为转化引擎。</p>
+  </div>
+  <div class="hwn-hint" data-zh="移动灯笼 · 找出躲起来的作品（点一下抓住它）" data-en="MOVE THE LANTERN TO FIND HIDDEN WORKS · TAP ONE TO CATCH IT">移动灯笼 · 找出躲起来的作品（点一下抓住它）</div>
+</div>
   <div class="magician-art" id="magicianArt" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="big" id="big">VISUAL<br>DESIGN</div>
   <div class="stage"><div class="scene" id="scene"></div></div>
@@ -838,6 +855,11 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 <div id="spacer"></div>
 <div class="sheet"><div class="sheetIn" id="sheetIn">
   <div id="wall"></div>
+<section id="hwn-works" hidden><div class="hwn-wrap">
+  <div class="hwn-sech"><h2><span data-zh="精选" data-en="Selected">精选</span><em data-zh=" 作品" data-en=" Works"> 作品</em></h2><div class="hwn-chips" id="hwn-chips"></div><div class="hwn-sw"><button id="hwn-sp" aria-label="Previous">‹</button><button id="hwn-sn" aria-label="Next">›</button></div></div>
+  <div id="hwn-grid"></div>
+  <p class="hwn-swh" data-zh="左右滑动，翻看每一块墓碑" data-en="SWIPE TO BROWSE">左右滑动，翻看每一块墓碑</p>
+</div></section>
   <div class="sec-h">
     <div class="work-heading"><h2><span class="ed" data-en="Selected">精选</span><em class="ed" data-en=" Works"> 作品</em></h2><span class="work-total" id="workTotal" hidden></span></div>
     <div class="chip-strip"><div class="chips" id="chips"></div><span class="chip-track" id="chipTrack" aria-hidden="true" hidden><i></i></span></div><button class="addbtn" id="uploadWorks" type="button">+ <span data-en="Upload images">上传图片</span></button><button class="addbtn" id="addTile" type="button">+ <span data-en="Add sample">添加示例</span></button><button type="button" id="creatorSettings" class="addbtn" aria-haspopup="dialog" data-en="Settings" hidden>设置</button>
@@ -1128,6 +1150,7 @@ function frame(ts){
  p=cl(scrollY/innerHeight,0,1);
  rx+=(cx-rx)*.18;ry+=(cy-ry)*.18;
  $('#cur').style.transform=`translate(${cx}px,${cy}px)`;$('#ring').style.transform=`translate(${rx}px,${ry}px)`;
+ if(document.body.dataset.previewSkin==='halloween'){heroFrame=requestAnimationFrame(frame);return}
  $('#sheetIn').style.transform=`rotateX(${(1-p)*9}deg) translateY(${(1-p)*30}px)`;
  if(p<1&&(!activeLightbox||activeLightbox.classList.contains('out'))){
   scene.style.transform=`rotateX(${-sy*4}deg) rotateY(${sx*7}deg)`;
@@ -1760,14 +1783,14 @@ function enableDetailZoom(box,layer){
   }
  });
 }
-function lightbox(c,srcEl){
+function lightbox(c,srcEl,drawFrom){
  if(activeLightbox)return;
  document.querySelector('.touch-preview.out,.orbit-preview.out')?.remove();
- const clicked=srcEl||c;
+ const clicked=drawFrom||srcEl||c;
  const homeSource=!srcEl&&c.closest?.('#heroFix')?c.querySelector('img.pic'):null;
  const workId=workIdFromCard(c);
  if(workId&&(typeof edit==='undefined'||!edit)&&typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'','#work='+encodeURIComponent(workId));
- const origin=srcEl?(clicked.querySelector('.gmedia')||clicked):clicked;
+ const origin=drawFrom?c:srcEl?(clicked.querySelector('.gmedia')||clicked):clicked;
  const src=origin.getBoundingClientRect();
 
  const sourceFilter=getComputedStyle(c).filter;
@@ -1778,7 +1801,7 @@ function lightbox(c,srcEl){
  const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
  const magicianSource=!srcEl&&document.body?.dataset?.previewSkin==='magician'?c.closest?.('#heroFix .w'):null;
  const orbitPreview=!!magicianSource&&viewWidth>980&&matchMedia('(hover:hover) and (pointer:fine)').matches;
- const compact=touch||viewWidth<=980||orbitPreview;
+ const compact=touch||viewWidth<=980||orbitPreview||!!drawFrom;
  const deferRefinement=compact&&!reduce,refinements=[];
  let refinementTimer=0,dst=null,frame1=0,frame2=0,closing=false,finished=false;
  const l=document.createElement('div');l.className='lb';
@@ -1796,6 +1819,7 @@ function lightbox(c,srcEl){
  clone.querySelectorAll('img').forEach(image=>{
   image.loading='eager';image.decoding='async';image.draggable=false;
   const full=image.dataset?.full||image.getAttribute?.('data-full');if(!full)return;
+  if(drawFrom){image.removeAttribute('srcset');image.removeAttribute('sizes');image.src=full===signedWorkSource?signedWorkDisplay:full;return}
   // 没有缩略图时 src 已是高清原图，无需叠层；避免换图瞬间出现空帧。
   if(!image.getAttribute?.('srcset'))return;
   if(image===openingImage&&homeSource.complete&&homeSource.naturalWidth&&homeSource.currentSrc){
@@ -1851,7 +1875,8 @@ function lightbox(c,srcEl){
  if(compact)l.classList.add(orbitPreview?'orbit-preview':'touch-preview');
  const host=srcEl?galScroll.parentElement:document.body;
  host.appendChild(l);
- const ar=origin.offsetWidth&&origin.offsetHeight?origin.offsetWidth/origin.offsetHeight:1;
+ const [ratioW,ratioH]=drawFrom?(c.dataset.ar||'').split('/').map(Number):[];
+ const ar=ratioW>0&&ratioH>0?ratioW/ratioH:origin.offsetWidth&&origin.offsetHeight?origin.offsetWidth/origin.offsetHeight:1;
  let w=Math.min((srcEl?l.clientWidth:viewWidth)*.9,960),h=w/ar;
  const maxH=(srcEl?l.clientHeight:viewHeight)*.86;
  if(h>maxH){h=maxH;w=h*ar}
@@ -1959,7 +1984,7 @@ function lightbox(c,srcEl){
  const detail=l.classList.contains('work-view');
  if(detail){clone.removeAttribute('tabindex');enableDetailZoom(box,l)}
  const focusables=[detail?box:null,share,dismiss].filter(Boolean);
- const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();const index=focusables.indexOf(document.activeElement);focusables[magicianSource&&e.shiftKey?(index<0?focusables.length-1:(index+focusables.length-1)%focusables.length):(index+1)%focusables.length].focus()}else if(!(detail&&document.activeElement===box)&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();const index=focusables.indexOf(document.activeElement);focusables[(magicianSource||drawFrom)&&e.shiftKey?(index<0?focusables.length-1:(index+focusables.length-1)%focusables.length):(index+1)%focusables.length].focus()}else if(!(detail&&document.activeElement===box)&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
  document.addEventListener('keydown',onKey,true);l.onclick=close;l.requestClose=close;
  if(!openingImage)startOpening();
  else{
@@ -2106,7 +2131,7 @@ links[0].classList.add('on');setTimeout(moveSl,100);document.fonts&&document.fon
 function pos(id){
  if(id==='hero')return 0;
  const target=$('#'+id);
- if(!mobileHero.matches){
+ if(!mobileHero.matches&&document.body.dataset.previewSkin!=='halloween'){
   if(id==='wall')return document.body.dataset.previewSkin==='magician'?$('#heroFix').offsetHeight:innerHeight;
   return target.offsetTop;
  }
@@ -2128,7 +2153,7 @@ addEventListener('scroll',()=>{
 /* wheel takeover between hero and wall */
 let lock=false;
 addEventListener('wheel',e=>{
- if(document.body.dataset.previewSkin==='magician'||activeLightbox||mobileHero.matches||lock||document.querySelector('.gate.in'))return;const y=scrollY,h=innerHeight;
+ if(document.body.dataset.previewSkin||activeLightbox||mobileHero.matches||lock||document.querySelector('.gate.in'))return;const y=scrollY,h=innerHeight;
  if(y<h*.45&&e.deltaY>8){e.preventDefault();lock=true;scrollTo({top:h,behavior:'smooth'});setTimeout(()=>lock=false,1100)}
  else if(y>h*.9&&y<h*1.08&&e.deltaY<-8){e.preventDefault();lock=true;scrollTo({top:0,behavior:'smooth'});setTimeout(()=>lock=false,1100)}
 },{passive:false});
@@ -2976,5 +3001,6 @@ draftReady=(async()=>{
 })();
 </script>
 <script src="./assets/preview-theme.js"></script>
+<script src="./assets/halloween-theme.js"></script>
 </body>
 </html>
