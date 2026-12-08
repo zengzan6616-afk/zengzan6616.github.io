@@ -31,11 +31,11 @@
   }
   body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) .lb.work-view:not(.out) .lbc[role=button],
   body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) .lb.work-view:not(.out) .lbc[role=button] * {
-    cursor: var(--view-zoom-in), zoom-in !important;
+    cursor: var(--view-zoom-in), var(--skin-pointer), auto !important;
   }
   body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) .lb.work-view:not(.out) .lbc[aria-pressed=true],
   body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) .lb.work-view:not(.out) .lbc[aria-pressed=true] * {
-    cursor: var(--view-zoom-out), zoom-out !important;
+    cursor: var(--view-zoom-out), var(--skin-pointer), auto !important;
   }
 
   /* The card ring retains its grab affordance and the lightbox its zoom hint. */

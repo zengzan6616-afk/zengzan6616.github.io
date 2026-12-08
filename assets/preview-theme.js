@@ -204,7 +204,11 @@
    resetArt();clearContactGlow();
   }
   if (skin) {
-   if (body.dataset.previewSkin !== skin) body.dataset.previewSkin = skin;
+   if (body.dataset.previewSkin !== skin) {
+    // The default desktop loop hides its fixed hero below the first screen.
+    if (skin === 'halloween') hero.style.removeProperty('visibility');
+    body.dataset.previewSkin = skin;
+   }
    if (skin === 'magician') { refreshCards(); wake() }
   } else if (body.dataset.previewSkin) delete body.dataset.previewSkin;
  }
@@ -220,12 +224,16 @@
  });
  choices.forEach(choice => choice.addEventListener('click', () => {
   const wasAtHome = window.scrollY < 48;
-  const switchesHalloween = selected === 'halloween' || choice.dataset.previewChoice === 'halloween';
-  selected = choice.dataset.previewChoice;
+  const next = choice.dataset.previewChoice;
+  const switchesHalloween = selected !== next && (selected === 'halloween' || next === 'halloween');
+  const wallOffset = switchesHalloween ? window.scrollY - pos('wall') : null;
+  selected = next;
   choices.forEach(option => option.setAttribute('aria-pressed', String(option === choice)));
   syncPreview();
   showPanel(false, true);
-  if (wasAtHome && switchesHalloween) requestAnimationFrame(() => window.scrollTo({top:0,behavior:'instant'}));
+  if (switchesHalloween && (wasAtHome || wallOffset >= -4)) requestAnimationFrame(() => {
+   if (selected === next) window.scrollTo({top:wasAtHome ? 0 : pos('wall') + wallOffset,behavior:'instant'});
+  });
  }));
  root.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !panel.hidden) {
