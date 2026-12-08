@@ -1,0 +1,27 @@
+/* This edge exists only during a draw; idle cards and lightbox clones have no effect. */
+.mag-draw-edge{display:none}
+@media(prefers-reduced-motion:no-preference){
+ body[data-preview-skin=magician]:not(.edit) #heroFix .card .mag-draw-edge{
+  display:block;position:absolute;inset:1px;z-index:3;pointer-events:none;border-radius:inherit;overflow:hidden;
+  box-shadow:inset 0 0 0 1px #d3a455;animation:mag-draw-edge-in 164ms ease-out both;
+ }
+ .mag-draw-edge::before,.mag-draw-edge::after{
+  content:"";position:absolute;left:10%;width:80%;height:2px;
+  background:linear-gradient(90deg,transparent,#e0b667 33%,#fff6ce 54%,#e9c580 69%,transparent);
+  animation:mag-draw-sweep 164ms cubic-bezier(.2,.65,.3,1) both;
+ }
+ .mag-draw-edge::before{top:0}
+ .mag-draw-edge::after{bottom:0;animation-name:mag-draw-sweep-back;opacity:.7}
+}
+@keyframes mag-draw-edge-in{
+ 0%,100%{opacity:0}
+ 22%,68%{opacity:.92}
+}
+@keyframes mag-draw-sweep{
+ from{transform:translateX(-105%) scaleX(.65)}
+ to{transform:translateX(105%) scaleX(.65)}
+}
+@keyframes mag-draw-sweep-back{
+ from{transform:translateX(105%) scaleX(.65)}
+ to{transform:translateX(-105%) scaleX(.65)}
+}

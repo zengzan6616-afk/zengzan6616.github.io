@@ -1,0 +1,34 @@
+/* Visitor project hover: one local image/caption animation; the card itself stays still. */
+body:not(.edit) #grid > .tile.has.in:hover{
+ transform:none;
+ box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.25);
+}
+body[data-preview-skin=magician]:not(.edit) #grid > .tile.has.in:hover{
+ box-shadow:0 12px 30px -16px #88849c66;
+}
+body:not(.edit) #grid > .tile.has .pic{transition-property:transform}
+body:not(.edit) #grid > .tile.has:hover .pic{transform:none}
+body:not(.edit) #grid > .tile.has:hover .cap{opacity:0;transform:translateY(8px)}
+
+@media (hover:hover) and (pointer:fine) {
+ body:not(.edit) #grid > .tile.has.in .pic{transition:transform 320ms cubic-bezier(.2,.78,.2,1)}
+ body:not(.edit) #grid > .tile.has.in .cap{
+  transform:translateY(8px);
+  transition:opacity 210ms ease,transform 280ms cubic-bezier(.18,.75,.2,1);
+ }
+ body:not(.edit) #grid > .tile.has.in .cap::after{
+  content:"";position:absolute;left:18px;bottom:7px;width:24px;height:2px;
+  background:var(--or,#ffab52);border-radius:2px;pointer-events:none;
+  opacity:0;transform:scaleX(.35);transform-origin:left;
+  transition:opacity 180ms ease,transform 260ms cubic-bezier(.18,.75,.2,1);
+ }
+ body:not(.edit) #grid > .tile.has.in:is(:hover,:focus-visible) .pic{transform:translateY(-2px) scale(1.04)}
+ body:not(.edit) #grid > .tile.has.in:is(:hover,:focus-visible) .cap{opacity:1;transform:none}
+ body:not(.edit) #grid > .tile.has.in:is(:hover,:focus-visible) .cap::after{opacity:1;transform:scaleX(1)}
+}
+@media (prefers-reduced-motion:reduce){
+ body:not(.edit) #grid > .tile.has.in :is(.pic,.cap),body:not(.edit) #grid > .tile.has.in .cap::after{
+  transition:none;
+ }
+ body:not(.edit) #grid > .tile.has.in:is(:hover,:focus-visible) .pic{transform:none}
+}

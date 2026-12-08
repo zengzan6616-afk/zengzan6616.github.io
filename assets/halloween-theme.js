@@ -21,9 +21,16 @@
   ['万圣节服装','Halloween Costumes','A+','aplus','#ffe8a8','#ff9d00',2],
   ['工具收纳','Tool Storage','SUB','sub','#cfe9ff','#6a7bff',3]
  ];
- let lastPicture = '';
+ let lastPicture = '', pendingDraw = null;
+ function cancelDraw() {
+  if (!pendingDraw) return;
+  clearTimeout(pendingDraw.timer);
+  pendingDraw.button.removeEventListener('animationend',pendingDraw.onEnd);
+  pendingDraw.button.removeAttribute('data-hwn-drawing');
+  pendingDraw = null;
+ }
  function draw(button) {
-  if (!active() || activeLightbox) return;
+  if (!active() || activeLightbox || pendingDraw) return;
   const byId = new Map();
   for (const card of document.querySelectorAll('#grid > .tile.has:not(.empty):not(.hide-removed)')) {
    const id = workIdFromCard(card);
@@ -36,8 +43,21 @@
   if (byId.size > 1) byId.delete(lastPicture);
   const choices = [...byId];
   const [id, card] = choices[Math.floor(Math.random()*choices.length)];
-  lastPicture = id;
-  lightbox(card, null, button);
+  const open = () => {
+   if (!active() || activeLightbox || !button.isConnected || !card.isConnected ||
+       card.dataset.removing === 'true' || !button.getClientRects().length) return;
+   lastPicture = id;
+   lightbox(card, null, button);
+  };
+  if (reduce.matches) {
+   open();
+   return;
+  }
+  const finish = () => {cancelDraw();open()};
+  const onEnd = event => {if(event.animationName==='hwn-draw-face')finish()};
+  button.addEventListener('animationend',onEnd);
+  pendingDraw = {button,onEnd,timer:setTimeout(finish,245)};
+  button.setAttribute('data-hwn-drawing','');
  }
  const cardLabels=new Map();
  const ghostSlots=[[12,30,0],[26,70,1],[42,17,2],[70,22,3],[84,62,4],[60,76,5]];
@@ -128,16 +148,19 @@
   // Edge contact at exactly zero pixels is not a visible home scene.
   visible=entry.isIntersecting&&entry.intersectionRatio>0;
   if(visible)wake();
-  else {cancelAnimationFrame(frame);frame=0}
+  else {cancelDraw();cancelAnimationFrame(frame);frame=0}
  },{threshold:[0,.001]}).observe(home);
  addEventListener('resize',()=>{if(active()){size();wake()}});
- document.addEventListener('visibilitychange',wake);
+ document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)cancelDraw();
+  else wake();
+ });
  reduce.addEventListener?.('change',wake);
  lightweight.addEventListener?.('change',()=>{labelControls();if(active()){size();wake()}});
  function sync(){
   const on=active();
   home.hidden=!on;
-  if (!on){releasePointer();cancelAnimationFrame(frame);frame=0;return}
+  if (!on){cancelDraw();releasePointer();cancelAnimationFrame(frame);frame=0;return}
   size();wake();
  }
  new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['data-preview-skin']});

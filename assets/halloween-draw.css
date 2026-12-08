@@ -1,0 +1,28 @@
+@media (prefers-reduced-motion: no-preference) {
+  /* Animate the face inside the button so the lantern's positioning transform keeps working. */
+  #hwn-home .hwn-gh[data-hwn-drawing] {
+    z-index: 1;
+    filter: none;
+  }
+  #hwn-home .hwn-gh[data-hwn-drawing]::before {
+    content: "";
+    position: absolute;
+    inset: -20% -30%;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(ellipse, #ffe7aa 0%, #ffb250a6 38%, #ff7b261f 62%, transparent 74%);
+    animation: hwn-draw-glow 145ms ease-out both;
+  }
+  #hwn-home .hwn-gh[data-hwn-drawing] .hwn-gf {
+    animation: hwn-draw-face 145ms cubic-bezier(.34,.02,.54,1) both;
+  }
+  @keyframes hwn-draw-glow {
+    from { transform: scale(.62); opacity: 0; }
+    38% { opacity: .92; }
+    to { transform: scale(1.16); opacity: 0; }
+  }
+  @keyframes hwn-draw-face {
+    from { transform: scale(1); opacity: 1; }
+    to { transform: scale(.88); opacity: .24; }
+  }
+}
