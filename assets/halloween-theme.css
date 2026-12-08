@@ -3,7 +3,7 @@
 #hwn-home .hwn-f1{width:48vw;height:40vw;left:-10vw;bottom:-10vw;background:rgba(138,77,255,.2)}
 #hwn-home .hwn-f2{width:40vw;height:36vw;right:-8vw;top:20vh;background:rgba(255,122,26,.12);animation-duration:28s}
 @keyframes hwn-drift{to{transform:translate(8vw,-5vw) scale(1.2)}}
-#hwn-home{min-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:90px 20px 34px;cursor:none}
+#hwn-home{min-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:90px 20px 34px;cursor:auto}
 #hwn-home .hwn-moon{position:absolute;right:9%;top:11%;width:clamp(150px,25vw,330px);aspect-ratio:1;border-radius:50%;z-index:0;background:radial-gradient(circle at 30% 40%,rgba(160,90,20,.25) 0 9%,transparent 10%),radial-gradient(circle at 62% 64%,rgba(160,90,20,.22) 0 12%,transparent 13%),radial-gradient(circle at 68% 28%,rgba(160,90,20,.2) 0 6%,transparent 7%),radial-gradient(circle at 36% 34%,#fff3c8,#ffc65a 55%,#e8932a);box-shadow:0 0 90px 30px rgba(255,170,50,.32),0 0 240px 90px rgba(255,120,20,.16);animation:hwn-mp 7s ease-in-out infinite}
 @keyframes hwn-mp{50%{box-shadow:0 0 110px 40px rgba(255,170,50,.4),0 0 260px 100px rgba(255,120,20,.2)}}
 #hwn-home .hwn-bat{
@@ -101,15 +101,4 @@ html:has(body[data-preview-skin=halloween]),body[data-preview-skin=halloween]{cu
 body[data-preview-skin=halloween] :is(button,a,.card){cursor:pointer}
 #hwn-home[data-hwn-pointer] .hwn-lamp{
  left:var(--hwn-pointer-x);top:var(--hwn-pointer-y);transform:translate(-50%,-50%)!important;
-}
-@media(any-hover:hover) and (any-pointer:fine){
- body[data-preview-skin=halloween] #hwn-home,
- body[data-preview-skin=halloween] #hwn-home *{cursor:none}
- body[data-preview-skin=halloween] .lb.work-view,
- body[data-preview-skin=halloween] .lb.work-view *{cursor:auto!important}
- body[data-preview-skin=halloween] .lb.work-view :is(button:not(.lbc),a){cursor:pointer!important}
- body[data-preview-skin=halloween] .lb.work-view .lbc[role=button],
- body[data-preview-skin=halloween] .lb.work-view .lbc[role=button] *{cursor:zoom-in!important}
- body[data-preview-skin=halloween] .lb.work-view .lbc[aria-pressed=true],
- body[data-preview-skin=halloween] .lb.work-view .lbc[aria-pressed=true] *{cursor:zoom-out!important}
 }

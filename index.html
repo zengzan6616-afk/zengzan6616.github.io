@@ -234,10 +234,17 @@ html.intro-loading .cur,html.intro-loading .ring{display:none}
 .lb.out .lbc{transition-property:filter,border-radius;transition-duration:.58s;transition-timing-function:cubic-bezier(.22,.68,.2,1)}
 .lbc{position:relative;z-index:1;width:min(78vh,88vw);aspect-ratio:var(--ar,1);border-radius:20px;overflow:hidden;transform:scale(.6) translateY(80px);transition:transform .75s cubic-bezier(.2,.8,.2,1),filter .75s cubic-bezier(.2,.8,.2,1),border-radius .75s cubic-bezier(.2,.8,.2,1);will-change:transform;box-shadow:0 60px 120px #000}
 .lb.in .lbc{transform:none}
-@media(hover:hover){
- body:has(.lb.work-view),body:has(.lb.work-view) *{cursor:none!important}
+@media(hover:hover) and (min-width:981px){
+ body:has(.lb.work-view:not(.out)),body:has(.lb.work-view:not(.out)) *{cursor:none!important}
+ body:not([data-preview-skin]):has(.lb.work-view.out):not(:has(.lb.work-view:not(.out))),
+ body:not([data-preview-skin]):has(.lb.work-view.out):not(:has(.lb.work-view:not(.out))) *{cursor:auto!important}
+ body:not([data-preview-skin]):has(.lb.work-view.out):not(:has(.lb.work-view:not(.out))) :is(.cur,.ring){visibility:hidden}
 }
-body:has(.lb.work-view) .ring.v{width:60px;height:60px;margin:-30px;background:rgba(28,25,23,.66);border-color:rgba(255,222,188,.38);color:#fff2df;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:11px;letter-spacing:0;text-align:center}
+@media(hover:hover) and (max-width:980px){
+ .lb.work-view:not(.out) .lbc[role=button],.lb.work-view:not(.out) .lbc[role=button] *{cursor:zoom-in}
+ .lb.work-view:not(.out) .lbc[aria-pressed=true],.lb.work-view:not(.out) .lbc[aria-pressed=true] *{cursor:zoom-out}
+}
+body:has(.lb.work-view:not(.out)) .ring.v{width:60px;height:60px;margin:-30px;background:rgba(28,25,23,.66);border-color:rgba(255,222,188,.38);color:#fff2df;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:11px;letter-spacing:0;text-align:center}
 .work-view .lbc[role=button]:focus-visible{outline:2px solid var(--or);outline-offset:2px}
 .lb.work-view .lbc>.card{transform:scale(var(--detail-scale,1))!important;transform-origin:var(--detail-x,50%) var(--detail-y,50%);transition:transform .2s ease-out!important}
 .lb.work-view .lbc[role=button]{touch-action:none}
@@ -710,8 +717,8 @@ body:not(.edit) :is(#heroFix .w .card,#grid .tile,.gmedia,.work-view .lbc) img{p
 </style>
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
 <link rel="stylesheet" href="./assets/preview-theme.css">
-<link rel="stylesheet" href="./assets/halloween-theme.css?v=steady-flight">
-<link rel="stylesheet" href="./assets/preview-pointers.css">
+<link rel="stylesheet" href="./assets/halloween-theme.css?v=cursor-return">
+<link rel="stylesheet" href="./assets/preview-pointers.css?v=zoom-arrow">
 </head>
 <body class="starting">
 <div id="startup"><i class="intro-panel intro-panel-top"></i><i class="intro-panel intro-panel-bottom"></i><i class="intro-flash"></i>
@@ -1932,6 +1939,7 @@ function lightbox(c,srcEl,drawFrom){
    const fade=l.getAnimations().find(animation=>animation.transitionProperty==='opacity');
    if(fade)fade.finished.then(()=>l.remove(),()=>l.remove());else l.remove();
   }else l.remove();
+  if(document.body?.dataset?.previewSkin==='halloween')document.dispatchEvent(new Event('halloween-pointer-return'));
   if(touch)document.documentElement.style.overflow=prevOverflow;
   if(typeof location!=='undefined'&&location.hash.startsWith('#work=')&&typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'',location.pathname+location.search);
   document.removeEventListener('keydown',onKey,true);
@@ -1957,6 +1965,7 @@ function lightbox(c,srcEl,drawFrom){
   };
   if(nextPage){l.classList.add('hero-return');clipHeroReturn()}
   l.classList.add('out');l.classList.remove('in');
+  if(document.body?.dataset?.previewSkin==='halloween')document.dispatchEvent(new Event('halloween-pointer-return'));
   box.style.borderRadius=sourceRadius;box.style.filter=sourceFilter;
   returnProbe=createCardViewProbe(origin);
   let started=null,lastTarget=returnProbe.sample();
@@ -2165,7 +2174,8 @@ addEventListener('wheel',e=>{
 },{passive:false});
 
 // Theme previews use the real project boundary rather than assuming a 100vh hero.
-let previewSnapSkin='',previewSnapDirection=0,previewSnapWheelAt=-Infinity;
+const previewWheelReduce=matchMedia('(prefers-reduced-motion:reduce)');
+let previewSnapSkin='',previewSnapDirection=0,previewSnapWheelAt=-Infinity,previewSnapStarted=0;
 addEventListener('wheel',event=>{
  const skin=document.body.dataset.previewSkin;
  if(previewSnapSkin!==skin){previewSnapSkin=skin;previewSnapDirection=0}
@@ -2177,19 +2187,21 @@ addEventListener('wheel',event=>{
  const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
  if(Math.abs(delta)<1)return;
  const direction=Math.sign(delta),now=performance.now();
- if(direction===previewSnapDirection&&now-previewSnapWheelAt<175){
+ const wall=previewWallTop(),y=scrollY;
+ const edge=Math.min(32,Math.max(14,innerHeight*.035));
+ const destinationEdge=previewSnapDirection>0?wall:0;
+ const inTransit=previewSnapDirection!==0&&Math.abs(y-destinationEdge)>4&&now-previewSnapStarted<800;
+ if(direction===previewSnapDirection&&(inTransit||now-previewSnapWheelAt<175)){
   event.preventDefault();previewSnapWheelAt=now;return;
  }
- previewSnapDirection=0;
- const wall=previewWallTop(),y=scrollY,edge=Math.min(32,Math.max(14,innerHeight*.035));
  let destination;
- if(direction>0&&y<wall-edge)destination=wall;
- else if(direction<0&&y<=wall+edge&&y>=wall-edge)destination=0;
- else if(direction<0&&y>wall+edge&&y+delta<wall)destination=wall;
- if(destination===undefined)return;
+ if(inTransit&&direction!==previewSnapDirection)destination=direction>0?wall:0;
+ else if(direction>0&&y<wall-edge)destination=wall;
+ else if(direction<0&&Math.abs(y-wall)<=edge)destination=0;
+ if(destination===undefined){previewSnapDirection=0;return}
  event.preventDefault();
- previewSnapDirection=direction;previewSnapWheelAt=now;
- scrollTo({top:destination,behavior:'instant'});
+ previewSnapDirection=direction;previewSnapStarted=previewSnapWheelAt=now;
+ scrollTo({top:destination,behavior:previewWheelReduce.matches?'instant':'smooth'});
 },{passive:false});
 
 /* ---- reveal + counters ---- */
@@ -3035,6 +3047,6 @@ draftReady=(async()=>{
 })();
 </script>
 <script src="./assets/preview-theme.js?v=preview-snap"></script>
-<script src="./assets/halloween-theme.js?v=scene-pointer"></script>
+<script src="./assets/halloween-theme.js?v=cursor-return"></script>
 </body>
 </html>

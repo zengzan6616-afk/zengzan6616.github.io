@@ -116,7 +116,12 @@
  home.addEventListener('pointerenter',trackPointer,{passive:true});
  home.addEventListener('pointermove',trackPointer,{passive:true});
  home.addEventListener('pointerleave',releasePointer,{passive:true});
- addEventListener('blur',releasePointer);
+ let lastMouse=null;
+ addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&active())lastMouse=e},{passive:true});
+ addEventListener('blur',()=>{lastMouse=null;releasePointer()});
+ document.addEventListener('halloween-pointer-return',()=>{
+  if(lastMouse&&home.contains(document.elementFromPoint(lastMouse.clientX,lastMouse.clientY)))trackPointer(lastMouse);
+ });
  gl.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))gl.classList.add('hwn-keyboard')});
  gl.addEventListener('focusout',e=>{if(!gl.contains(e.relatedTarget))gl.classList.remove('hwn-keyboard')});
  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake()}).observe(home);
