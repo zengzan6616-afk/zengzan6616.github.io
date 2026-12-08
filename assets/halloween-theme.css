@@ -85,3 +85,21 @@ html:has(body[data-preview-skin=halloween]){overflow-anchor:none}
  #hwn-home .hwn-gh{filter:none;opacity:.88}
  #hwn-home .hwn-copy h1{font-size:clamp(21px,5.8vw,30px)}
 }
+
+/* The lantern is a cursor for the scene only; elsewhere use the system cursor. */
+html:has(body[data-preview-skin=halloween]),body[data-preview-skin=halloween]{cursor:auto}
+body[data-preview-skin=halloween] :is(button,a,.card){cursor:pointer}
+#hwn-home[data-hwn-pointer] .hwn-lamp{
+ left:var(--hwn-pointer-x);top:var(--hwn-pointer-y);transform:translate(-50%,-50%)!important;
+}
+@media(any-hover:hover) and (any-pointer:fine){
+ body[data-preview-skin=halloween] #hwn-home,
+ body[data-preview-skin=halloween] #hwn-home *{cursor:none}
+ body[data-preview-skin=halloween] .lb.work-view,
+ body[data-preview-skin=halloween] .lb.work-view *{cursor:auto!important}
+ body[data-preview-skin=halloween] .lb.work-view :is(button:not(.lbc),a){cursor:pointer!important}
+ body[data-preview-skin=halloween] .lb.work-view .lbc[role=button],
+ body[data-preview-skin=halloween] .lb.work-view .lbc[role=button] *{cursor:zoom-in!important}
+ body[data-preview-skin=halloween] .lb.work-view .lbc[aria-pressed=true],
+ body[data-preview-skin=halloween] .lb.work-view .lbc[aria-pressed=true] *{cursor:zoom-out!important}
+}

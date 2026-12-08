@@ -79,7 +79,7 @@
   const t=reduce.matches?0:now/1000;
   if(lightweight.matches&&!reduce.matches&&now-lastPaint<33){wake();return}
   lastPaint=now;
-  if(!lightweight.matches&&now-last>3500&&!reduce.matches){tx=W*(.5+.4*Math.sin(t*.45));ty=H*(.48+.3*Math.sin(t*.33+1))}
+  if(!home.hasAttribute('data-hwn-pointer')&&!lightweight.matches&&now-last>3500&&!reduce.matches){tx=W*(.5+.4*Math.sin(t*.45));ty=H*(.48+.3*Math.sin(t*.33+1))}
   const ease=reduce.matches?1:.09;
   lx+=(tx-lx)*ease;ly+=(ty-ly)*ease;
   if(!lightweight.matches){
@@ -103,10 +103,20 @@
   }
   if(!reduce.matches)wake();
  }
- home.addEventListener('pointermove',e=>{
-  if(lightweight.matches)return;
-  const rect=home.getBoundingClientRect();tx=e.clientX-rect.left;ty=e.clientY-rect.top;last=performance.now();wake();
- },{passive:true});
+ function trackPointer(e){
+  if(e.pointerType!=='mouse'||!active())return;
+  const rect=home.getBoundingClientRect();
+  tx=e.clientX-rect.left;ty=e.clientY-rect.top;
+  home.style.setProperty('--hwn-pointer-x',tx+'px');
+  home.style.setProperty('--hwn-pointer-y',ty+'px');
+  if(!home.hasAttribute('data-hwn-pointer')) home.setAttribute('data-hwn-pointer','');
+  last=performance.now();wake();
+ }
+ function releasePointer(){home.removeAttribute('data-hwn-pointer')}
+ home.addEventListener('pointerenter',trackPointer,{passive:true});
+ home.addEventListener('pointermove',trackPointer,{passive:true});
+ home.addEventListener('pointerleave',releasePointer,{passive:true});
+ addEventListener('blur',releasePointer);
  gl.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))gl.classList.add('hwn-keyboard')});
  gl.addEventListener('focusout',e=>{if(!gl.contains(e.relatedTarget))gl.classList.remove('hwn-keyboard')});
  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake()}).observe(home);
@@ -117,7 +127,7 @@
  function sync(){
   const on=active();
   home.hidden=!on;
-  if (!on){cancelAnimationFrame(frame);frame=0;return}
+  if (!on){releasePointer();cancelAnimationFrame(frame);frame=0;return}
   size();wake();
  }
  new MutationObserver(sync).observe(body,{attributes:true,attributeFilter:['data-preview-skin']});
