@@ -22,44 +22,22 @@
 #hwn-home .hwn-lamp::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 22px 10px rgba(255,200,90,.8)}
 #hwn-home .hwn-copy{position:relative;z-index:6;text-align:center;max-width:640px}
 #hwn-home .hwn-copy small{font-size:12px;letter-spacing:.34em;color:var(--or)}
-#hwn-home h1{font-family:var(--serif);font-weight:300;font-size:clamp(26px,4.2vw,50px);line-height:1.18;margin:8px 0;animation:hwn-fk 5s infinite}
-@keyframes hwn-fk{0%,92%,100%{opacity:1}93%{opacity:.55}94%{opacity:1}96%{opacity:.7}}
+#hwn-home h1{font-family:var(--serif);font-weight:300;font-size:clamp(26px,4.2vw,50px);line-height:1.18;margin:8px 0;text-wrap:balance}
 #hwn-home .hwn-copy p{color:var(--mut);font-size:15px}
 #hwn-home .hwn-hint{position:relative;z-index:6;margin-top:14px;font-size:11px;letter-spacing:.3em;color:var(--mut)}
-#hwn-works .hwn-wrap{max-width:1200px;margin:0 auto;padding:90px 24px 20px}
-#hwn-works h2{font-family:var(--serif);font-weight:300;font-size:clamp(30px,4.4vw,52px);letter-spacing:-.01em}
-#hwn-works h2 em{color:var(--or)}
-#hwn-works .hwn-sech{display:flex;flex-wrap:wrap;align-items:center;gap:18px;justify-content:space-between;margin-bottom:26px}
-#hwn-works .hwn-chips{display:flex;gap:8px;flex-wrap:wrap}
-#hwn-works .hwn-chip{padding:8px 16px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13px;letter-spacing:.08em;transition:.3s}
-#hwn-works .hwn-chip.hwn-on,#hwn-works .hwn-chip:hover{border-color:var(--or);background:rgba(255,122,26,.16)}
-#hwn-works .hwn-sw{display:flex;gap:8px}#hwn-works .hwn-sw button{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);font-size:20px;transition:.3s}#hwn-works .hwn-sw button:hover{border-color:var(--or);color:var(--or)}
-#hwn-grid{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 24px 28px;margin:0 -24px;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch;user-select:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent)}
-#hwn-grid::-webkit-scrollbar{display:none}
-#hwn-works .hwn-tile{flex:0 0 auto;height:clamp(280px,44vh,400px);aspect-ratio:1/1.3;scroll-snap-align:center;position:relative;cursor:pointer;border-radius:50% 50% 12px 12px/24% 24% 12px 12px;overflow:hidden;transition:transform .4s,box-shadow .4s;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
-#hwn-works .hwn-tile:hover{transform:translateY(-8px);box-shadow:0 0 36px -2px rgba(255,122,26,.55)}
-#hwn-works .hwn-tile.hwn-hide{display:none}
-#hwn-works .hwn-face{position:relative;width:100%;height:100%;background:linear-gradient(155deg,var(--c1),var(--c2))}
-#hwn-works .hwn-face::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.5),transparent 42%);pointer-events:none}
-#hwn-works .hwn-sh{position:absolute;left:50%;top:48%;width:44%;aspect-ratio:1;transform:translate(-50%,-50%);background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1px #fff}
-#hwn-works .hwn-s0{border-radius:50%}#hwn-works .hwn-s1{border-radius:30%;transform:translate(-50%,-50%) rotate(14deg)}#hwn-works .hwn-s2{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}#hwn-works .hwn-s3{clip-path:polygon(50% 0,100% 100%,0 100%)}
-#hwn-works .hwn-ix{position:absolute;left:0;right:0;top:14%;text-align:center;font-family:var(--serif);font-size:12px;letter-spacing:.2em;color:rgba(26,16,32,.7)}
-#hwn-works .hwn-nm{position:absolute;left:0;right:0;bottom:7%;text-align:center;font-size:14px;letter-spacing:.12em;color:rgba(26,16,32,.85)}
-#hwn-works .hwn-swh{text-align:center;font-size:11px;letter-spacing:.3em;color:var(--mut)}
 
 /* Integrate the reference scene without changing the other preview themes. */
-#hwn-home[hidden],#hwn-works[hidden],#hwn-grid .hwn-tile[hidden]{display:none!important}
+#hwn-home[hidden]{display:none!important}
 body[data-preview-skin=halloween]:not(.edit){
  --bg:#0d0a14;--fg:#f3ead9;--mut:rgba(243,234,217,.65);--line:rgba(243,234,217,.14);--or:#ff7a1a;--pu:#8a4dff;
  background:#0d0a14;color:var(--fg);color-scheme:dark;
 }
 body[data-preview-skin=halloween]:not(.edit) #heroFix{position:relative;inset:auto;display:block;min-height:0;padding:0;visibility:visible;isolation:isolate}
 body[data-preview-skin=halloween]:not(.edit) #heroFix>:not(#hwn-home),
-body[data-preview-skin=halloween]:not(.edit) :is(#spacer,.blob,#cur,#ring),
-body[data-preview-skin=halloween]:not(.edit) #sheetIn> :is(.sec-h,#grid){display:none!important}
+body[data-preview-skin=halloween]:not(.edit) :is(#spacer,.blob,#cur,#ring){display:none!important}
 body[data-preview-skin=halloween]:not(.edit) #sheetIn{
- transform:none!important;perspective:none;border-radius:0;min-height:0;padding:0 0 54px;
- background:radial-gradient(ellipse at 7% 20%,#201231 0,transparent 50%),#0d0a14;box-shadow:none;
+ transform:none!important;
+ background:radial-gradient(ellipse at 7% 20%,#201231 0,transparent 50%),#0d0a14;
 }
 body[data-preview-skin=halloween]:not(.edit) .logo .brand-mark{display:none}
 body[data-preview-skin=halloween]:not(.edit) .logo::before{content:'🎃';font-size:21px;letter-spacing:0}
@@ -71,35 +49,39 @@ body[data-preview-skin=halloween]:not(.edit) #contact{background:radial-gradient
 #hwn-home .hwn-copy p{line-height:1.5}
 #hwn-home .hwn-copy,#hwn-home .hwn-hint{pointer-events:none}
 #hwn-home .hwn-fog,#hwn-em{position:absolute}
-#hwn-home .hwn-gh:focus-visible,#hwn-works button:focus-visible{outline:2px solid #ffe9a8;outline-offset:4px}
+#hwn-home .hwn-gh:focus-visible{outline:2px solid #ffe9a8;outline-offset:4px}
 #hwn-home .hwn-gl.hwn-keyboard::after{opacity:.34}
-#hwn-works .hwn-tile{padding:0;display:block;color:#1a1020;scroll-margin-inline:20px}
-#hwn-works .hwn-tile:focus-visible{outline-offset:-4px}
-#hwn-works .hwn-swh{line-height:1.55}
-#hwn-grid{scroll-snap-type:x mandatory;touch-action:pan-x pan-y pinch-zoom}
-#hwn-grid.hwn-dragging{scroll-snap-type:none;cursor:grabbing}
-#hwn-grid.hwn-dragging .hwn-tile{cursor:grabbing}
 @media(max-width:900px),(pointer:coarse){
  #hwn-home{cursor:auto}
- #hwn-works .hwn-wrap{padding-top:70px}
  #hwn-home .hwn-moon{min-width:130px;top:19%}
  #hwn-home .hwn-gh{width:clamp(60px,19vw,100px)}
  #hwn-home .hwn-copy small{font-size:10px;letter-spacing:.16em}
  #hwn-home .hwn-copy p{font-size:13px}
  #hwn-home .hwn-hint{font-size:10px;letter-spacing:.12em;text-align:center}
- #hwn-works .hwn-tile{height:clamp(215px,39vh,360px)}
 }
 @media(max-height:520px) and (pointer:coarse){
  #hwn-home{min-height:550px}
 }
 @media(prefers-reduced-motion:reduce){
  #hwn-home :is(.hwn-fog,.hwn-moon,.hwn-bat,h1){animation:none}
- #hwn-works .hwn-tile{transition:none}
 }
-#hwn-works .hwn-face{display:block}
 @media(max-width:980px){
  body[data-preview-skin=halloween]:not(.edit) .site-header{
   position:fixed;inset:0 0 auto;background:linear-gradient(180deg,#0d0a14ee,#0d0a1488);
  }
 }
 html:has(body[data-preview-skin=halloween]){overflow-anchor:none}
+
+/* Mobile: a stationary soft light replaces continuously repainted blend/blur layers. */
+@media(max-width:980px),(hover:none),(pointer:coarse){
+ body[data-preview-skin=halloween]:not(.edit)::before{display:none}
+ body[data-preview-skin=halloween]:not(.edit) :is(.site-header,.nav,.lang){backdrop-filter:none;-webkit-backdrop-filter:none}
+ #hwn-home{background:radial-gradient(ellipse at 6% 94%,#251738 0,transparent 53%),radial-gradient(ellipse at 91% 44%,#241722 0,transparent 54%),#0d0a14}
+ #hwn-home :is(.hwn-fog,#hwn-em){display:none}
+ #hwn-home .hwn-moon{animation:none;box-shadow:0 0 72px 20px rgba(255,170,50,.23)}
+ #hwn-home .hwn-gl::after{background:radial-gradient(ellipse at 52% 44%,transparent 8%,rgba(13,10,20,.17) 56%,rgba(13,10,20,.48) 100%)}
+ #hwn-home .hwn-lamp{inset:48% auto auto 50%;width:280px;height:280px;transform:translate(-50%,-50%);mix-blend-mode:normal;will-change:auto}
+ #hwn-home .hwn-lamp::after{box-shadow:0 0 20px 7px rgba(255,200,90,.55)}
+ #hwn-home .hwn-gh{filter:none;opacity:.88}
+ #hwn-home .hwn-copy h1{font-size:clamp(21px,5.8vw,30px)}
+}

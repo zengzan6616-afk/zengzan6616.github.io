@@ -710,7 +710,7 @@ body:not(.edit) :is(#heroFix .w .card,#grid .tile,.gmedia,.work-view .lbc) img{p
 </style>
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
 <link rel="stylesheet" href="./assets/preview-theme.css">
-<link rel="stylesheet" href="./assets/halloween-theme.css">
+<link rel="stylesheet" href="./assets/halloween-theme.css?v=stable-home">
 </head>
 <body class="starting">
 <div id="startup"><i class="intro-panel intro-panel-top"></i><i class="intro-panel intro-panel-bottom"></i><i class="intro-flash"></i>
@@ -855,11 +855,6 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 <div id="spacer"></div>
 <div class="sheet"><div class="sheetIn" id="sheetIn">
   <div id="wall"></div>
-<section id="hwn-works" hidden><div class="hwn-wrap">
-  <div class="hwn-sech"><h2><span data-zh="精选" data-en="Selected">精选</span><em data-zh=" 作品" data-en=" Works"> 作品</em></h2><div class="hwn-chips" id="hwn-chips"></div><div class="hwn-sw"><button id="hwn-sp" aria-label="Previous">‹</button><button id="hwn-sn" aria-label="Next">›</button></div></div>
-  <div id="hwn-grid"></div>
-  <p class="hwn-swh" data-zh="左右滑动，翻看每一块墓碑" data-en="SWIPE TO BROWSE">左右滑动，翻看每一块墓碑</p>
-</div></section>
   <div class="sec-h">
     <div class="work-heading"><h2><span class="ed" data-en="Selected">精选</span><em class="ed" data-en=" Works"> 作品</em></h2><span class="work-total" id="workTotal" hidden></span></div>
     <div class="chip-strip"><div class="chips" id="chips"></div><span class="chip-track" id="chipTrack" aria-hidden="true" hidden><i></i></span></div><button class="addbtn" id="uploadWorks" type="button">+ <span data-en="Upload images">上传图片</span></button><button class="addbtn" id="addTile" type="button">+ <span data-en="Add sample">添加示例</span></button><button type="button" id="creatorSettings" class="addbtn" aria-haspopup="dialog" data-en="Settings" hidden>设置</button>
@@ -3001,6 +2996,6 @@ draftReady=(async()=>{
 })();
 </script>
 <script src="./assets/preview-theme.js"></script>
-<script src="./assets/halloween-theme.js"></script>
+<script src="./assets/halloween-theme.js?v=stable-home"></script>
 </body>
 </html>
