@@ -5,15 +5,15 @@
     --view-zoom-in: url("./halloween-zoom-in.svg") 3 2;
     --view-zoom-out: url("./halloween-zoom-out.svg") 3 2;
   }
-  body[data-preview-skin=magician]:not(.edit) {
-    --skin-pointer: url("./magician-pointer.svg") 3 2;
-    --view-zoom-in: url("./magician-zoom-in.svg") 3 2;
-    --view-zoom-out: url("./magician-zoom-out.svg") 3 2;
+  body[data-preview-skin=vector]:not(.edit) {
+    --skin-pointer: url("./vector-pointer.svg") 3 2;
+    --view-zoom-in: url("./vector-zoom-in.svg") 3 2;
+    --view-zoom-out: url("./vector-zoom-out.svg") 3 2;
   }
-  body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) {
+  body:is([data-preview-skin=halloween],[data-preview-skin=vector]):not(.edit) {
     cursor: var(--skin-pointer), auto;
   }
-  body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) :is(a,button,.card,.gcard) {
+  body:is([data-preview-skin=halloween],[data-preview-skin=vector]):not(.edit) :is(a,button,.card,.gcard,.tile) {
     cursor: var(--skin-pointer), pointer;
   }
 
@@ -22,31 +22,25 @@
   body[data-preview-skin=halloween]:not(.edit) #hwn-home[data-hwn-pointer] * {
     cursor: none;
   }
-  body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) .lb.work-view:not(.out),
-  body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) .lb.work-view:not(.out) * {
+  body:is([data-preview-skin=halloween],[data-preview-skin=vector]):not(.edit) .lb.work-view:not(.out),
+  body:is([data-preview-skin=halloween],[data-preview-skin=vector]):not(.edit) .lb.work-view:not(.out) * {
     cursor: var(--skin-pointer), auto !important;
   }
-  body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) .lb.work-view:not(.out) :is(button:not(.lbc),a) {
+  body:is([data-preview-skin=halloween],[data-preview-skin=vector]):not(.edit) .lb.work-view:not(.out) :is(button:not(.lbc),a) {
     cursor: var(--skin-pointer), pointer !important;
   }
-  body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) .lb.work-view:not(.out) .lbc[role=button],
-  body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) .lb.work-view:not(.out) .lbc[role=button] * {
+  body:is([data-preview-skin=halloween],[data-preview-skin=vector]):not(.edit) .lb.work-view:not(.out) .lbc[role=button],
+  body:is([data-preview-skin=halloween],[data-preview-skin=vector]):not(.edit) .lb.work-view:not(.out) .lbc[role=button] * {
     cursor: var(--view-zoom-in), var(--skin-pointer), auto !important;
   }
-  body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) .lb.work-view:not(.out) .lbc[aria-pressed=true],
-  body:is([data-preview-skin=halloween],[data-preview-skin=magician]):not(.edit) .lb.work-view:not(.out) .lbc[aria-pressed=true] * {
+  body:is([data-preview-skin=halloween],[data-preview-skin=vector]):not(.edit) .lb.work-view:not(.out) .lbc[aria-pressed=true],
+  body:is([data-preview-skin=halloween],[data-preview-skin=vector]):not(.edit) .lb.work-view:not(.out) .lbc[aria-pressed=true] * {
     cursor: var(--view-zoom-out), var(--skin-pointer), auto !important;
   }
-
-  /* The card ring retains its grab affordance and the lightbox its zoom hint. */
-  body[data-preview-skin=magician]:not(.edit) #heroFix .w:not([inert]) .card {
-    cursor: var(--skin-pointer), grab;
+  body[data-preview-skin=vector]:not(.edit) #vector-home :is(button,.vh-kn) {
+    cursor:var(--skin-pointer), pointer;
   }
-  body[data-preview-skin=magician]:not(.edit) #heroFix .hero-items[data-held] .w:not([inert]) .card {
-    cursor: grabbing;
-  }
-  body[data-preview-skin=magician]:not(.edit) #cur,
-  body[data-preview-skin=magician]:not(.edit) #ring {
-    display: none;
+  body[data-preview-skin=vector]:not(.edit) #vector-home .vh-kn:disabled {
+    cursor:var(--skin-pointer), not-allowed;
   }
 }

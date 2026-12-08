@@ -9,16 +9,30 @@ body[data-preview-skin=vector]:not(.edit) :is(#spacer,.blob,#cur,#ring){display:
 body[data-preview-skin=vector]:not(.edit) #sheetIn{transform:none!important}
 body[data-preview-skin=vector]:not(.edit)::before{display:none}
 html:has(body[data-preview-skin=vector]:not(.edit)){background:#fff6e8;cursor:auto;color-scheme:light;overflow-anchor:none}
-body[data-preview-skin=vector]:not(.edit){cursor:auto}
-body[data-preview-skin=vector]:not(.edit) :is(a,button,.card){cursor:pointer}
-body[data-preview-skin=vector]:not(.edit) .lb.work-view:not(.out),
-body[data-preview-skin=vector]:not(.edit) .lb.work-view:not(.out) *{cursor:auto!important}
-body[data-preview-skin=vector]:not(.edit) .lb.work-view:not(.out) :is(button:not(.lbc),a){cursor:pointer!important}
-body[data-preview-skin=vector]:not(.edit) .lb.work-view:not(.out) .lbc[role=button],
-body[data-preview-skin=vector]:not(.edit) .lb.work-view:not(.out) .lbc[role=button] *{cursor:zoom-in!important}
-body[data-preview-skin=vector]:not(.edit) .lb.work-view:not(.out) .lbc[aria-pressed=true],
-body[data-preview-skin=vector]:not(.edit) .lb.work-view:not(.out) .lbc[aria-pressed=true] *{cursor:zoom-out!important}
 /* Match the reference's 90px header reservation without changing the real nav. */
 @media (min-width:981px){
  body[data-preview-skin=vector]:not(.edit) #vector-home{padding-top:90px}
+}
+
+@media (any-hover:hover) and (any-pointer:fine) {
+ html:has(body[data-preview-skin=vector]:not(.edit)) {
+  cursor:url("./vector-pointer.svg") 3 2, auto;
+ }
+ @supports selector(::-webkit-scrollbar) {
+  html:has(body[data-preview-skin=vector]:not(.edit))::-webkit-scrollbar {width:16px}
+  html:has(body[data-preview-skin=vector]:not(.edit))::-webkit-scrollbar-track {
+   background:#fff6e8;border-left:2px solid #1d1a2b;
+  }
+  html:has(body[data-preview-skin=vector]:not(.edit))::-webkit-scrollbar-thumb {
+   border:2px solid #1d1a2b;border-radius:12px;
+   background:repeating-linear-gradient(0deg,transparent 0 4px,#1d1a2b38 4px 6px,transparent 6px 10px) center/6px 20px no-repeat,#ffc93c;
+   box-shadow:inset 2px 0 #fff6e8;
+  }
+  html:has(body[data-preview-skin=vector]:not(.edit))::-webkit-scrollbar-thumb:hover {
+   background-color:#4ade9f;
+  }
+ }
+ @supports not selector(::-webkit-scrollbar) {
+  html:has(body[data-preview-skin=vector]:not(.edit)) {scrollbar-color:#ffc93c #fff6e8}
+ }
 }

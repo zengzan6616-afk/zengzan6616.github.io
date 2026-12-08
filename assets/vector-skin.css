@@ -283,3 +283,20 @@ body[data-preview-skin=vector]:not(.edit) :is(.site-header button,.nav a,.chip,.
     box-shadow:0 0 0 1px var(--vec-ink),2px 3px 0 var(--vec-ink);
   }
 }
+
+/* Keep the count on its own padded sticker, not against the title's outline. */
+body[data-preview-skin=vector]:not(.edit) .work-heading {
+  align-items:center;
+  column-gap:18px;
+  row-gap:12px;
+}
+body[data-preview-skin=vector]:not(.edit) .work-total:not([hidden]) {
+  display:inline-flex;
+  align-items:center;
+  flex:none;
+  min-height:26px;
+  padding:3px 10px;
+  line-height:1.35;
+  font-weight:750;
+  letter-spacing:0;
+}

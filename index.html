@@ -717,21 +717,20 @@ body:not(.edit) :is(#heroFix .w .card,#grid .tile,.gmedia,.work-view .lbc) img{p
 }
 </style>
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
-<link rel="stylesheet" href="./assets/preview-theme.css?v=soft-viewer">
+<link rel="stylesheet" href="./assets/preview-theme.css?v=creative-themes">
 <link rel="stylesheet" href="./assets/halloween-theme.css?v=cursor-return">
 <link rel="preload" as="image" type="image/svg+xml" href="./assets/halloween-pointer.svg" media="(any-hover:hover) and (any-pointer:fine)">
 <link rel="preload" as="image" type="image/svg+xml" href="./assets/halloween-zoom-in.svg" media="(any-hover:hover) and (any-pointer:fine)">
 <link rel="preload" as="image" type="image/svg+xml" href="./assets/halloween-zoom-out.svg" media="(any-hover:hover) and (any-pointer:fine)">
-<link rel="preload" as="image" type="image/svg+xml" href="./assets/magician-pointer.svg" media="(any-hover:hover) and (any-pointer:fine)">
-<link rel="preload" as="image" type="image/svg+xml" href="./assets/magician-zoom-in.svg" media="(any-hover:hover) and (any-pointer:fine)">
-<link rel="preload" as="image" type="image/svg+xml" href="./assets/magician-zoom-out.svg" media="(any-hover:hover) and (any-pointer:fine)">
-<link rel="stylesheet" href="./assets/preview-pointers.css?v=zoom-preload">
-<link rel="stylesheet" href="./assets/magician-draw.css">
+<link rel="preload" as="image" type="image/svg+xml" href="./assets/vector-pointer.svg" media="(any-hover:hover) and (any-pointer:fine)">
+<link rel="preload" as="image" type="image/svg+xml" href="./assets/vector-zoom-in.svg" media="(any-hover:hover) and (any-pointer:fine)">
+<link rel="preload" as="image" type="image/svg+xml" href="./assets/vector-zoom-out.svg" media="(any-hover:hover) and (any-pointer:fine)">
+<link rel="stylesheet" href="./assets/preview-pointers.css?v=vector-cursor">
 <link rel="stylesheet" href="./assets/halloween-draw.css">
-<link rel="stylesheet" href="./assets/project-card-motion.css">
-<link rel="stylesheet" href="./assets/vector-skin.css">
-<link rel="stylesheet" href="./assets/vector-home.css">
-<link rel="stylesheet" href="./assets/vector-integration.css">
+<link rel="stylesheet" href="./assets/project-card-motion.css?v=shared">
+<link rel="stylesheet" href="./assets/vector-skin.css?v=work-count">
+<link rel="stylesheet" href="./assets/vector-home.css?v=scroll-hint">
+<link rel="stylesheet" href="./assets/vector-integration.css?v=vector-scrollbar">
 </head>
 <body class="starting">
 <div id="startup"><i class="intro-panel intro-panel-top"></i><i class="intro-panel intro-panel-bottom"></i><i class="intro-flash"></i>
@@ -817,13 +816,12 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
 <a class="logo" href="#" data-go="0"><img class="brand-mark" src="./assets/zengzan-logo.svg" width="38" height="36" alt="" aria-hidden="true"><span>Zengzan</span></a>
 <div class="tools"><aside class="preview-theme" id="previewTheme" hidden>
   <button type="button" id="previewThemeToggle" aria-expanded="false" aria-controls="previewThemePanel">
-    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><rect x="4" y="4" width="11" height="16" rx="2" transform="rotate(-14 9.5 12)"/><rect x="10" y="3" width="11" height="17" rx="2" transform="rotate(10 15.5 11.5)"/><path d="m15.5 8 2.4 3.5-2.4 3.5-2.4-3.5z"/></svg>
+    <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c.6 5 3.8 8.3 9 9-5.2.7-8.4 4-9 9-.7-5-3.8-8.3-9-9 5.2-.7 8.3-4 9-9Z"/><path d="M19 3v4m-2-2h4"/></svg>
     <span class="preview-theme-sr" data-en="Choose theme">选择主题</span>
   </button>
   <div class="preview-theme-panel" id="previewThemePanel" role="group" aria-labelledby="previewThemeTitle" hidden>
-    <p id="previewThemeTitle" data-en="Preview theme">预览主题</p>
+    <p id="previewThemeTitle" data-en="Creative Themes">创意性主题</p>
     <button type="button" data-preview-choice="default" aria-pressed="true"><i aria-hidden="true">✦</i><span data-en="Default">默认</span></button>
-    <button type="button" data-preview-choice="magician" aria-pressed="false"><i aria-hidden="true">♠</i><span data-en="Magician">魔术师</span></button>
     <button type="button" data-preview-choice="halloween" aria-pressed="false"><i aria-hidden="true">🎃</i><span data-en="Halloween">万圣节</span></button>
     <button type="button" data-preview-choice="vector" aria-pressed="false"><i aria-hidden="true">●</i><span data-en="Vector Illustration">矢量插画</span></button>
   </div>
@@ -851,6 +849,7 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
     <h1 data-zh="转一转，<br>扭出我的<mark>作品</mark>" data-en="Twist it.<br>Meet my <mark>work</mark>.">转一转，<br>扭出我的<mark>作品</mark></h1>
     <p data-zh="主图、A+ 页面、品牌店铺——8 件作品藏在 8 颗胶囊里。你会先抽到哪一个？" data-en="Main images, A+ content, Brand Stores — 8 pieces hidden in 8 capsules. Which one will you get first?">主图、A+ 页面、品牌店铺——8 件作品藏在 8 颗胶囊里。你会先抽到哪一个？</p>
     <div class="vh-hint" id="vh-hint"><b>→</b><span data-zh="按住旋钮，转一整圈" data-en="Grab the knob and turn it all the way">按住旋钮，转一整圈</span></div>
+    <button class="vh-scroll" type="button" data-go="wall"><span aria-hidden="true">↓</span><span data-en="Scroll down to projects">向下滑动查看项目</span></button>
   </section>
   <section class="vh-mc" aria-label="gacha machine">
     <div class="vh-gw"><canvas id="vh-gb" aria-hidden="true"></canvas></div>
@@ -886,10 +885,8 @@ if(!startupMotion.matches)startupFrame=requestAnimationFrame(animateIntro);
   </div>
   <div class="hwn-hint" data-zh="移动灯笼 · 找出躲起来的作品（点一下抓住它）" data-en="MOVE THE LANTERN TO FIND HIDDEN WORKS · TAP ONE TO CATCH IT">移动灯笼 · 找出躲起来的作品（点一下抓住它）</div>
 </div>
-  <div class="magician-art" id="magicianArt" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="big" id="big">VISUAL<br>DESIGN</div>
   <div class="stage"><div class="scene" id="scene"></div></div>
-  <div class="mag-deck-controls"><button type="button" aria-label="上一张 / Previous">‹</button><output aria-live="polite"></output><button type="button" aria-label="下一张 / Next">›</button></div>
   <div class="copy" id="copy">
     <small>AMAZON VISUAL DESIGNER</small>
     <h1 class="ed multi" data-en="Visual storytelling,<br>made for Amazon products">为亚马逊商品而生的<br>视觉叙事</h1>
@@ -1194,8 +1191,6 @@ addEventListener('deviceorientation',e=>{if(e.gamma!=null){mx=cl(e.gamma/30,-1,1
 let cx=0,cy=0,rx=0,ry=0,heroFrame=0,activeLightbox=null,heroClock=0,heroLastStamp=0;
 const legacyHero=$('#heroFix'),legacyBig=$('#big'),legacyCopy=$('#copy'),legacySheet=$('#sheetIn');
 const legacyDot=$('#cur'),legacyRing=$('#ring');
-const previewOwnsCursor=matchMedia('(any-hover:hover) and (any-pointer:fine)');
-const supportsSkinNesting=CSS.supports('selector(&)');
 let legacySheetProgress=-1,legacyVisibility='',paintedPointerX=null,paintedPointerY=null,paintedRingX=null,paintedRingY=null;
 const legacySkin=()=>document.body.dataset.previewSkin;
 const usesOwnHome=skin=>skin==='halloween'||skin==='vector';
@@ -1211,28 +1206,26 @@ function frame(ts){
  heroFrame=0;
  const skin=legacySkin();
  if(mobileHero.matches||document.hidden||usesOwnHome(skin)){heroLastStamp=0;return}
- const magicianCards=skin==='magician'&&supportsSkinNesting;
  const t=advanceLegacyClock(ts);
  p=cl(scrollY/innerHeight,0,1);
- const legacyCursor=skin!=='magician'||!previewOwnsCursor.matches;
- if(legacyCursor){
+ {
   if(paintedPointerX!==cx||paintedPointerY!==cy){legacyDot.style.transform=`translate(${cx}px,${cy}px)`;paintedPointerX=cx;paintedPointerY=cy}
   const nx=Math.abs(cx-rx)<.05?cx:rx+(cx-rx)*.18;
   const ny=Math.abs(cy-ry)<.05?cy:ry+(cy-ry)*.18;
   if(nx!==paintedRingX||ny!==paintedRingY){legacyRing.style.transform=`translate(${nx}px,${ny}px)`;paintedRingX=nx;paintedRingY=ny}
   rx=nx;ry=ny;
- }else {rx=cx;ry=cy}
+ }
  if(legacySheetProgress!==p){
   legacySheetProgress=p;
   legacySheet.style.transform=`rotateX(${(1-p)*9}deg) translateY(${(1-p)*30}px)`;
  }
  if(p<1&&(!activeLightbox||activeLightbox.classList.contains('out'))){
   legacyBig.style.transform=`translate(calc(-50% + ${sx*-34}px),calc(-50% + ${sy*-16-p*160}px))`;legacyBig.style.opacity=1-p*1.4;
-  if(!magicianCards){
+  {
     scene.style.transform=`rotateX(${-sy*4}deg) rotateY(${sx*7}deg)`;
     legacyCopy.style.opacity=1-p*2;legacyCopy.style.transform=`translateY(${-p*60}px)`;
   }
-  if(!magicianCards)H.forEach((c,i)=>{
+  H.forEach((c,i)=>{
    if(c.w.hidden)return;
    const d=(c.z+330)/450;
    if(!activeLightbox)c.hz+=((hov===i?110:hov>=0?-50:0)-c.hz)*.1;
@@ -1248,13 +1241,12 @@ function frame(ts){
  const visibility=p>=1?'hidden':'visible';
  if(legacyVisibility!==visibility){legacyVisibility=visibility;legacyHero.style.visibility=visibility}
  // No perpetual desktop loop behind the projects or under a different scene.
- const movingPointer=legacyCursor&&(rx!==cx||ry!==cy);
- const movingBackdrop=p<1&&(!magicianCards||Math.abs(mx-sx)>.0005||Math.abs(my-sy)>.0005);
+ const movingPointer=rx!==cx||ry!==cy;
+ const movingBackdrop=p<1;
  if(movingPointer||movingBackdrop)wakeLegacyHero();else heroLastStamp=0;
 }
 addEventListener('scroll',wakeLegacyHero,{passive:true});
 document.addEventListener('visibilitychange',wakeLegacyHero);
-previewOwnsCursor.addEventListener?.('change',wakeLegacyHero);
 new MutationObserver(()=>{
  cancelAnimationFrame(heroFrame);heroFrame=0;
  heroLastStamp=0;legacySheetProgress=-1;legacyVisibility='';
@@ -1873,7 +1865,7 @@ function enableDetailZoom(box,layer){
 }
 function lightbox(c,srcEl,drawFrom){
  if(activeLightbox)return;
- document.querySelector('.touch-preview.out,.orbit-preview.out')?.remove();
+ document.querySelector('.touch-preview.out')?.remove();
  const clicked=drawFrom||srcEl||c;
  const homeSource=!srcEl&&c.closest?.('#heroFix')?c.querySelector('img.pic'):null;
  const workId=workIdFromCard(c);
@@ -1887,9 +1879,7 @@ function lightbox(c,srcEl,drawFrom){
  const viewWidth=viewport?.width||innerWidth,viewHeight=viewport?.height||innerHeight;
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const touch='ontouchstart' in window||navigator.maxTouchPoints>0;
- const magicianSource=!srcEl&&document.body?.dataset?.previewSkin==='magician'?c.closest?.('#heroFix .w'):null;
- const orbitPreview=!!magicianSource&&viewWidth>980&&matchMedia('(hover:hover) and (pointer:fine)').matches;
- const compact=touch||viewWidth<=980||orbitPreview||!!drawFrom;
+ const compact=touch||viewWidth<=980||!!drawFrom;
  const deferRefinement=compact&&!reduce,refinements=[];
  let refinementTimer=0,dst=null,frame1=0,frame2=0,closing=false,finished=false;
  const l=document.createElement('div');l.className='lb';
@@ -1960,7 +1950,7 @@ function lightbox(c,srcEl,drawFrom){
  box.appendChild(clone);l.appendChild(box);
  const dismiss=document.createElement('button');dismiss.className='lb-close';dismiss.type='button';dismiss.textContent='×';dismiss.setAttribute('aria-label',lang==='en'?'Close image':'关闭图片');l.appendChild(dismiss);
  if(share)l.appendChild(share);
- if(compact)l.classList.add(orbitPreview?'orbit-preview':'touch-preview');
+ if(compact)l.classList.add('touch-preview');
  const host=srcEl?galScroll.parentElement:document.body;
  host.appendChild(l);
  const [ratioW,ratioH]=drawFrom?(c.dataset.ar||'').split('/').map(Number):[];
@@ -2028,7 +2018,7 @@ function lightbox(c,srcEl,drawFrom){
   if(touch)document.documentElement.style.overflow=prevOverflow;
   if(typeof location!=='undefined'&&location.hash.startsWith('#work=')&&typeof history!=='undefined'&&history.replaceState)history.replaceState(null,'',location.pathname+location.search);
   document.removeEventListener('keydown',onKey,true);
-  if(restoreFocus&&clicked.isConnected&&!clicked.closest?.('[inert],.gal:not(.in)'))(magicianSource||clicked).focus({preventScroll:true});
+  if(restoreFocus&&clicked.isConnected&&!clicked.closest?.('[inert],.gal:not(.in)'))clicked.focus({preventScroll:true});
  };
  if(srcEl)l.disposeGalleryView=finish;
  const close=()=>{
@@ -2074,7 +2064,7 @@ function lightbox(c,srcEl,drawFrom){
  const detail=l.classList.contains('work-view');
  if(detail){clone.removeAttribute('tabindex');enableDetailZoom(box,l)}
  const focusables=[detail?box:null,share,dismiss].filter(Boolean);
- const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();const index=focusables.indexOf(document.activeElement);focusables[(magicianSource||drawFrom)&&e.shiftKey?(index<0?focusables.length-1:(index+focusables.length-1)%focusables.length):(index+1)%focusables.length].focus()}else if(!(detail&&document.activeElement===box)&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
+ const onKey=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Tab'){e.preventDefault();e.stopPropagation();const index=focusables.indexOf(document.activeElement);focusables[drawFrom&&e.shiftKey?(index<0?focusables.length-1:(index+focusables.length-1)%focusables.length):(index+1)%focusables.length].focus()}else if(!(detail&&document.activeElement===box)&&['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key)){e.preventDefault();e.stopPropagation()}};
  document.addEventListener('keydown',onKey,true);l.onclick=close;l.requestClose=close;
  if(!openingImage)startOpening();
  else{
@@ -2218,76 +2208,108 @@ const nav=$('#nav'),links=$$('.nav a'),sl=$('#sl');let cur=links[0];
 function moveSl(){sl.style.width=cur.offsetWidth+'px';sl.style.transform=`translateX(${cur.offsetLeft}px)`}
 function setActive(a){if(a===cur)return;links.forEach(l=>l.classList.toggle('on',l===a));cur=a;moveSl()}
 links[0].classList.add('on');setTimeout(moveSl,100);document.fonts&&document.fonts.ready.then(moveSl);
-const previewWheelPointer=matchMedia('(any-hover:hover) and (any-pointer:fine)');
-function previewWallTop(){
- const sheet=$('#sheetIn');
- const sectionTop=scrollY+sheet.parentElement.getBoundingClientRect().top;
- const headerHeight=$('.site-header').getBoundingClientRect().height;
- const padding=parseFloat(getComputedStyle(sheet).paddingTop)||0;
- const overlap=Math.max(0,headerHeight+8-padding);
- return Math.max(0,Math.round(sectionTop-overlap));
-}
 function pos(id){
- if(id==='hero')return 0;
- if(id==='wall'&&document.body.dataset.previewSkin&&previewWheelPointer.matches)return previewWallTop();
- const target=$('#'+id);
- if(!mobileHero.matches&&!usesOwnHome(document.body.dataset.previewSkin)){
-  if(id==='wall')return document.body.dataset.previewSkin==='magician'?$('#heroFix').offsetHeight:innerHeight;
-  return target.offsetTop;
- }
- const header=$('.site-header').getBoundingClientRect();
- return Math.max(0,scrollY+target.getBoundingClientRect().top-header.height-8);
+ if(id==='hero'||id==='0')return 0;
+ // Use the section wrapper, not the animated inner sheet or its heading.
+ const target=id==='wall'?$('#sheetIn').parentElement:$('#'+id);
+ const top=scrollY+target.getBoundingClientRect().top;
+ if(id==='about')return Math.max(0,Math.ceil(top-.1));
+ const headerHeight=$('.site-header').getBoundingClientRect().height;
+ return Math.max(0,Math.round(top-headerHeight));
 }
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();
  if(a.closest('.nav')){const r=a.getBoundingClientRect(),s=document.createElement('span');s.className='rip';const d=Math.max(r.width,r.height)*2;s.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;a.appendChild(s);setTimeout(()=>s.remove(),700);setActive(a)}
- const id=a.dataset.go;scrollTo({top:id==='0'?0:pos(id),behavior:'smooth'});
+ cancelSectionSnap();
+ scrollTo({top:pos(a.dataset.go),behavior:sectionReduce.matches?'instant':'smooth'});
 });
 links.forEach(a=>{a.addEventListener('mousemove',e=>{const r=a.getBoundingClientRect();a.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.22}px,${(e.clientY-r.top-r.height/2)*.3}px)`});a.addEventListener('mouseleave',()=>a.style.transform='')});
 let ly=0;
 addEventListener('scroll',()=>{
  const y=scrollY;nav.classList.toggle('sm',y>ly&&y>80);if(y<ly)nav.classList.remove('sm');ly=y;
  const m=y+innerHeight*.4;
- setActive(m>pos('contact')?links[3]:m>pos('about')?links[2]:m>(mobileHero.matches?pos('wall'):innerHeight*.6)?links[1]:links[0]);
+ setActive(m>pos('contact')?links[3]:m>pos('about')?links[2]:m>pos('wall')?links[1]:links[0]);
 },{passive:true});
-/* wheel takeover between hero and wall */
-let lock=false;
-addEventListener('wheel',e=>{
- if(document.body.dataset.previewSkin||activeLightbox||mobileHero.matches||lock||document.querySelector('.gate.in'))return;const y=scrollY,h=innerHeight;
- if(y<h*.45&&e.deltaY>8){e.preventDefault();lock=true;scrollTo({top:h,behavior:'smooth'});setTimeout(()=>lock=false,1100)}
- else if(y>h*.9&&y<h*1.08&&e.deltaY<-8){e.preventDefault();lock=true;scrollTo({top:0,behavior:'smooth'});setTimeout(()=>lock=false,1100)}
-},{passive:false});
-
-// Theme previews use the real project boundary rather than assuming a 100vh hero.
-const previewWheelReduce=matchMedia('(prefers-reduced-motion:reduce)');
-let previewSnapSkin='',previewSnapDirection=0,previewSnapWheelAt=-Infinity,previewSnapStarted=0;
-addEventListener('wheel',event=>{
- const skin=document.body.dataset.previewSkin;
- if(previewSnapSkin!==skin){previewSnapSkin=skin;previewSnapDirection=0}
- if(!skin||!previewWheelPointer.matches||edit||activeLightbox||event.defaultPrevented||!event.cancelable||
-    event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||
-    Math.abs(event.deltaX)>=Math.abs(event.deltaY)||
-    event.target.closest?.('input,textarea,select,[contenteditable=true],.preview-theme,.lb,.gal,.gate,dialog')||
-    document.querySelector('.gal.in,.gate.in,dialog[open],#previewThemePanel:not([hidden])'))return;
- const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
- if(Math.abs(delta)<1)return;
- const direction=Math.sign(delta),now=performance.now();
- const wall=previewWallTop(),y=scrollY;
- const edge=Math.min(32,Math.max(14,innerHeight*.035));
- const destinationEdge=previewSnapDirection>0?wall:0;
- const inTransit=previewSnapDirection!==0&&Math.abs(y-destinationEdge)>4&&now-previewSnapStarted<800;
- if(direction===previewSnapDirection&&(inTransit||now-previewSnapWheelAt<175)){
-  event.preventDefault();previewSnapWheelAt=now;return;
+/* One bidirectional magnet at the home/projects boundary for every preview. */
+const sectionReduce=matchMedia('(prefers-reduced-motion:reduce)');
+const sectionExcluded='input,textarea,select,[contenteditable=true],.preview-theme,.lb,.gal,.gate,dialog';
+let sectionSnap=null,sectionTouch=null;
+function cancelSectionSnap(){sectionSnap=null;sectionTouch=null}
+function canSectionSnap(event){
+ return !edit&&!activeLightbox&&!document.body.classList.contains('starting')&&!event.defaultPrevented&&
+  !event.target.closest?.(sectionExcluded)&&
+  !document.querySelector('.gal.in,.gate.in,dialog[open],#previewThemePanel:not([hidden])');
+}
+function snapEdge(direction,fromTouch=false){
+ const y=scrollY,wall=pos('wall'),edge=3;
+ if(direction>0&&y<wall-edge){
+  // A stacked/taller phone homepage can scroll through its own content first.
+  if(fromTouch&&wall>innerHeight&&y+innerHeight<wall-edge)return null;
+  return wall;
  }
- let destination;
- if(inTransit&&direction!==previewSnapDirection)destination=direction>0?wall:0;
- else if(direction>0&&y<wall-edge)destination=wall;
- else if(direction<0&&Math.abs(y-wall)<=edge)destination=0;
- if(destination===undefined){previewSnapDirection=0;return}
- event.preventDefault();
- previewSnapDirection=direction;previewSnapStarted=previewSnapWheelAt=now;
- scrollTo({top:destination,behavior:previewWheelReduce.matches?'instant':'smooth'});
+ if(direction<0&&y>=wall-edge&&y<=wall+edge)return 0;
+ return null;
+}
+function startSectionSnap(direction,top,now){
+ sectionSnap={direction,top,started:now,last:now};
+ scrollTo({top,behavior:sectionReduce.matches?'instant':'smooth'});
+}
+addEventListener('wheel',event=>{
+ const {deltaX,deltaY}=event;
+ if(!event.cancelable||!canSectionSnap(event)||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||Math.abs(deltaY)<=Math.abs(deltaX))return;
+ const direction=Math.sign(deltaY),now=performance.now();
+ // Prevent one wheel/trackpad gesture from spilling into the gallery.
+ if(sectionSnap){
+  const moving=now-sectionSnap.started<700&&Math.abs(scrollY-sectionSnap.top)>3;
+  if(sectionSnap.direction===direction&&(moving||now-sectionSnap.last<145)){
+   event.preventDefault();sectionSnap.last=now;return;
+  }
+  sectionSnap=null;
+ }
+ const destination=snapEdge(direction);
+ if(destination===null){
+  // A large wheel notch may cross the boundary before landing on it.
+  const wall=pos('wall'),distance=scrollY-wall;
+  const pixels=Math.abs(deltaY)*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
+  if(direction<0&&distance>3&&pixels>=distance){
+   event.preventDefault();scrollTo({top:wall,behavior:'instant'});
+  }
+  return;
+ }
+ event.preventDefault();startSectionSnap(direction,destination,now);
 },{passive:false});
+addEventListener('touchstart',event=>{
+ cancelSectionSnap();
+ if(event.touches.length!==1||!canSectionSnap(event)||event.target.closest?.('.vh-kn'))return;
+ if(snapEdge(1,true)===null&&snapEdge(-1,true)===null)return;
+ const t=event.touches[0];
+ sectionTouch={x:t.clientX,y:t.clientY,id:t.identifier};
+},{passive:true});
+addEventListener('touchmove',event=>{
+ const start=sectionTouch;
+ if(!start)return;
+ if(!event.cancelable||event.touches.length!==1||!canSectionSnap(event)){sectionTouch=null;return}
+ const t=event.touches[0],dx=t.clientX-start.x,dy=start.y-t.clientY;
+ if(t.identifier!==start.id){sectionTouch=null;return}
+ if(Math.max(Math.abs(dx),Math.abs(dy))<5)return;
+ sectionTouch=null;
+ if(Math.abs(dx)>=Math.abs(dy))return;
+ const direction=Math.sign(dy),destination=snapEdge(direction,true);
+ if(destination===null)return;
+ event.preventDefault();startSectionSnap(direction,destination,performance.now());
+},{passive:false});
+for(const type of ['touchend','touchcancel'])addEventListener(type,()=>{sectionTouch=null},{passive:true});
+addEventListener('keydown',event=>{
+ if(!canSectionSnap(event)||event.ctrlKey||event.metaKey||event.altKey||
+    (event.key===' '&&event.target.closest?.('a,button,[role=button]')))return;
+ const direction=['ArrowDown','PageDown'].includes(event.key)||(event.key===' '&&!event.shiftKey)?1:
+  ['ArrowUp','PageUp'].includes(event.key)||(event.key===' '&&event.shiftKey)?-1:0;
+ if(!direction)return;
+ if(event.repeat&&sectionSnap?.direction===direction&&Math.abs(scrollY-sectionSnap.top)>3&&performance.now()-sectionSnap.started<700){event.preventDefault();return}
+ const destination=snapEdge(direction);
+ if(destination===null){cancelSectionSnap();return}
+ event.preventDefault();startSectionSnap(direction,destination,performance.now());
+});
 
 /* ---- reveal + counters ---- */
 const counterRuns=new WeakMap(),revealStates=new WeakMap();
@@ -3133,7 +3155,7 @@ draftReady=(async()=>{
  }
 })();
 </script>
-<script src="./assets/preview-theme.js?v=vector-choice"></script>
+<script src="./assets/preview-theme.js?v=creative-themes"></script>
 <script src="./assets/halloween-theme.js?v=draw-motion"></script>
 <script src="./assets/vector-home.js"></script>
 </body>

@@ -85,3 +85,16 @@ body[data-preview-skin="vector"] #vector-home{display:block}
 /* Keep the original turn label readable beside, not underneath, the exit chute. */
 #vector-home .vh-kl{left:-13px;right:auto;width:61px;white-space:nowrap}
 #vector-home .vh-tap{left:50%;right:auto;width:max-content;transform:translateX(-50%)}
+
+/* Keep the project jump in the intro so it stays discoverable on small screens. */
+#vector-home .vh-scroll {
+ display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:18px;
+ padding:5px 12px;border:2px solid var(--ink);border-radius:99px;
+ background:var(--cream);box-shadow:2px 3px 0 var(--ink);font-size:13px;font-weight:800;
+}
+#vector-home .vh-scroll span:first-child {
+ display:grid;place-items:center;width:23px;height:23px;border:1.5px solid var(--ink);
+ border-radius:50%;background:var(--ye);font:800 16px/1 system-ui,sans-serif;
+}
+#vector-home .vh-scroll:is(:hover,:focus-visible){background:var(--mi)}
+#vector-home .vh-scroll:active{transform:translate(2px,3px);box-shadow:none}

@@ -3,9 +3,6 @@ body:not(.edit) #grid > .tile.has.in:hover{
  transform:none;
  box-shadow:0 30px 60px -20px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.25);
 }
-body[data-preview-skin=magician]:not(.edit) #grid > .tile.has.in:hover{
- box-shadow:0 12px 30px -16px #88849c66;
-}
 body:not(.edit) #grid > .tile.has .pic{transition-property:transform}
 body:not(.edit) #grid > .tile.has:hover .pic{transform:none}
 body:not(.edit) #grid > .tile.has:hover .cap{opacity:0;transform:translateY(8px)}
