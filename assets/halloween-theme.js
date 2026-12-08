@@ -124,7 +124,12 @@
  });
  gl.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))gl.classList.add('hwn-keyboard')});
  gl.addEventListener('focusout',e=>{if(!gl.contains(e.relatedTarget))gl.classList.remove('hwn-keyboard')});
- if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;wake()}).observe(home);
+ if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
+  // Edge contact at exactly zero pixels is not a visible home scene.
+  visible=entry.isIntersecting&&entry.intersectionRatio>0;
+  if(visible)wake();
+  else {cancelAnimationFrame(frame);frame=0}
+ },{threshold:[0,.001]}).observe(home);
  addEventListener('resize',()=>{if(active()){size();wake()}});
  document.addEventListener('visibilitychange',wake);
  reduce.addEventListener?.('change',wake);

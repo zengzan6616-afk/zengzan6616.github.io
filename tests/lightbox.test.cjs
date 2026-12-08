@@ -86,10 +86,10 @@ test('return follows a source card that moves while the page scrolls',()=>{
  assert.equal(h.context.activeLightbox,null);
 });
 test('hero motion resumes from its paused phase instead of jumping to wall clock time',()=>{
- const begin=html.indexOf('function frame(ts){')+'function frame(ts){'.length;
- const clock=html.slice(begin,html.indexOf(' p=cl(',begin));
+ const begin=html.indexOf('function advanceLegacyClock(ts){');
+ const clock=html.slice(begin,html.indexOf('function frame(ts){',begin));
  const context=vm.createContext({heroClock:0,heroLastStamp:0,activeLightbox:null,sx:0,sy:0,mx:1,my:1});
- vm.runInContext(`function sample(ts){${clock}\nreturn t}`,context);
+ vm.runInContext(`${clock}\nconst sample=advanceLegacyClock;globalThis.sample=sample;`,context);
  context.sample(100);assert.equal(context.sample(116),.016);
  const tilt=context.sx;context.activeLightbox={};assert.equal(context.sample(10000),.016);assert.equal(context.sx,tilt);
  context.activeLightbox=null;assert.equal(context.sample(10016),.032);

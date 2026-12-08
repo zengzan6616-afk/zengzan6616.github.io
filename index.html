@@ -1148,24 +1148,50 @@ heroItems.addEventListener('keydown',event=>{
  event.preventDefault();if(moveHeroItem(item,H.indexOf(item)+(event.key==='ArrowLeft'?-1:1))){lay();ced();scheduleSave();item.w.focus({preventScroll:true})}
 });
 addEventListener('blur',()=>{heroTouch.cancel();cancelHeroDrag(true);stopTouchScroll()});
-addEventListener('resize',()=>{size();moveSl();moveMk()});size();initHero();
-addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;cx=e.clientX;cy=e.clientY});
-addEventListener('deviceorientation',e=>{if(e.gamma!=null){mx=cl(e.gamma/30,-1,1);my=cl((e.beta-45)/30,-1,1)}});
+addEventListener('resize',()=>{size();moveSl();moveMk();wakeLegacyHero()});size();initHero();
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;cx=e.clientX;cy=e.clientY;wakeLegacyHero()},{passive:true});
+addEventListener('deviceorientation',e=>{if(e.gamma!=null){mx=cl(e.gamma/30,-1,1);my=cl((e.beta-45)/30,-1,1);wakeLegacyHero()}},{passive:true});
 let cx=0,cy=0,rx=0,ry=0,heroFrame=0,activeLightbox=null,heroClock=0,heroLastStamp=0;
-function frame(ts){
+const legacyHero=$('#heroFix'),legacyBig=$('#big'),legacyCopy=$('#copy'),legacySheet=$('#sheetIn');
+const legacyDot=$('#cur'),legacyRing=$('#ring');
+const previewOwnsCursor=matchMedia('(any-hover:hover) and (any-pointer:fine)');
+const supportsSkinNesting=CSS.supports('selector(&)');
+let legacySheetProgress=-1,legacyVisibility='',paintedPointerX=null,paintedPointerY=null,paintedRingX=null,paintedRingY=null;
+const legacySkin=()=>document.body.dataset.previewSkin;
+function wakeLegacyHero(){
+ if(!heroFrame&&!mobileHero.matches&&!document.hidden&&legacySkin()!=='halloween')heroFrame=requestAnimationFrame(frame);
+}
+function advanceLegacyClock(ts){
  const elapsed=heroLastStamp?Math.min(ts-heroLastStamp,64):0;heroLastStamp=ts;
  if(!activeLightbox){heroClock+=elapsed;sx+=(mx-sx)*.06;sy+=(my-sy)*.06}
- const t=heroClock/1000;
+ return heroClock/1000;
+}
+function frame(ts){
+ heroFrame=0;
+ const skin=legacySkin();
+ if(mobileHero.matches||document.hidden||skin==='halloween'){heroLastStamp=0;return}
+ const magicianCards=skin==='magician'&&supportsSkinNesting;
+ const t=advanceLegacyClock(ts);
  p=cl(scrollY/innerHeight,0,1);
- rx+=(cx-rx)*.18;ry+=(cy-ry)*.18;
- $('#cur').style.transform=`translate(${cx}px,${cy}px)`;$('#ring').style.transform=`translate(${rx}px,${ry}px)`;
- if(document.body.dataset.previewSkin==='halloween'){heroFrame=requestAnimationFrame(frame);return}
- $('#sheetIn').style.transform=`rotateX(${(1-p)*9}deg) translateY(${(1-p)*30}px)`;
+ const legacyCursor=skin!=='magician'||!previewOwnsCursor.matches;
+ if(legacyCursor){
+  if(paintedPointerX!==cx||paintedPointerY!==cy){legacyDot.style.transform=`translate(${cx}px,${cy}px)`;paintedPointerX=cx;paintedPointerY=cy}
+  const nx=Math.abs(cx-rx)<.05?cx:rx+(cx-rx)*.18;
+  const ny=Math.abs(cy-ry)<.05?cy:ry+(cy-ry)*.18;
+  if(nx!==paintedRingX||ny!==paintedRingY){legacyRing.style.transform=`translate(${nx}px,${ny}px)`;paintedRingX=nx;paintedRingY=ny}
+  rx=nx;ry=ny;
+ }else {rx=cx;ry=cy}
+ if(legacySheetProgress!==p){
+  legacySheetProgress=p;
+  legacySheet.style.transform=`rotateX(${(1-p)*9}deg) translateY(${(1-p)*30}px)`;
+ }
  if(p<1&&(!activeLightbox||activeLightbox.classList.contains('out'))){
-  scene.style.transform=`rotateX(${-sy*4}deg) rotateY(${sx*7}deg)`;
-  $('#big').style.transform=`translate(calc(-50% + ${sx*-34}px),calc(-50% + ${sy*-16-p*160}px))`;$('#big').style.opacity=1-p*1.4;
-  $('#copy').style.opacity=1-p*2;$('#copy').style.transform=`translateY(${-p*60}px)`;
-  H.forEach((c,i)=>{
+  legacyBig.style.transform=`translate(calc(-50% + ${sx*-34}px),calc(-50% + ${sy*-16-p*160}px))`;legacyBig.style.opacity=1-p*1.4;
+  if(!magicianCards){
+    scene.style.transform=`rotateX(${-sy*4}deg) rotateY(${sx*7}deg)`;
+    legacyCopy.style.opacity=1-p*2;legacyCopy.style.transform=`translateY(${-p*60}px)`;
+  }
+  if(!magicianCards)H.forEach((c,i)=>{
    if(c.w.hidden)return;
    const d=(c.z+330)/450;
    if(!activeLightbox)c.hz+=((hov===i?110:hov>=0?-50:0)-c.hz)*.1;
@@ -1178,12 +1204,24 @@ function frame(ts){
    const de=cl(d+c.hz/220,0,1.1);c.card.style.filter=`blur(${((1-de)*2.4).toFixed(2)}px) brightness(${(.5+.5*de).toFixed(2)})`;
   });
  }
- $('#heroFix').style.visibility=p>=1?'hidden':'visible';
- heroFrame=requestAnimationFrame(frame);
+ const visibility=p>=1?'hidden':'visible';
+ if(legacyVisibility!==visibility){legacyVisibility=visibility;legacyHero.style.visibility=visibility}
+ // No perpetual desktop loop behind the projects or under a different scene.
+ const movingPointer=legacyCursor&&(rx!==cx||ry!==cy);
+ const movingBackdrop=p<1&&(!magicianCards||Math.abs(mx-sx)>.0005||Math.abs(my-sy)>.0005);
+ if(movingPointer||movingBackdrop)wakeLegacyHero();else heroLastStamp=0;
 }
+addEventListener('scroll',wakeLegacyHero,{passive:true});
+document.addEventListener('visibilitychange',wakeLegacyHero);
+previewOwnsCursor.addEventListener?.('change',wakeLegacyHero);
+new MutationObserver(()=>{
+ cancelAnimationFrame(heroFrame);heroFrame=0;
+ heroLastStamp=0;legacySheetProgress=-1;legacyVisibility='';
+ if(legacySkin()!=='halloween')wakeLegacyHero();
+}).observe(document.body,{attributes:true,attributeFilter:['data-preview-skin']});
 function switchHeroLayout(){
  cancelAnimationFrame(heroFrame);
- heroFrame=0;
+ heroFrame=0;heroLastStamp=0;legacySheetProgress=-1;legacyVisibility='';
  if(mobileHero.matches){
   const reset=(node,properties)=>properties.forEach(property=>node.style.removeProperty(property));
   reset($('#heroFix'),['visibility']);
@@ -1197,7 +1235,7 @@ function switchHeroLayout(){
    reset(sh,['transform','opacity']);
   }
  }else{
-  heroFrame=requestAnimationFrame(frame);
+  wakeLegacyHero();
  }
  size();
 }
@@ -1289,12 +1327,12 @@ function applyProjectVisibility(){
 }
 const gal=$('#gal'),galPanel=$('#galPanel'),galScroll=$('#galScroll'),galGrid=$('#galGrid'),galEmpty=$('#galEmpty'),galClose=$('#galClose'),galCount=$('#galCount'),galTitle=$('#galTitle'),galRail=$('#galRail'),galThumb=$('#galThumb'),galBackdrop=$('.gal-backdrop');
 let galOpen=false,galReturnFocus=null,railDrag=null,glassRAF=0,glassBlur=0,galSession=0;
+const glassFilterProperty=CSS.supports('backdrop-filter','blur(1px)')?'backdropFilter':'webkitBackdropFilter';
+let lastGlassA='',lastGlassB='';
 function paintGlass(v){
- const a=Math.max(0,v),b=Math.max(0,v*32/26);
- galBackdrop.style.backdropFilter='blur('+a.toFixed(2)+'px) saturate(1.3)';
- galBackdrop.style.webkitBackdropFilter='blur('+a.toFixed(2)+'px) saturate(1.3)';
- galPanel.style.backdropFilter='blur('+b.toFixed(2)+'px) saturate(1.5)';
- galPanel.style.webkitBackdropFilter='blur('+b.toFixed(2)+'px) saturate(1.5)';
+ const a=Math.max(0,v).toFixed(2),b=Math.max(0,v*32/26).toFixed(2);
+ if(a!==lastGlassA){lastGlassA=a;galBackdrop.style[glassFilterProperty]='blur('+a+'px) saturate(1.3)'}
+ if(b!==lastGlassB){lastGlassB=b;galPanel.style[glassFilterProperty]='blur('+b+'px) saturate(1.5)'}
 }
 function tweenGlass(target,dur){
  cancelAnimationFrame(glassRAF);
@@ -2333,13 +2371,13 @@ const setContactOpen=(()=>{
 
   function drawStars() {
     const {x:cx,y:cy}=origin;
+    ctx.fillStyle = '#fff';
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       const twinkle = 0.6 + 0.4 * Math.sin(t * s.tw + s.ph);
       const px = cx + (s.x - cx) * (1 - starPull * s.depth) + (mx - cx) * 0.012 * s.depth;
       const py = cy + (s.y - cy) * (1 - starPull * s.depth) + (my - cy) * 0.012 * s.depth;
       ctx.globalAlpha = s.a * twinkle;
-      ctx.fillStyle = '#fff';
       ctx.beginPath();
       ctx.arc(px, py, s.r, 0, 6.283);
       ctx.fill();
@@ -3052,7 +3090,7 @@ draftReady=(async()=>{
  }
 })();
 </script>
-<script src="./assets/preview-theme.js?v=halloween-reentry"></script>
-<script src="./assets/halloween-theme.js?v=cursor-return"></script>
+<script src="./assets/preview-theme.js?v=render-idle"></script>
+<script src="./assets/halloween-theme.js?v=render-idle"></script>
 </body>
 </html>

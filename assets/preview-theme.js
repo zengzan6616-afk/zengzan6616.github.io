@@ -29,9 +29,10 @@
   const count=cards.length;
   if (!count) return;
   const front=((Math.round(position)%count)+count)%count;
+  const compact=compactStage.matches;
   cards.forEach((card,index)=>{
    const delta=index-position;
-   if (compactStage.matches) {
+   if (compact) {
     const slot=delta-count*Math.round(delta/count);
     card.style.setProperty('--slide-slot',String(slot));
     card.toggleAttribute('data-offstage',Math.abs(slot)>1.6);
@@ -39,7 +40,8 @@
    const angle=delta*360/count;
    card.style.setProperty('--ring-angle',angle+'deg');
    const depth=Math.cos(angle*Math.PI/180);
-   card.style.setProperty('--ring-layer',String(Math.round(1000+999*depth)));
+   const layer=String(Math.round(1000+999*depth));
+   if(card.style.getPropertyValue('--ring-layer')!==layer)card.style.setProperty('--ring-layer',layer);
    card.style.setProperty('--front-weight',String(Math.max(0,depth)**3));
    card.toggleAttribute('data-ring-front',index===front);
   });
@@ -47,8 +49,11 @@
   if (output.textContent!==label) output.textContent=label;
  }
  function wake() {
+  // Compact mode moves only on input; it has no background carousel rotation.
+  if (!travel && (compactStage.matches || reduced.matches)) {last=0;return}
   if (!orbitFrame && active() && !document.hidden && visible) orbitFrame=requestAnimationFrame(tick);
  }
+ reduced.addEventListener?.('change',()=>{if(active()){last=0;wake()}});
  function rest() {
   resumeAt=performance.now()+1050;
   delete deck.dataset.orbiting;
