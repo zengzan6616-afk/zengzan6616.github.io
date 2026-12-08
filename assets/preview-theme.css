@@ -221,7 +221,7 @@ body[data-preview-skin=magician]:not(.edit){
 /* No corner-warp return is needed for the continuously moving desktop ring. */
 .lb.orbit-preview{opacity:0}
 .lb.orbit-preview.in{opacity:1}
-.lb.orbit-preview::before{opacity:1;background:rgba(26,20,15,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.lb.orbit-preview::before{opacity:1;background:radial-gradient(ellipse at 50% 46%,rgba(26,20,15,.44) 0%,rgba(26,20,15,.50) 58%,rgba(26,20,15,.63) 100%)}
 @media(prefers-reduced-motion:no-preference){
  .lb.orbit-preview{transition:opacity .34s ease}
  .lb.orbit-preview .lbc{transform:translateY(4px) scale(.985);transition:transform .34s ease}

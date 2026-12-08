@@ -222,7 +222,8 @@ body::before{content:"";position:fixed;inset:0;z-index:90;pointer-events:none;op
 html.intro-loading,html.intro-loading body{cursor:auto!important}
 html.intro-loading .cur,html.intro-loading .ring{display:none}
 .lb{position:absolute;left:0;top:0;width:100%;z-index:80;display:flex;align-items:center;justify-content:center;background:transparent;isolation:isolate;touch-action:pinch-zoom}
-.lb::before{content:"";position:absolute;inset:0;background:rgba(5,5,6,.8);opacity:0;transition:opacity .7s cubic-bezier(.2,.8,.2,1);pointer-events:none;will-change:opacity;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+/* A static soft backdrop composites with opacity; it does not re-filter the moving page. */
+.lb::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,rgba(6,6,8,.83) 0%,rgba(6,6,8,.86) 61%,rgba(5,5,7,.92) 100%);opacity:0;transition:opacity .7s cubic-bezier(.2,.8,.2,1);pointer-events:none;will-change:opacity}
 .lb.in::before{opacity:1}
 .lb.out::before{transition-duration:.58s}
 .lb.out{z-index:40;pointer-events:none;touch-action:auto}
@@ -716,7 +717,7 @@ body:not(.edit) :is(#heroFix .w .card,#grid .tile,.gmedia,.work-view .lbc) img{p
 }
 </style>
 <noscript><style>#startup{display:none}body.starting{overflow:auto}body.starting > :not(#startup){visibility:visible}</style></noscript>
-<link rel="stylesheet" href="./assets/preview-theme.css">
+<link rel="stylesheet" href="./assets/preview-theme.css?v=soft-viewer">
 <link rel="stylesheet" href="./assets/halloween-theme.css?v=cursor-return">
 <link rel="preload" as="image" type="image/svg+xml" href="./assets/halloween-pointer.svg" media="(any-hover:hover) and (any-pointer:fine)">
 <link rel="preload" as="image" type="image/svg+xml" href="./assets/halloween-zoom-in.svg" media="(any-hover:hover) and (any-pointer:fine)">
